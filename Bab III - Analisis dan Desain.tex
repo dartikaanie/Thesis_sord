@@ -289,69 +289,157 @@ Gambar~\ref{fig:flowchart-konstruksi-kg} menunjukkan lima tahap pembangunan KG b
 \subsection{Perancangan Bobot Keandalan Berbasis Penilaian Pengguna}
 \label{subsec:bobot-keandalan}
 
-Mekanisme ini menggunakan dua jenis bobot dengan fungsi berbeda. Bobot jawaban berasal dari penilaian pengguna, yaitu skor suara pengguna dan status \emph{accepted answer}, dan menjadi kontribusi utama penelitian ini. Bobot sisi antarpertanyaan merepresentasikan keterkaitan berdasarkan jenis relasi dan kemiripan informasi. Keduanya digabung menjadi bobot jalur saat pengambilan konteks (Subbab~\ref{subsec:pengambilan-konteks}).
+Pembobotan graf pengetahuan dirancang dengan membedakan dua jenis bobot, yaitu bobot keandalan jawaban dan bobot sisi antarpertanyaan. Bobot keandalan jawaban ditentukan berdasarkan penilaian pengguna dan menjadi kontribusi utama penelitian ini, sedangkan bobot sisi antarpertanyaan merepresentasikan kekuatan keterkaitan antarpertanyaan. Kedua bobot tersebut digunakan untuk membentuk bobot jalur dalam mekanisme pengambilan konteks yang dijelaskan pada Subbab~\ref{subsec:pengambilan-konteks}.
 
 \subsubsection{Sumber dan Makna Bobot.}
-Pembobotan pada graf pengetahuan menggunakan dua sumber informasi, yaitu penilaian pengguna terhadap jawaban dan karakteristik hubungan antarpertanyaan. Penilaian pengguna diperoleh dari metadata Stack Overflow dalam dataset SORD \autocite{Fatima2026}, sedangkan bobot hubungan antarpertanyaan ditentukan berdasarkan jenis relasi dan kemiripan informasi. Kedua sumber bobot tersebut memiliki fungsi berbeda dalam pengambilan konteks.
 
-Penilaian pengguna direpresentasikan melalui dua atribut pada simpul \texttt{Answer}, yaitu \texttt{score} dan \texttt{isAccepted}. Atribut \texttt{score} merupakan skor suara (\emph{vote score}) pengguna, yaitu selisih antara jumlah suara positif (\emph{upvote}) dan suara negatif (\emph{downvote}) yang diberikan pengguna terhadap suatu jawaban. Skor ini mencerminkan penilaian kolektif pengguna terhadap kualitas dan kegunaan jawaban. Sementara itu, atribut \texttt{isAccepted} menunjukkan apakah jawaban telah ditandai oleh penanya sebagai solusi yang menjawab permasalahannya (\emph{accepted answer}). Dengan demikian, kedua atribut merepresentasikan bentuk penilaian yang berbeda, yaitu penilaian komunitas melalui pemungutan suara dan penerimaan solusi oleh penanya.
+Penilaian pengguna diperoleh dari metadata Stack Overflow yang tersedia dalam dataset SORD \autocite{Fatima2026}. Penilaian tersebut direpresentasikan melalui dua atribut pada simpul \texttt{Answer}, yaitu:
 
-Kedua indikator tersebut digunakan sebagai dasar perhitungan bobot keandalan jawaban. Dalam penelitian ini, keandalan didefinisikan sebagai tingkat prioritas suatu jawaban berdasarkan penilaian pengguna, bukan sebagai jaminan kebenaran faktual. Bobot keandalan digunakan untuk memprioritaskan kandidat konteks yang memiliki penilaian pengguna lebih baik, sedangkan relevansi kandidat terhadap pertanyaan tetap diperhitungkan melalui kemiripan semantik.
-
-Bobot hubungan antarpertanyaan diperoleh secara terpisah dari penilaian pengguna. Bobot ini merepresentasikan kekuatan keterkaitan berdasarkan jenis relasi, yaitu tautan antar-\emph{thread}, kesamaan tag, dan kemiripan \emph{embedding}. Pada proses pengambilan konteks, bobot relasi digabungkan dengan bobot keandalan jawaban untuk membentuk bobot jalur (\emph{path weight}). Bobot jalur selanjutnya dikombinasikan dengan relevansi semantik untuk menentukan skor akhir kandidat konteks.
-
-\subsubsection{Skor Kepercayaan Jawaban.}
-Skor kepercayaan jawaban $\mathrm{trust}_A$ berada dalam rentang $[0,1]$ dan dihitung saat kueri diproses dari skor suara bersih (\texttt{score}) pada simpul \texttt{Answer}. Skor tersebut dinormalisasi secara logaritmik terhadap persentil ke-99 ($P_{99}$) dari distribusi skor jawaban untuk mengurangi pengaruh nilai ekstrem. Skor negatif diperlakukan sebagai nol, sedangkan skor yang melebihi $P_{99}$ dibatasi menjadi satu setelah normalisasi. Transformasi ini digunakan agar perbedaan penilaian pengguna tetap dapat memengaruhi pemeringkatan tanpa didominasi oleh sejumlah kecil jawaban dengan skor sangat tinggi.
-
-Skor kepercayaan hasil normalisasi merepresentasikan komponen penilaian komunitas melalui pemungutan suara. Status \emph{accepted answer} tidak dimasukkan ke dalam perhitungan $\mathrm{trust}_A$, tetapi digunakan secara terpisah pada perhitungan bobot jawaban $w_{\mathrm{ans}}$ dalam Persamaan~\eqref{eq:w-ans}.
-
-\begin{equation}
-\mathrm{trust}_A(a) = \mathrm{normlog}\big(\mathrm{score}_a;\,P_{99}^{A}\big)
-\label{eq:trust-answer}
-\end{equation}
-dengan
-\begin{equation}
-\mathrm{normlog}(x;\,P_{99}) = \min\left(1,\ \frac{\log\big(1 + \max(x, 0)\big)}{\log\big(1 + P_{99}\big)}\right)
-\label{eq:normlog}
-\end{equation}
-dan keterangan sebagai berikut.
 \begin{itemize}
-    \item $\mathrm{score}_a$ adalah skor suara jawaban $a$ pada data SORD.
-    \item $\mathrm{normlog}(\cdot)$ adalah normalisasi logaritmik terhadap $P_{99}$ dari nilai mentah. $P_{99}^{A}$ dihitung dengan seluruh simpul \texttt{Answer} (termasuk yang bernilai negatif) sebagai populasi. Transformasi logaritmik digunakan karena distribusi skor sangat condong: dengan normalisasi \emph{min-max} biasa, segelintir \emph{post} berskor sangat tinggi membuat hampir seluruh \emph{post} lain bernilai mendekati nol. Dengan pembatasan tersebut, $\mathrm{trust}_A\in[0,1]$.
-    \item Status \emph{accepted answer} digunakan pada bobot jawaban $w_{\mathrm{ans}}$ (Persamaan~\eqref{eq:w-ans}).
+    \item \texttt{score}, yaitu skor suara bersih (\emph{net vote score}) yang merupakan selisih antara jumlah suara positif (\emph{upvote}) dan suara negatif (\emph{downvote}). Skor ini merepresentasikan penilaian kolektif pengguna terhadap kualitas dan kegunaan jawaban.
+    \item \texttt{isAccepted}, yaitu penanda yang menunjukkan apakah suatu jawaban telah diterima oleh penanya sebagai solusi atas permasalahan yang diajukan (\emph{accepted answer}).
 \end{itemize}
 
-\subsubsection{Bobot Jawaban.}
-Penilaian pengguna direpresentasikan sebagai bobot jawaban $w_{\mathrm{ans}}(a)$ melalui dua skema, yaitu pembobotan berdasarkan status \emph{accepted answer} dan pembobotan gabungan status \emph{accepted answer} dengan skor suara pengguna. Kedua skema didefinisikan sebagai berikut:
+Kedua atribut tersebut merepresentasikan bentuk penilaian yang berbeda, yaitu penilaian kolektif pengguna melalui pemungutan suara dan penerimaan solusi oleh penanya. Keduanya digunakan sebagai indikator keandalan jawaban.
+
+Dalam penelitian ini, keandalan jawaban dioperasionalkan berdasarkan penilaian pengguna dan digunakan sebagai salah satu dasar pemberian prioritas terhadap kandidat konteks. Penilaian tersebut tidak menjamin kebenaran faktual suatu jawaban maupun kesesuaiannya dengan kueri yang sedang diproses. Oleh karena itu, relevansi kandidat terhadap kueri tetap diperhitungkan secara terpisah melalui kemiripan semantik.
+
+Berbeda dengan bobot keandalan jawaban, bobot sisi antarpertanyaan tidak ditentukan secara langsung dari atribut penilaian pengguna pada simpul \texttt{Answer}, melainkan berdasarkan karakteristik relasi yang menghubungkan dua pertanyaan. Bobot ini digunakan untuk mengatur prioritas jalur penelusuran graf.
+
+\subsubsection{Normalisasi Skor Suara Jawaban.}
+
+Skor suara bersih pada atribut \texttt{score} memiliki rentang nilai yang tidak seragam sehingga perlu dinormalisasi sebelum digunakan dalam pembobotan keandalan jawaban. Normalisasi menghasilkan skor suara ternormalisasi $s_A$ dalam rentang $[0,1]$ yang dihitung saat kueri diproses.
+
+Normalisasi dilakukan secara logaritmik terhadap persentil ke-99 ($P_{99}$) dari distribusi skor suara jawaban. Transformasi logaritmik digunakan untuk mengurangi pengaruh nilai ekstrem pada distribusi skor suara yang menceng ke kanan. Penggunaan normalisasi \emph{min-max} pada distribusi tersebut dapat menyebabkan sebagian besar skor ternormalisasi mendekati nol akibat sejumlah kecil jawaban dengan skor suara sangat tinggi.
+
+Skor suara ternormalisasi untuk jawaban $a$ dirumuskan sebagai berikut.
+
+\begin{equation}
+s_A(a) = \mathrm{normlog}\big(\mathrm{score}_a;\,P_{99}^{A}\big)
+\label{eq:trust-answer}
+\end{equation}
+
+dengan fungsi normalisasi logaritmik:
+
+\begin{equation}
+\mathrm{normlog}(x;\,P_{99}) = \min\left(1,\ \frac{\log\big(1+\max(x,0)\big)}{\log\big(1+P_{99}\big)}\right)
+\label{eq:normlog}
+\end{equation}
+
+Keterangan:
+\begin{itemize}
+    \item $\mathrm{score}_a$ adalah skor suara bersih jawaban $a$ pada dataset SORD.
+    \item $P_{99}^{A}$ adalah persentil ke-99 dari distribusi skor suara seluruh simpul \texttt{Answer}, termasuk jawaban dengan skor negatif.
+    \item $\mathrm{normlog}(\cdot)$ adalah fungsi normalisasi logaritmik yang memetakan skor suara ke dalam rentang $[0,1]$. Skor negatif diperlakukan sebagai nol, sedangkan skor yang melebihi $P_{99}$ dibatasi menjadi satu setelah normalisasi.
+    \item $s_A(a)$ adalah skor suara ternormalisasi untuk jawaban $a$.
+\end{itemize}
+
+Melalui normalisasi tersebut, variasi skor suara tetap dapat memengaruhi pembobotan tanpa didominasi oleh jawaban dengan skor suara sangat tinggi. Skor $s_A$ hanya merepresentasikan penilaian pengguna melalui pemungutan suara, sedangkan status \emph{accepted answer} diperhitungkan secara terpisah dalam pembentukan bobot keandalan jawaban.
+
+\subsubsection{Bobot Keandalan Jawaban.}
+
+Bobot keandalan jawaban $w_{\mathrm{ans}}(a)$ dirancang menggunakan dua skema pembobotan untuk mengevaluasi pengaruh masing-masing indikator penilaian pengguna terhadap mekanisme pengambilan konteks, yaitu:
+
+\begin{enumerate}
+    \item \emph{Accepted}, yaitu pembobotan berdasarkan status \emph{accepted answer}.
+    \item \emph{Accepted+Vote}, yaitu pembobotan berdasarkan kombinasi status \emph{accepted answer} dan skor suara ternormalisasi.
+\end{enumerate}
+
+Kedua skema pembobotan tersebut dirumuskan sebagai berikut.
+
 \begin{equation}
 w_{\mathrm{ans}}(a) =
 \begin{cases}
-\mathbf{1}[\mathrm{acc}_a] & \text{Skema \emph{Accepted}},\\[4pt]
-w_{\mathrm{acc}}\,\mathbf{1}[\mathrm{acc}_a]
-+ w_{\mathrm{vote}}\,\mathrm{trust}_A(a)
-& \text{Skema \emph{Accepted+Vote}}.
+\mathbf{1}[\mathrm{acc}_a], & \text{Skema \emph{Accepted}},\\[4pt]
+w_{\mathrm{acc}}\,\mathbf{1}[\mathrm{acc}_a] + w_{\mathrm{vote}}\,s_A(a), & \text{Skema \emph{Accepted+Vote}}.
 \end{cases}
 \label{eq:w-ans}
 \end{equation}
-dengan $\mathbf{1}[\mathrm{acc}_a]$ bernilai 1 apabila jawaban $a$ berstatus \emph{accepted answer} dan 0 apabila tidak. Koefisien $w_{\mathrm{acc}}$ dan $w_{\mathrm{vote}}$ bernilai tidak negatif dengan jumlah 1, sehingga $w_{\mathrm{ans}}\in[0,1]$. Penerapan kedua skema pada konfigurasi eksperimen dijelaskan pada Subbab~\ref{sec:kondisi-eksperimen}.
 
-Kepercayaan terhadap jawaban dihitung dari atribut \texttt{score} pada simpul \texttt{Answer}, bukan dari bobot sisi pertanyaan--jawaban. Sisi \texttt{HAS\_ACCEPTED\_ANSWER} bernilai $1{,}0$. Sisi \texttt{HAS\_ANSWER} menyimpan hasil normalisasi \emph{min-max} skor jawaban dalam satu \emph{thread} sebagai atribut, tetapi atribut ini tidak digunakan pada pengambilan konteks. Nilai $\mathrm{trust}_A$ dihitung saat kueri diproses dan tidak disimpan, sehingga pengambilan konteks tidak mengubah graf.
+Keterangan:
+\begin{itemize}
+    \item $\mathbf{1}[\mathrm{acc}_a]$ adalah fungsi indikator yang bernilai 1 apabila jawaban $a$ berstatus \emph{accepted answer} dan 0 apabila tidak.
+    \item $s_A(a)$ adalah skor suara ternormalisasi untuk jawaban $a$ yang diperoleh melalui Persamaan~\eqref{eq:trust-answer}.
+    \item $w_{\mathrm{acc}}$ adalah koefisien pembobotan status \emph{accepted answer}.
+    \item $w_{\mathrm{vote}}$ adalah koefisien pembobotan skor suara ternormalisasi.
+\end{itemize}
+
+Kedua koefisien pembobotan memenuhi ketentuan:
+
+\begin{equation}
+w_{\mathrm{acc}} \geq 0,\quad w_{\mathrm{vote}} \geq 0,\quad w_{\mathrm{acc}} + w_{\mathrm{vote}} = 1.
+\end{equation}
+
+Dengan ketentuan tersebut, bobot keandalan jawaban $w_{\mathrm{ans}}(a)$ berada dalam rentang $[0,1]$.
+
+Pada skema \emph{Accepted}, jawaban yang diterima oleh penanya memperoleh bobot satu, sedangkan jawaban lainnya memperoleh bobot nol. Pada skema \emph{Accepted+Vote}, bobot jawaban ditentukan berdasarkan kontribusi kedua indikator sehingga skor suara dapat membedakan tingkat prioritas antarjawaban, termasuk jawaban yang memiliki status penerimaan yang sama. Penerapan kedua skema pada konfigurasi eksperimen dijelaskan pada Subbab~\ref{sec:kondisi-eksperimen}.
+
+Bobot keandalan jawaban dihitung secara dinamis berdasarkan atribut \texttt{score} dan \texttt{isAccepted} pada simpul \texttt{Answer}, sesuai dengan skema pembobotan yang digunakan. Perhitungan tersebut tidak menggunakan bobot yang tersimpan pada sisi pertanyaan--jawaban.
+
+Sisi \texttt{HAS\_ACCEPTED\_ANSWER} memiliki bobot tetap $1{,}0$, sedangkan sisi \texttt{HAS\_ANSWER} menyimpan hasil normalisasi \emph{min-max} skor jawaban dalam satu \emph{thread}. Kedua bobot sisi tersebut tidak digunakan dalam perhitungan bobot keandalan jawaban.
+
+Skor suara ternormalisasi $s_A$ dan bobot keandalan jawaban $w_{\mathrm{ans}}$ dihitung saat kueri diproses tanpa memperbarui atribut maupun bobot yang tersimpan pada graf. Dengan demikian, kedua skema pembobotan dapat diterapkan pada graf pengetahuan yang sama tanpa memerlukan konstruksi ulang graf.
 
 \subsubsection{Bobot Sisi Antarpertanyaan.}
-Bobot sisi antarpertanyaan ($w_{qq'}$) ditentukan berdasarkan jenis relasi dan karakteristik keterkaitannya. Relasi \emph{Duplicate} yang divalidasi komunitas diberi bobot $1{,}0$, sedangkan relasi \texttt{TAG\_COOCCUR} dan \texttt{EMBED\_SIM} masing-masing diberi bobot tetap $0{,}6$ dan $0{,}4$. Nilai tersebut merupakan bobot yang ditetapkan berdasarkan pertimbangan jenis relasi. Sementara itu, relasi \texttt{IS\_RELATED\_TO} bertipe \emph{Linked} menggunakan nilai $\max(0,\cos)$ dari \emph{embedding} kedua pertanyaan. Perbedaan bobot digunakan untuk mengatur prioritas jalur pengambilan konteks, tanpa mengasumsikan urutan keandalan yang tetap pada seluruh jenis relasi.
+
+Bobot sisi antarpertanyaan $w_{qq'}$ merepresentasikan kekuatan keterkaitan antara pertanyaan $q$ dan $q'$. Penetapan bobot dilakukan berdasarkan jenis relasi yang telah didefinisikan pada perancangan struktur graf pengetahuan (Subbab~\ref{subsec:struktur-kg}).
+
+Bobot sisi antarpertanyaan dirumuskan sebagai berikut.
+
+\begin{equation}
+w_{qq'} =
+\begin{cases}
+1{,}0, & \text{\emph{Duplicate}},\\[4pt]
+\max\big(0,\cos(\mathbf{e}_q,\mathbf{e}_{q'})\big), & \text{\emph{Linked}},\\[4pt]
+0{,}6, & \texttt{TAG\_COOCCUR},\\[4pt]
+0{,}4, & \texttt{EMBED\_SIM}.
+\end{cases}
+\label{eq:bobot-sisi-antarpertanyaan}
+\end{equation}
+
+dengan $\mathbf{e}_q$ dan $\mathbf{e}_{q'}$ merupakan vektor \emph{embedding} dari pertanyaan $q$ dan $q'$.
+
+Dasar penetapan bobot pada setiap jenis relasi dijelaskan sebagai berikut.
+
+\begin{itemize}
+    \item \textbf{\emph{Duplicate}.} Relasi duplikasi yang berasal dari tautan antar-\emph{thread} Stack Overflow diberi bobot $1{,}0$ karena menunjukkan bahwa kedua pertanyaan telah diidentifikasi sebagai permasalahan yang sama atau setara.
+    \item \textbf{\emph{Linked}.} Relasi keterkaitan antar-\emph{thread} diberi bobot berdasarkan kemiripan kosinus antara \emph{embedding} kedua pertanyaan. Nilai kemiripan negatif dibatasi menjadi nol sehingga bobot berada dalam rentang $[0,1]$.
+    \item \textbf{\texttt{TAG\_COOCCUR}.} Relasi yang dibentuk berdasarkan kesamaan tag diberi bobot tetap $0{,}6$. Bobot ini merepresentasikan prioritas penelusuran berdasarkan kesamaan topik yang ditunjukkan oleh tag.
+    \item \textbf{\texttt{EMBED\_SIM}.} Relasi yang dibentuk berdasarkan kemiripan \emph{embedding} pertanyaan diberi bobot tetap $0{,}4$. Bobot ini merepresentasikan prioritas penelusuran berdasarkan keterkaitan semantik yang diperoleh secara otomatis.
+\end{itemize}
+
+Bobot tetap pada relasi \emph{Duplicate}, \texttt{TAG\_COOCCUR}, dan \texttt{EMBED\_SIM} merupakan parameter perancangan yang ditetapkan secara heuristik berdasarkan karakteristik masing-masing relasi. Sementara itu, bobot relasi \emph{Linked} bersifat adaptif terhadap kemiripan semantik pasangan pertanyaan.
+
+Pada relasi \texttt{TAG\_COOCCUR} dan \texttt{EMBED\_SIM}, nilai kemiripan digunakan sebagai kriteria pembentukan sisi, bukan sebagai nilai bobot sisi. Ketentuan pembentukan kedua relasi tersebut dijelaskan pada proses densifikasi graf (Subbab~\ref{subsec:konstruksi-kg}).
+
+Bobot sisi antarpertanyaan digunakan untuk mengatur prioritas jalur penelusuran graf, bukan untuk menyatakan tingkat keandalan faktual jawaban. Pada proses pengambilan konteks, bobot tersebut dikombinasikan dengan bobot keandalan jawaban untuk membentuk bobot jalur yang dijelaskan pada Subbab~\ref{subsec:pengambilan-konteks}.
 
 \subsubsection{Ilustrasi Pembobotan.}
+
 \begin{figure}[!htbp]
 \centering
 \includegraphics[width=\textwidth]{images/bab3_contoh_subgraf_kg.png}
-\caption{Contoh ilustratif subgraf KG berbobot yang memuat simpul \texttt{Question}, \texttt{Answer}, dan \texttt{Tag} beserta keenam tipe sisi. Nilai bersifat ilustratif.}
+    \caption{Ilustrasi subgraf pengetahuan berbobot yang memuat simpul \texttt{Question}, \texttt{Answer}, dan \texttt{Tag} beserta keenam tipe sisi. Nilai yang ditampilkan bersifat ilustratif.}
 \label{fig:contoh-subgraf-kg}
 \end{figure}
 
-Gambar~\ref{fig:contoh-subgraf-kg} menampilkan contoh subgraf dari domain autentikasi FastAPI. Subgraf memuat tiga simpul \texttt{Question}: \texttt{Q\#1234} (validasi token OAuth2), \texttt{Q\#2567} (penanganan \emph{refresh token expired}), dan \texttt{Q\#3188} (dekode JWT dengan \texttt{python-jose}). Sisi \texttt{IS\_RELATED\_TO} bertipe \emph{Linked} antara \texttt{Q\#1234} dan \texttt{Q\#2567} berbobot kosinus \emph{embedding} $w_{qq'}{=}0{,}41$. Antara \texttt{Q\#2567} dan \texttt{Q\#3188} terbentuk dua sisi densifikasi, yaitu \texttt{TAG\_COOCCUR} ($w_{qq'}{=}0{,}6$) karena kedua pertanyaan berbagi tag informatif \texttt{python-jose}, dan \texttt{EMBED\_SIM} ($w_{qq'}{=}0{,}4$) karena kosinus \emph{embedding} (0,81) melampaui ambang 0,7. Pada kedua sisi densifikasi, bobot bersifat kategoris tetap dan nilai kemiripan hanya digunakan sebagai ambang.
+Gambar~\ref{fig:contoh-subgraf-kg} mengilustrasikan penerapan pembobotan pada subgraf pengetahuan dalam domain autentikasi FastAPI. Subgraf tersebut memuat tiga simpul \texttt{Question}, yaitu \texttt{Q\#1234} mengenai validasi token OAuth2, \texttt{Q\#2567} mengenai penanganan \emph{refresh token expired}, dan \texttt{Q\#3188} mengenai dekode JWT menggunakan \texttt{python-jose}.
 
+Pembobotan sisi antarpertanyaan pada subgraf tersebut diterapkan sebagai berikut.
 
-Pertanyaan \texttt{Q\#1234} memiliki jawaban yang diterima \texttt{A\#9823} dan jawaban lain \texttt{A\#9901}, sedangkan \texttt{Q\#2567} memiliki jawaban yang diterima \texttt{A\#9412}.
+\begin{itemize}
+    \item Pertanyaan \texttt{Q\#1234} dan \texttt{Q\#2567} terhubung melalui sisi \texttt{IS\_RELATED\_TO} bertipe \emph{Linked}. Bobot sisi ditentukan berdasarkan kemiripan kosinus kedua \emph{embedding} pertanyaan, yaitu $w_{qq'}=0{,}41$.
+    \item Pertanyaan \texttt{Q\#2567} dan \texttt{Q\#3188} terhubung melalui sisi \texttt{TAG\_COOCCUR} dengan bobot tetap $w_{qq'}=0{,}6$. Kedua pertanyaan berbagi tag informatif \texttt{python-jose} dan diasumsikan memenuhi kriteria pembentukan relasi kesamaan tag.
+    \item Pertanyaan \texttt{Q\#2567} dan \texttt{Q\#3188} juga terhubung melalui sisi \texttt{EMBED\_SIM} dengan bobot tetap $w_{qq'}=0{,}4$. Relasi tersebut terbentuk karena kemiripan kosinus kedua \emph{embedding} pertanyaan sebesar $0{,}81$ melampaui ambang kemiripan $0{,}7$.
+\end{itemize}
+
+Pada tingkat jawaban, pertanyaan \texttt{Q\#1234} memiliki jawaban yang diterima \texttt{A\#9823} dan jawaban lain \texttt{A\#9901}, sedangkan pertanyaan \texttt{Q\#2567} memiliki jawaban yang diterima \texttt{A\#9412}.
+
+Pada skema \emph{Accepted}, jawaban \texttt{A\#9823} dan \texttt{A\#9412} memperoleh bobot keandalan sebesar $1{,}0$, sedangkan jawaban \texttt{A\#9901} memperoleh bobot nol.
+
+Pada skema \emph{Accepted+Vote}, bobot keandalan setiap jawaban dihitung berdasarkan kombinasi status \emph{accepted answer} dan skor suara ternormalisasi sesuai dengan Persamaan~\eqref{eq:w-ans}. Dengan demikian, jawaban yang memiliki status penerimaan yang sama dapat memperoleh bobot berbeda apabila skor suara ternormalisasinya berbeda.
+
+Ilustrasi tersebut menunjukkan bahwa pembobotan pada graf pengetahuan membedakan dua aspek, yaitu keterkaitan antarpertanyaan dan keandalan jawaban berdasarkan penilaian pengguna. Kedua aspek tersebut diintegrasikan dalam mekanisme pengambilan dan pemeringkatan konteks tanpa mengubah struktur graf pengetahuan.
 
 %------------------------------------------------------------
 \subsection{Mekanisme Pengambilan dan Pemeringkatan Konteks}
