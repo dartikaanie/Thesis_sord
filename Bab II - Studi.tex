@@ -41,7 +41,7 @@ Pada arsitektur \emph{causal decoder}, mekanisme \emph{multi-head self-attention
 Proses pembangkitan jawaban pada LLM terdiri atas dua tahap, yaitu \emph{prefill} dan \emph{decode}, sebagaimana ditunjukkan pada Gambar~\ref{fig:alur-inferensi-llm}. Pada tahap \emph{prefill}, model memproses seluruh token masukan untuk memprediksi token keluaran pertama. Pada tahap \emph{decode}, model menghasilkan token berikutnya berdasarkan masukan dan token yang telah dihasilkan sebelumnya. Proses ini berlangsung secara berulang hingga pembangkitan jawaban selesai \autocite{Park2026}.
 
 \begin{figure}[!htbp]
-  \centering
+    \centering
     \includegraphics[width=\linewidth]{images/alur-inferensi-llm.png}
     \caption[Alur inferensi LLM]{Alur inferensi LLM melalui tahap \emph{prefill} dan \emph{decode}. Diadaptasi dari \textcite{Park2026}, Gambar~4.}
     \label{fig:alur-inferensi-llm}
