@@ -414,10 +414,9 @@ Menilai ribuan jawaban secara manual mahal. Alternatifnya adalah menggunakan LLM
 baik pada jawaban yang dihasilkan model yang sama atau mirip \autocite{Panickssery2024}.
   \item \textbf{Terlalu longgar atau terlalu ketat.} \textcite{Solca2026}
 menunjukkan bahwa penilai yang longgar tampak menyukai diri sendiri, padahal sebagian sebabnya adalah kecenderungan memberi nilai tinggi pada semua jawaban. Mereka juga menemukan bahwa para penilai lebih sepakat tentang urutan jawaban daripada tentang besar nilainya.
-  \item \textbf{Belum tentu sejalan dengan manusia.} Validasi dengan label manusia
-diperlukan \autocite{Gu2026, Thakur2025}.
+  \item \textbf{Belum tentu sejalan dengan manusia.} Label manusia dapat digunakan sebagai acuan untuk mengukur kesesuaian penilaian LLM dengan penilaian manusia \autocite{Gu2026, Thakur2025}.
 \end{itemize}
-Cara yang disarankan adalah menggunakan beberapa penilai dari keluarga model yang berbeda dan tidak mengikutsertakan keluarga model pembangkit jawaban \autocite{Solca2026}, serta membandingkan urutan kondisi, bukan hanya nilai mutlaknya. Penelitian ini mengikuti saran tersebut dengan tiga penilai dari keluarga model yang berbeda (Llama, DeepSeek, dan Qwen) dan \emph{gpt-4o-mini} sebagai pembangkit jawaban. Keputusan akhir diambil dengan suara terbanyak. \textcite{Mereu2026} dan \textcite{Weng2026} juga menggunakan LLM sebagai penilai pada tugas yang menggunakan data Stack Overflow. \textcite{Farzi2025} menguji apakah penilai relevansi berbasis LLM tetap bekerja bila model penilainya diganti, yang menjadi alasan tambahan menggunakan lebih dari satu penilai. Penilai yang belum divalidasi manusia tetap menjadi keterbatasan, dan akan dibahas pada Bab~V.
+Cara yang disarankan adalah menggunakan beberapa penilai dari keluarga model yang berbeda dan tidak mengikutsertakan keluarga model pembangkit jawaban \autocite{Solca2026}, serta membandingkan urutan kondisi, bukan hanya nilai mutlaknya. Penelitian ini mengikuti saran tersebut dengan tiga penilai dari keluarga model yang berbeda (Llama, DeepSeek, dan Qwen) dan \emph{gpt-4o-mini} sebagai pembangkit jawaban. Keputusan akhir diambil dengan suara terbanyak. \textcite{Mereu2026} dan \textcite{Weng2026} juga menggunakan LLM sebagai penilai pada tugas yang menggunakan data Stack Overflow. \textcite{Farzi2025} menguji apakah penilai relevansi berbasis LLM tetap bekerja bila model penilainya diganti, yang menjadi alasan tambahan menggunakan lebih dari satu penilai.
 
 \begin{figure}[!htbp]
   \centering
@@ -425,6 +424,67 @@ Cara yang disarankan adalah menggunakan beberapa penilai dari keluarga model yan
   \caption{Alur umum \emph{LLM-as-a-Judge}. Diadaptasi dari \textcite{Gu2026}.}
   \label{fig:judge-pipeline}
 \end{figure}
+
+\subsection{Validasi Instrumen \emph{LLM-as-a-Judge}}
+\label{subsec:literatur-validasi-judge}
+
+Dalam evaluasi halusinasi, \emph{LLM-as-a-Judge} digunakan sebagai instrumen untuk menentukan apakah suatu jawaban mengandung kesalahan faktual. Namun, LLM sebagai penilai juga memiliki keterbatasan, seperti melewatkan kesalahan faktual, mengklasifikasikan informasi yang benar sebagai halusinasi, serta memberikan penilaian yang berbeda terhadap jawaban yang sama. Selain itu, perbedaan kemampuan dan kecenderungan bias antarmodel dapat menghasilkan penilaian yang berbeda \autocite{HaldarHockenmaier2025,KumarRathoreMoitra2026,Zhang2026JudgeBias}. Oleh karena itu, \emph{LLM-as-a-Judge} perlu divalidasi sebelum hasil penilaiannya digunakan.
+
+Berbagai pendekatan telah dikembangkan dalam literatur untuk menguji validitas dan reliabilitas LLM sebagai penilai, serta ketahanan hasil evaluasi terhadap pemilihan model penilai. Pendekatan tersebut antara lain sebagai berikut.
+
+\begin{enumerate}
+    \item \textbf{\emph{Controlled Hallucination Injection} (Injeksi Halusinasi Terkontrol).}
+
+    \emph{Controlled Hallucination Injection} merupakan pendekatan untuk menguji kemampuan penilai dalam mendeteksi kesalahan faktual melalui penyisipan informasi yang sengaja dibuat keliru. Prinsip pendekatan ini adalah menyediakan contoh dengan status kebenaran yang telah diketahui sebelumnya, sehingga hasil penilaian dapat dibandingkan dengan label acuan (\emph{ground truth}) yang ditetapkan secara independen.
+
+    \textcite{SelvamGhosh2026} mengembangkan pendekatan \emph{Eval-Pair Matrix} dengan menyisipkan kontradiksi terkontrol ke dalam sumber pengetahuan RAG. Jawaban kemudian dibangkitkan berdasarkan sumber yang telah dimodifikasi dan diperiksa oleh LLM sebagai penilai dengan menggunakan sumber asli sebagai acuan. Melalui mekanisme tersebut, kemampuan penilai dalam mengenali kesalahan dapat diukur berdasarkan kontradiksi yang sengaja disisipkan.
+
+    Apabila contoh faktual dan contoh berhalusinasi memiliki label acuan yang dapat diverifikasi secara independen, kemampuan penilai dapat diukur menggunakan metrik klasifikasi, seperti sensitivitas, spesifisitas, akurasi, presisi, dan \emph{F1-score}. Sensitivitas menunjukkan kemampuan penilai dalam mendeteksi jawaban yang mengandung halusinasi, sedangkan spesifisitas menunjukkan kemampuan penilai dalam mengenali jawaban yang tidak mengandung halusinasi.
+
+    Keunggulan pendekatan ini adalah kemampuannya menyediakan kesalahan faktual yang jenis dan karakteristiknya dapat dikendalikan, sehingga kemampuan penilai dapat diperiksa tanpa bergantung sepenuhnya pada kesepakatan dengan penilai lain. Meskipun demikian, hasil validasi terbatas pada karakteristik kesalahan yang diuji, karena halusinasi yang sengaja disisipkan belum tentu sepenuhnya merepresentasikan halusinasi yang muncul secara alami dari LLM.
+
+    \item \textbf{\emph{Inter-Judge Agreement} (Kesepakatan Antarpenilai).}
+
+    \emph{Inter-Judge Agreement} merupakan pendekatan untuk mengukur reliabilitas antarpenilai (\emph{inter-rater reliability}), yaitu tingkat kesepakatan beberapa penilai dalam memberikan label terhadap objek evaluasi yang sama. Dalam konteks \emph{LLM-as-a-Judge}, pendekatan ini digunakan untuk mengetahui sejauh mana model LLM yang berbeda menghasilkan keputusan yang seragam ketika mengevaluasi jawaban yang sama.
+
+    Pengukuran kesepakatan antarpenilai dapat dilakukan menggunakan persentase kesepakatan (\emph{percentage agreement}), yaitu proporsi objek evaluasi yang memperoleh label yang sama dari beberapa penilai. Namun, persentase kesepakatan tidak memperhitungkan kemungkinan terjadinya kesepakatan secara kebetulan. Oleh karena itu, sejumlah koefisien statistik dikembangkan untuk memberikan ukuran kesepakatan yang mempertimbangkan faktor tersebut.
+
+    \textcite{Cohen1960} memperkenalkan koefisien kappa Cohen untuk mengukur kesepakatan antara dua penilai pada data kategoris. Selanjutnya, \textcite{Fleiss1971} mengembangkan kappa Fleiss untuk mengukur kesepakatan yang melibatkan beberapa penilai. Alfa Krippendorff menyediakan ukuran reliabilitas yang dapat digunakan pada berbagai skala pengukuran serta mengakomodasi data penilaian yang tidak lengkap \autocite{Krippendorff2011}. Sementara itu, \textcite{Gwet2008} mengembangkan koefisien AC1 sebagai alternatif pengukuran kesepakatan yang lebih stabil ketika distribusi label tidak seimbang.
+
+    Metode pengukuran tersebut masih digunakan dalam penelitian mengenai validasi \emph{LLM-as-a-Judge}. \textcite{BadshahSajjad2025} menggunakan persentase kesepakatan, kappa Cohen, dan kappa Fleiss untuk mengevaluasi reliabilitas beberapa LLM sebagai penilai pada tugas tanya jawab terbuka. Selanjutnya, \textcite{Williams2026} menggunakan kappa Cohen dan alfa Krippendorff untuk mengukur kesepakatan antarpenilai, baik antarmodel LLM maupun antara LLM dan penilai manusia. Penelitian tersebut menunjukkan bahwa metode pengukuran reliabilitas antarpenilai tetap relevan dalam evaluasi LLM sebagai instrumen penilai.
+
+    Tingkat kesepakatan yang tinggi menunjukkan bahwa beberapa penilai memiliki kecenderungan memberikan keputusan yang seragam. Sebaliknya, tingkat kesepakatan yang rendah menunjukkan adanya perbedaan dalam penilaian, yang dapat disebabkan oleh perbedaan kemampuan model, interpretasi terhadap rubrik evaluasi, atau kecenderungan bias masing-masing model.
+
+    Meskipun demikian, kesepakatan antarpenilai tidak secara langsung menunjukkan kebenaran hasil penilaian. Beberapa penilai dapat memberikan label yang sama terhadap suatu jawaban, tetapi label tersebut belum tentu benar secara faktual. Oleh karena itu, pengukuran kesepakatan antarpenilai perlu dilengkapi dengan pengujian terhadap label acuan yang ditetapkan secara independen.
+
+    \item \textbf{\emph{Test-Retest Consistency} (Konsistensi Penilaian Berulang).}
+
+    \emph{Test-Retest Consistency} merupakan pendekatan untuk mengukur reliabilitas penilai dalam menghasilkan keputusan yang konsisten ketika melakukan penilaian secara berulang terhadap objek yang sama. Berbeda dengan \emph{Inter-Judge Agreement} yang mengukur kesepakatan antarmodel, pendekatan ini mengukur konsistensi suatu model terhadap hasil penilaiannya sendiri (\emph{intra-rater reliability}).
+
+    Konsistensi penilaian menjadi aspek penting dalam penggunaan LLM sebagai penilai karena proses inferensi LLM tidak selalu menghasilkan keluaran yang identik, meskipun diberikan masukan dan konfigurasi yang sama. \textcite{HaldarHockenmaier2025} melalui penelitian \emph{Rating Roulette} mengkaji variasi hasil penilaian LLM pada beberapa pengulangan evaluasi. Sementara itu, \textcite{KumarRathoreMoitra2026} melaporkan bahwa perubahan keputusan penilai masih dapat terjadi pada sebagian pengulangan meskipun suhu inferensi (\emph{temperature}) ditetapkan pada nol.
+
+    Konsistensi penilai juga dikaji oleh \textcite{Feng2025SAGE} melalui pendekatan SAGE, yang mengevaluasi konsistensi preferensi LLM dalam tugas penilaian berpasangan (\emph{pairwise evaluation}). Meskipun pendekatan tersebut berfokus pada pemilihan di antara dua jawaban, kajian tersebut menunjukkan pentingnya pemeriksaan konsistensi keputusan LLM sebagai penilai.
+
+    Konsistensi penilaian berulang dapat diukur melalui persentase kesepakatan antarulangan, koefisien kesepakatan, tingkat perubahan label (\emph{label flip rate}), serta variasi hasil evaluasi agregat. Pemeriksaan pada tingkat objek evaluasi diperlukan karena kesamaan hasil agregat tidak selalu menunjukkan konsistensi penilaian pada setiap objek.
+
+    Tingkat konsistensi yang tinggi menunjukkan bahwa instrumen memiliki keterulangan yang baik dalam konfigurasi pengujian yang digunakan. Namun, sebagaimana kesepakatan antarpenilai, konsistensi yang tinggi tidak menjamin bahwa keputusan yang dihasilkan benar secara faktual.
+
+    \item \textbf{\emph{Judge Sensitivity Analysis} (Analisis Sensitivitas terhadap Penilai).}
+
+    \emph{Judge Sensitivity Analysis} merupakan pendekatan untuk menguji ketahanan (\emph{robustness}) hasil evaluasi terhadap perubahan model penilai atau komposisi panel penilai. Pendekatan ini diperlukan karena setiap LLM dapat memiliki kemampuan, karakteristik, dan kecenderungan bias yang berbeda dalam mengevaluasi suatu jawaban.
+
+    \textcite{Verga2024PoLL} memperkenalkan pendekatan \emph{Panel of LLM Evaluators} (PoLL), yaitu penggunaan beberapa LLM dari keluarga model yang berbeda sebagai panel penilai. Pendekatan tersebut memanfaatkan keragaman karakteristik model untuk mengurangi ketergantungan hasil evaluasi pada satu model penilai. Selanjutnya, \textcite{Zhang2026JudgeBias} mengkaji variasi bias yang berkaitan dengan kemampuan masing-masing model penilai dan mengusulkan mekanisme agregasi berbobot untuk mengurangi pengaruh bias tersebut.
+
+    Salah satu bentuk analisis sensitivitas adalah membandingkan hasil evaluasi yang diperoleh dari setiap penilai secara individual dengan hasil agregasi beberapa penilai. Pengaruh komposisi panel juga dapat diperiksa melalui pendekatan \emph{leave-one-judge-out}, yaitu menghitung kembali hasil evaluasi setelah satu penilai dikeluarkan secara bergiliran dari panel.
+
+    Analisis sensitivitas dapat dilakukan dengan mengamati perubahan arah dan besarnya perbedaan hasil evaluasi antarsistem. Apabila arah perbedaan tetap sama pada berbagai model penilai dan komposisi panel, kesimpulan evaluasi memiliki ketahanan yang lebih baik terhadap pemilihan penilai. Sebaliknya, apabila arah perbedaan berubah ketika model penilai atau komposisi panel diubah, kesimpulan evaluasi memiliki ketergantungan yang lebih tinggi terhadap instrumen penilai yang digunakan.
+
+    Selain arah perbedaan, besarnya selisih hasil evaluasi dan cakupan objek yang dapat dinilai juga perlu diperhatikan. Konsistensi arah perbedaan tidak selalu menunjukkan bahwa besarnya pengaruh suatu metode stabil atau bahwa perbedaan tersebut signifikan secara statistik.
+
+    Berbeda dengan injeksi halusinasi terkontrol yang menguji ketepatan penilai terhadap label acuan, analisis sensitivitas berfokus pada ketahanan kesimpulan penelitian terhadap variasi instrumen penilai.
+\end{enumerate}
+
+Keempat pendekatan tersebut memberikan aspek pemeriksaan yang saling melengkapi. \emph{Controlled Hallucination Injection} menguji validitas penilai dalam mendeteksi kesalahan faktual, \emph{Inter-Judge Agreement} menguji reliabilitas antarpenilai, \emph{Test-Retest Consistency} menguji reliabilitas penilaian berulang, sedangkan \emph{Judge Sensitivity Analysis} menguji ketahanan kesimpulan evaluasi terhadap pemilihan penilai. Kombinasi pendekatan tersebut memberikan dasar evaluasi yang lebih komprehensif terhadap penggunaan LLM sebagai instrumen penilai.
 
 \subsection{Kebocoran Data pada Evaluasi}
 
