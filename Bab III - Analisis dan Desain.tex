@@ -572,34 +572,40 @@ Pemilihan nilai $\alpha$ dilakukan menggunakan \emph{development set} secara ter
 
 Parameter yang digunakan dalam mekanisme pengambilan dan pemeringkatan konteks dirangkum pada Tabel~\ref{tab:parameter-pengambilan}. Parameter tersebut mengatur jumlah kandidat, cakupan penelusuran graf, cakupan ekspansi semantik, kontribusi indikator penilaian pengguna, serta keseimbangan antara bobot jalur dan kemiripan semantik. Nilai parameter ditetapkan sesuai dengan rancangan eksperimen dan digunakan secara konsisten pada konfigurasi eksperimen yang menggunakan parameter tersebut.
 
+\subsubsection{Parameter Pengambilan dan Pemeringkatan Konteks.}
+
+Parameter yang digunakan dalam mekanisme pengambilan dan pemeringkatan konteks dirangkum pada Tabel~\ref{tab:parameter-pengambilan}. Parameter tersebut mengatur jumlah kandidat awal, cakupan penelusuran graf, cakupan ekspansi semantik, kontribusi indikator penilaian pengguna, keseimbangan antara bobot jalur dan kemiripan semantik, serta jumlah kandidat yang disusun menjadi konteks bagi LLM. Penetapan nilai setiap parameter dijelaskan pada perancangan eksperimen.
+
 \begin{table}[!htbp]
 \centering
 \caption{Parameter pengambilan dan pemeringkatan konteks.}
 \label{tab:parameter-pengambilan}
 \small
-\begin{tabular}{|c|p{0.58\textwidth}|p{0.18\textwidth}|}
+\begin{tabular}{|c|p{0.75\textwidth}|}
 \hline
-\textbf{Simbol} & \textbf{Makna} & \textbf{Penggunaan} \\
+\textbf{Simbol} & \textbf{Keterangan} \\
 \hline
-$K_B$ & Jumlah jawaban teratas hasil pencarian vektor sebagai kandidat awal & B-Acc, C \\
+$K_B$ & Jumlah jawaban teratas hasil pencarian vektor yang dipertahankan sebagai kandidat awal. \\
 \hline
-$N_{\mathrm{anchor}}$ & Jumlah simpul pertanyaan yang dipilih sebagai \emph{seed nodes} & C \\
+$N_{\mathrm{anchor}}$ & Jumlah maksimum simpul pertanyaan yang dipilih sebagai titik awal penelusuran graf (\emph{seed nodes}). \\
 \hline
-$K_{\mathrm{scan}}$ & Batas pemindaian jawaban teratas apabila jumlah pertanyaan berbeda kurang dari $N_{\mathrm{anchor}}$ & C \\
+$K_{\mathrm{scan}}$ & Batas pemindaian jawaban teratas apabila jumlah pertanyaan berbeda yang ditemukan kurang dari $N_{\mathrm{anchor}}$. \\
 \hline
-$N_{\mathrm{trav}}$ & Batas total jalur penelusuran dua \emph{hop} yang dipertahankan dari seluruh \emph{seed nodes} & C \\
+$N_{\mathrm{trav}}$ & Jumlah maksimum jalur penelusuran dua \emph{hop} yang dipertahankan dari seluruh simpul awal. \\
 \hline
-$N_{\mathrm{exp}}$ & Jumlah pertanyaan asal hasil penelusuran graf yang digunakan sebagai kueri \emph{semantic expansion} & C \\
+$N_{\mathrm{exp}}$ & Jumlah maksimum pertanyaan asal hasil penelusuran graf yang digunakan sebagai kueri pada tahap \emph{semantic expansion}. \\
 \hline
-$n_{\mathrm{nb}}$ & Jumlah pertanyaan tetangga untuk setiap kueri \emph{semantic expansion} & C \\
+$n_{\mathrm{nb}}$ & Jumlah maksimum pertanyaan tetangga yang diambil untuk setiap kueri \emph{semantic expansion}. \\
 \hline
-$w_{\mathrm{exp}}$ & Faktor bobot antarpertanyaan untuk kandidat hasil \emph{semantic expansion} & C \\
+$w_{\mathrm{exp}}$ & Faktor bobot antarpertanyaan untuk kandidat hasil \emph{semantic expansion}. \\
 \hline
-$\alpha$ & Koefisien kontribusi bobot jalur terhadap skor akhir kandidat & B-Acc, C \\
+$\alpha$ & Koefisien yang mengatur kontribusi bobot jalur terhadap skor akhir kandidat. \\
 \hline
-$w_{\mathrm{acc}},\,w_{\mathrm{vote}}$ & Koefisien pembobotan status \emph{accepted answer} dan skor suara ternormalisasi & C-Acc+Vote \\
+$w_{\mathrm{acc}}$ & Koefisien pembobotan status \emph{accepted answer} dalam perhitungan bobot keandalan jawaban. \\
 \hline
-$k$ & Jumlah kandidat konteks yang diberikan kepada LLM & B, C \\
+$w_{\mathrm{vote}}$ & Koefisien pembobotan skor suara ternormalisasi dalam perhitungan bobot keandalan jawaban. \\
+\hline
+$k$ & Jumlah kandidat teratas yang dipilih dan disusun menjadi konteks bagi LLM. \\
 \hline
 \end{tabular}
 \end{table}
