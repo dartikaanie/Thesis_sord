@@ -145,7 +145,7 @@ Berdasarkan kebutuhan pengguna di atas, kebutuhan fungsional dirumuskan untuk su
 
 Kebutuhan nonfungsional menetapkan syarat mutu hasil dan keabsahan evaluasi. Tabel~\ref{tab:kebutuhan-nonfungsional} merangkum keenam kebutuhan berikut beserta kriteria suksesnya.
 \begin{enumerate}[label=\textbf{NF\arabic*.}]
-    \item Laju halusinasi. Jawaban dari kondisi GraphRAG berbobot harus lebih faktual daripada LLM murni dan RAG konvensional.
+    \item Laju halusinasi. Konfigurasi GraphRAG berbobot  menghasilkan \emph{hallucination rate} yang lebih rendah dibandingkan LLM murni dan RAG konvensional tanpa pembobotan.
     \item Keterlacakan. Setiap jawaban yang tidak menolak menjawab menyertakan kutipan yang valid ke \emph{thread} sumber.
     \item Latensi. Waktu respons rata-rata dapat diterima untuk penggunaan interaktif.
     \item Keandalan kutipan. Kutipan pada jawaban benar-benar mendukung klaim yang dikaitkan dengannya.
@@ -572,10 +572,6 @@ Pemilihan nilai $\alpha$ dilakukan menggunakan \emph{development set} secara ter
 
 Parameter yang digunakan dalam mekanisme pengambilan dan pemeringkatan konteks dirangkum pada Tabel~\ref{tab:parameter-pengambilan}. Parameter tersebut mengatur jumlah kandidat, cakupan penelusuran graf, cakupan ekspansi semantik, kontribusi indikator penilaian pengguna, serta keseimbangan antara bobot jalur dan kemiripan semantik. Nilai parameter ditetapkan sesuai dengan rancangan eksperimen dan digunakan secara konsisten pada konfigurasi eksperimen yang menggunakan parameter tersebut.
 
-\subsubsection{Parameter Pengambilan dan Pemeringkatan Konteks.}
-
-Parameter yang digunakan dalam mekanisme pengambilan dan pemeringkatan konteks dirangkum pada Tabel~\ref{tab:parameter-pengambilan}. Parameter tersebut mengatur jumlah kandidat awal, cakupan penelusuran graf, cakupan ekspansi semantik, kontribusi indikator penilaian pengguna, keseimbangan antara bobot jalur dan kemiripan semantik, serta jumlah kandidat yang disusun menjadi konteks bagi LLM. Penetapan nilai setiap parameter dijelaskan pada perancangan eksperimen.
-
 \begin{table}[!htbp]
 \centering
 \caption{Parameter pengambilan dan pemeringkatan konteks.}
@@ -685,6 +681,29 @@ Jumlah konteks ke LLM & 0 & 5 & 5 & 5 & 5 \\
 \end{tabular}
 \end{table}
 
+
+Kelima konfigurasi eksperimen dirancang untuk mengevaluasi kontribusi setiap komponen solusi secara bertahap, mulai dari penggunaan konteks eksternal, pembobotan berdasarkan penilaian pengguna, hingga pemanfaatan struktur graf pengetahuan dalam pengambilan konteks. Tabel~\ref{tab:tujuan-perbandingan-eksperimen} merangkum aspek yang dievaluasi melalui setiap perbandingan antarkonfigurasi eksperimen.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Tujuan Perbandingan Antarkonfigurasi Eksperimen}
+    \label{tab:tujuan-perbandingan-eksperimen}
+    \begin{tabular}{p{0.32\textwidth} p{0.60\textwidth}}
+        \hline
+        \textbf{Perbandingan} & \textbf{Aspek yang Dievaluasi} \\
+        \hline
+        A $\rightarrow$ B-Vec & Penggunaan RAG konvensional beserta instruksi \emph{grounding}. \\
+        B-Vec $\rightarrow$ B-Acc & Pembobotan berdasarkan status \emph{accepted answer} tanpa pemanfaatan struktur graf. \\
+        B-Acc $\rightarrow$ C-Acc & Pemanfaatan struktur graf dan mekanisme pengambilan konteks hibrida. \\
+        C-Acc $\rightarrow$ C-Acc+Vote & Penambahan skor suara sebagai indikator keandalan jawaban. \\
+        A dan B-Vec $\rightarrow$ C-Acc dan C-Acc+Vote & Kinerja keseluruhan \emph{GraphRAG Framework} berbobot yang diusulkan. \\
+        \hline
+    \end{tabular}
+\end{table}
+
+Perbandingan antarkonfigurasi tersebut memungkinkan analisis kontribusi pembobotan berdasarkan status \emph{accepted answer}, pemanfaatan struktur graf dalam pengambilan konteks, serta penambahan skor suara sebagai indikator keandalan jawaban. Sementara itu, perbandingan C-Acc dan C-Acc+Vote terhadap A dan B-Vec digunakan untuk mengevaluasi kinerja keseluruhan solusi yang diusulkan dalam mengurangi halusinasi LLM.
+
+
 \subsection{Konfigurasi Kondisi Pembanding}
 \label{subsec:kondisi-pembanding}
 
@@ -710,7 +729,7 @@ Dengan demikian, kedua konfigurasi bertolak dari hasil pencarian vektor yang sam
 Kondisi C adalah mekanisme yang diusulkan, dan diuji dalam dua konfigurasi, yaitu C-Acc (bobot \emph{accepted answer}) dan C-Acc+Vote (bobot \emph{accepted answer} dan skor suara). Kedua konfigurasi menggunakan graf, indeks, rumus skor akhir, nilai $\alpha$, dan instruksi generasi yang sama, serta mekanisme pengambilan konteks tiga tahap pada Subbab~\ref{subsec:pengambilan-konteks}, yaitu \emph{anchoring} tingkat jawaban, penelusuran graf, dan \emph{semantic expansion}. \emph{Pool} kandidat diperingkat dengan skor akhir pada Persamaan~\eqref{eq:final-score}. Kedua konfigurasi hanya berbeda pada definisi bobot jawaban (Persamaan~\eqref{eq:w-ans}):
 \begin{itemize}
     \item \textbf{C-Acc}: bobot jawaban hanya ditentukan oleh status \emph{accepted answer}, $w_{\mathrm{ans}}(a)=\mathbf{1}[\mathrm{acc}_a]$. Jawaban yang tidak diterima memperoleh bobot jalur 0, tetapi tetap dapat bersaing melalui komponen kemiripan pada skor akhir.
-    \item \textbf{C-Acc+Vote}: bobot jawaban menggabungkan status \emph{accepted answer} dan skor kepercayaan berbasis skor suara, $w_{\mathrm{ans}}(a)=w_{\mathrm{acc}}\,\mathbf{1}[\mathrm{acc}_a]+w_{\mathrm{vote}}\,\mathrm{trust}_A(a)$.
+    \item \textbf{C-Acc+Vote}: bobot jawaban menggabungkan status \emph{accepted answer} dan skor kepercayaan berbasis skor suara, $w_{\mathrm{ans}}(a)=w_{\mathrm{acc}}\,\mathbf{1}[\mathrm{acc}_a]+w_{\mathrm{vote}}\,$s_A$.
 \end{itemize}
 Karena hanya sebagian kecil pertanyaan di SORD yang memiliki \emph{accepted answer}, pembeda utama kedua konfigurasi terletak pada urutan jawaban yang tidak diterima. Selisih C-Acc+Vote terhadap C-Acc mencerminkan pengaruh tambahan skor suara.
 
@@ -830,11 +849,11 @@ Ringkasan dasar pemilihan ketiga model disajikan pada Tabel~\ref{tab:pemilihan-m
     \end{tabularx}
 \end{table}
 
-Ketiga model memenuhi kriteria keragaman keluarga model, perbedaan keluarga terhadap model generatif, serta ketersediaan model berbobot terbuka. Penggunaan tiga model dimaksudkan untuk mengurangi ketergantungan hasil evaluasi terhadap karakteristik satu model penilai.
+Ketiga model dipilih berdasarkan independensi keluarga model terhadap model generatif, keragaman keluarga antarmodel penilai, serta bukti empiris mengenai kemampuan masing-masing model atau keluarga modelnya sebagai penilai otomatis. Penggunaan tiga model dimaksudkan untuk mengurangi ketergantungan hasil evaluasi terhadap karakteristik dan potensi bias dari satu model penilai.
 
 Bukti empiris dari penelitian terdahulu digunakan sebagai dasar pemilihan model, bukan sebagai jaminan bahwa ketiga model memiliki tingkat akurasi penilaian yang sama pada domain pemrograman. Hal ini disebabkan oleh perbedaan tugas, dataset, versi model, dan kriteria evaluasi antara penelitian terdahulu dan penelitian ini.
 
-\subsubsection{Rancangan Validasi Model Penilai.}
+\subsubsection{Rancangan Pengujian Kemampuan dan Konsistensi Model Penilai.}
 \label{subsec:validasi-judge}
 
 Kemampuan model penilai pada penelitian terdahulu tidak secara langsung menjamin kemampuan yang sama pada tugas deteksi halusinasi dalam domain pemrograman. Selain itu, kesepakatan antarmodel penilai tidak selalu menunjukkan kesesuaian dengan penilaian manusia \autocite{Thakur2025,Gu2026}.
@@ -1070,7 +1089,7 @@ Kontrol perbandingan & NF6 & -- & Variabel kontrol antarkonfigurasi & Sampel, mo
 \hline
 \textbf{Kode} & \textbf{Kebutuhan} & \textbf{Komponen} & \textbf{Kriteria verifikasi} \\
 \hline
-F1 & Konstruksi \emph{knowledge graph} berbobot & Konstruksi KG berbobot (Subbab~\ref{subsec:struktur-kg}) & Simpul \texttt{Question}, \texttt{Answer}, \texttt{Tag} dan keenam tipe sisi terbentuk; setiap \texttt{Answer} memiliki atribut \texttt{score} dan \texttt{isAccepted}, dan $\mathrm{trust}_A$ yang dihitung saat kueri berada dalam $[0,1]$ \\
+F1 & Konstruksi \emph{knowledge graph} berbobot & Konstruksi KG berbobot (Subbab~\ref{subsec:struktur-kg}) & Simpul \texttt{Question}, \texttt{Answer}, \texttt{Tag} dan keenam tipe sisi terbentuk; setiap \texttt{Answer} memiliki atribut \texttt{score} dan \texttt{isAccepted}, dan $s_A$ yang dihitung saat kueri berada dalam $[0,1]$ \\
 \hline
 F2 & Pengindeksan vektor teks & Indeks pertanyaan dan indeks jawaban (Subbab~\ref{subsec:struktur-kg}) & Jumlah vektor sama dengan jumlah pertanyaan dan jawaban yang diindeks; pencarian mengembalikan identitas yang dapat dipetakan ke KG \\
 \hline
