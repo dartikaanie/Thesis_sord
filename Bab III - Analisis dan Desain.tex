@@ -445,60 +445,132 @@ Ilustrasi tersebut menunjukkan bahwa pembobotan pada graf pengetahuan membedakan
 \subsection{Mekanisme Pengambilan dan Pemeringkatan Konteks}
 \label{subsec:pengambilan-konteks}
 
-Mekanisme pengambilan konteks menggabungkan pencarian berbasis graf dan pencarian berbasis vektor. Pencarian berbasis graf baik dalam menemukan hubungan antarinformasi secara eksplisit, tetapi cakupannya terbatas pada informasi yang terhubung dalam graf. Pencarian berbasis vektor menemukan informasi yang relevan secara semantik, tetapi kurang efektif untuk pertanyaan yang memerlukan hubungan relasional \autocite{Kamalipour2026}. Penggabungan keduanya dilaporkan meningkatkan akurasi \emph{retrieval} dan kualitas jawaban dibandingkan salah satunya \autocite{sarmah2024hybridrag}. Penelitian ini menggabungkan keduanya melalui tiga tahap berurutan, yaitu \emph{anchoring}, penelusuran graf, dan \emph{semantic expansion}. Jawaban hasil ketiga tahap digabung dalam satu \emph{pool} kandidat yang kemudian difusikan dan diperingkat serta disusun menjadi konteks (Subbab~\ref{subsec:penyaringan-konteks}). Mekanisme ini digunakan pada GraphRAG berbobot dengan dua skema pembobotan jawaban, yaitu \emph{Accepted} dan \emph{Accepted+Vote} (Persamaan~\eqref{eq:w-ans}). Kedua skema menggunakan tahapan pengambilan konteks yang sama dan hanya berbeda pada perhitungan bobot jawaban.
+Mekanisme pengambilan konteks dirancang dengan menggabungkan pencarian berbasis graf dan pencarian berbasis vektor (\emph{hybrid retrieval}). Pencarian berbasis graf memungkinkan penelusuran hubungan antarinformasi secara eksplisit, tetapi cakupannya terbatas pada informasi yang terhubung dalam graf. Sementara itu, pencarian berbasis vektor memungkinkan pengambilan informasi berdasarkan kemiripan semantik, tetapi tidak secara eksplisit mempertimbangkan hubungan relasional antarinformasi \autocite{Kamalipour2026}. Penggabungan kedua pendekatan tersebut dilaporkan dapat meningkatkan akurasi pengambilan konteks dan kualitas jawaban dibandingkan penggunaan masing-masing pendekatan secara terpisah \autocite{sarmah2024hybridrag}.
+
+Dalam penelitian ini, pengambilan konteks dilakukan melalui tiga tahap berurutan, yaitu \emph{entity anchoring}, \emph{graph traversal}, dan \emph{semantic expansion}. Kandidat jawaban yang diperoleh dari ketiga tahap tersebut digabungkan ke dalam satu kumpulan kandidat (\emph{candidate pool}), kemudian diperingkat berdasarkan kombinasi bobot jalur dan kemiripan semantik. Kandidat dengan skor tertinggi selanjutnya dipilih dan disusun menjadi konteks bagi LLM sebagaimana dijelaskan pada Subbab~\ref{subsec:penyaringan-konteks}.
+
+Mekanisme pengambilan konteks diterapkan pada GraphRAG berbobot dengan dua skema pembobotan keandalan jawaban, yaitu \emph{Accepted} dan \emph{Accepted+Vote}, sebagaimana dirumuskan pada Persamaan~\eqref{eq:w-ans}. Kedua skema menggunakan mekanisme pengambilan dan pemeringkatan konteks yang sama, tetapi berbeda dalam perhitungan bobot keandalan jawaban.
 
 \subsubsection{Indeks Vektor Pendukung Pengambilan Konteks.}
-Terdapat dua indeks vektor. Indeks pertanyaan dibangun menggunakan model \emph{all-MiniLM-L6-v2} dari gabungan judul dan 1.000 karakter pertama isi pertanyaan. Karena jumlah pertanyaan mencapai 2,69 juta, digunakan \emph{IndexIVFFlat} untuk pencarian tetangga terdekat secara aproksimatif. Indeks ini digunakan dalam densifikasi graf dan \emph{semantic expansion}.
 
-Indeks jawaban menyimpan satu vektor per jawaban, yang dibentuk dari judul pertanyaan induk dan isi jawaban. Indeks ini digunakan bersama oleh RAG berbasis vektor dan GraphRAG berbobot sebagai sumber kandidat awal. Kedua indeks menyimpan vektor dan pemetaan identitas, sedangkan teks, bobot, dan relasi disimpan dalam \emph{graph database}.
+Mekanisme pengambilan konteks menggunakan dua indeks vektor, yaitu indeks pertanyaan dan indeks jawaban. Kedua indeks memiliki fungsi yang berbeda dalam mendukung pencarian berbasis kemiripan semantik.
 
-\subsubsection{Tahap 1: \emph{Anchoring}.}
-Tahap pertama memetakan pertanyaan pengguna ke simpul awal (\emph{seed nodes}) dalam KG. Pemetaan dilakukan melalui pencarian vektor pada tingkat jawaban, menggunakan indeks yang sama dengan RAG berbasis vektor. Dengan demikian, kedua pendekatan memiliki sumber kandidat awal yang sama sebelum GraphRAG melakukan perluasan melalui penelusuran graf. Langkah-langkahnya sebagai berikut.
 \begin{enumerate}
-    \item Judul dan isi pertanyaan diubah menjadi vektor dengan model \emph{embedding} yang sama dengan indeks. Pada indeks jawaban dicari $K_B$ jawaban dengan kemiripan kosinus tertinggi setelah jawaban dan pertanyaan yang termasuk himpunan pengecualian dibuang. Kumpulan ini disebut $\mathcal{A}_B$ dan tetap dipertahankan sebagai kandidat awal.
-    \item Setiap jawaban dipetakan ke pertanyaan induknya. Skor sebuah pertanyaan adalah kemiripan kosinus jawabannya yang paling tinggi.
-    \item Sebanyak $N_{\mathrm{anchor}}$ pertanyaan berbeda dengan skor tertinggi dipilih sebagai \emph{seed nodes}. Jika skor sama, pertanyaan dengan identitas lebih kecil didahulukan. Apabila pertanyaan berbeda yang ditemukan kurang dari $N_{\mathrm{anchor}}$, pemindaian diperluas hingga $K_{\mathrm{scan}}$ jawaban teratas.
+    \item \textbf{Indeks pertanyaan.} Indeks ini menyimpan representasi vektor setiap pertanyaan yang dibentuk dari gabungan judul dan 1.000 karakter pertama isi pertanyaan menggunakan model \emph{all-MiniLM-L6-v2}. Mengingat jumlah pertanyaan mencapai 2,69 juta, digunakan \emph{IndexIVFFlat} untuk mendukung pencarian tetangga terdekat secara aproksimatif. Indeks pertanyaan digunakan pada proses densifikasi graf dan tahap \emph{semantic expansion}.
+    \item \textbf{Indeks jawaban.} Indeks ini menyimpan satu representasi vektor untuk setiap jawaban yang dibentuk dari gabungan judul pertanyaan induk dan isi jawaban. Indeks jawaban digunakan bersama oleh RAG berbasis vektor dan GraphRAG berbobot sebagai sumber pengambilan kandidat awal.
 \end{enumerate}
 
-\subsubsection{Tahap 2: Penelusuran Graf.}
-Dari \emph{seed nodes}, sistem menelusuri graf untuk mengumpulkan simpul \texttt{Answer} dalam dua pola. Penelusuran graf berbobot secara multi-\emph{hop} dari simpul awal sejalan dengan pendekatan eksplorasi graf pada Graph-RAG \autocite{Wang2026,Guo2025}.
+Kedua indeks menyimpan representasi vektor beserta pemetaan identitas simpul, sedangkan teks, atribut, bobot sisi, dan relasi antarsimpul disimpan dalam \emph{graph database}. Pemisahan tersebut memungkinkan pencarian berdasarkan kemiripan semantik dilakukan melalui indeks vektor, sementara penelusuran hubungan antarinformasi dilakukan melalui graf pengetahuan.
+
+\subsubsection{Tahap 1: \emph{Entity Anchoring}.}
+
+Tahap \emph{entity anchoring} bertujuan memetakan kueri pengguna ke simpul pertanyaan yang digunakan sebagai titik awal penelusuran graf (\emph{seed nodes}). Pemetaan dilakukan melalui pencarian vektor pada tingkat jawaban menggunakan indeks yang sama dengan RAG berbasis vektor. Dengan demikian, kedua pendekatan menggunakan sumber kandidat awal yang sama sebelum GraphRAG melakukan perluasan kandidat melalui penelusuran graf.
+
+Tahapan \emph{entity anchoring} dilakukan sebagai berikut.
+
+\begin{enumerate}
+    \item \textbf{Pencarian kandidat awal.} Judul dan isi pertanyaan pengguna diubah menjadi representasi vektor menggunakan model \emph{embedding} yang sama dengan model pembentuk indeks jawaban. Selanjutnya, sebanyak $K_B$ jawaban dengan kemiripan kosinus tertinggi diambil setelah mengecualikan jawaban dan pertanyaan yang termasuk dalam himpunan pengecualian. Kumpulan jawaban tersebut dinotasikan sebagai $\mathcal{A}_B$ dan dipertahankan sebagai kandidat awal.
+    \item \textbf{Pemetaan jawaban ke pertanyaan induk.} Setiap jawaban dalam hasil pencarian dipetakan ke simpul pertanyaan induknya. Apabila beberapa jawaban berasal dari pertanyaan yang sama, skor kemiripan tertinggi di antara jawaban tersebut digunakan sebagai skor pertanyaan.
+    \item \textbf{Pemilihan simpul awal.} Sebanyak $N_{\mathrm{anchor}}$ simpul pertanyaan berbeda dengan skor kemiripan tertinggi dipilih sebagai \emph{seed nodes}. Apabila terdapat skor yang sama, pertanyaan dengan identitas lebih kecil didahulukan. Apabila jumlah pertanyaan berbeda yang ditemukan kurang dari $N_{\mathrm{anchor}}$, pemindaian diperluas hingga batas $K_{\mathrm{scan}}$ jawaban teratas.
+\end{enumerate}
+
+Tahap ini menghasilkan dua keluaran, yaitu kumpulan jawaban awal $\mathcal{A}_B$ sebagai kandidat konteks dan kumpulan \emph{seed nodes} sebagai titik awal penelusuran graf.
+
+\subsubsection{Tahap 2: \emph{Graph Traversal}.}
+
+Tahap \emph{graph traversal} bertujuan memperluas kandidat konteks dengan menelusuri hubungan antarsimpul dari \emph{seed nodes} yang diperoleh pada tahap sebelumnya. Penelusuran dilakukan dengan mempertimbangkan bobot sisi antarpertanyaan dan bobot keandalan jawaban. Pendekatan ini sejalan dengan mekanisme eksplorasi graf secara multi-\emph{hop} pada GraphRAG \autocite{Wang2026,Guo2025}.
+
+Penelusuran graf dilakukan hingga dua \emph{hop} melalui dua pola berikut.
+
 \begin{sloppypar}
 \begin{enumerate}
-    \item Satu \emph{hop} (pertanyaan--jawaban): jawaban milik \emph{seed node} itu sendiri melalui sisi \texttt{HAS\_ACCEPTED\_ANSWER} atau \texttt{HAS\_ANSWER}, dengan $w_{qq'}=1$.
-    \item Dua \emph{hop} (pertanyaan--pertanyaan--jawaban): dari \emph{seed node} $q$ ke pertanyaan lain $q'$ melalui sisi \texttt{IS\_RELATED\_TO}, \texttt{TAG\_COOCCUR}, atau \texttt{EMBED\_SIM}, lalu ke jawaban $a$ milik $q'$. Bobot $w_{qq'}$ adalah bobot sisi yang dilalui.
+    \item \textbf{Penelusuran satu \emph{hop} (pertanyaan--jawaban).} Sistem mengambil simpul \texttt{Answer} yang terhubung langsung dengan \emph{seed node} melalui sisi \texttt{HAS\_ACCEPTED\_ANSWER} atau \texttt{HAS\_ANSWER}. Karena tidak terdapat perpindahan antarpertanyaan, faktor bobot antarpertanyaan ditetapkan sebesar $w_{qq'}=1$.
+    \item \textbf{Penelusuran dua \emph{hop} (pertanyaan--pertanyaan--jawaban).} Sistem menelusuri hubungan dari \emph{seed node} $q$ menuju pertanyaan lain $q'$ melalui sisi \texttt{IS\_RELATED\_TO}, \texttt{TAG\_COOCCUR}, atau \texttt{EMBED\_SIM}, kemudian mengambil jawaban $a$ yang terhubung dengan pertanyaan $q'$. Faktor bobot antarpertanyaan $w_{qq'}$ ditentukan berdasarkan bobot sisi yang dilalui.
 \end{enumerate}
 \end{sloppypar}
 
-Bobot jalur kandidat didefinisikan pada Persamaan~\eqref{eq:w-path} sebagai hasil kali $w_{qq'}$ dan $w_{\mathrm{ans}}(a)$. Apabila suatu jawaban dicapai melalui lebih dari satu jalur, bobot tertinggi dipertahankan. Seluruh jawaban satu \emph{hop} dipertahankan, sedangkan kandidat dua \emph{hop} dibatasi pada $N_{\mathrm{trav}}$ jalur dengan bobot tertinggi secara total untuk seluruh \emph{seed node}. Jika bobot sama, jalur dengan identitas jawaban lebih kecil didahulukan. Pada skema \emph{Accepted}, jawaban yang tidak diterima memiliki bobot jalur 0, sehingga pemilihan di antara jalur berbobot sama ditentukan oleh identitas jawaban, bukan oleh relevansi. Keterbatasan ini dievaluasi pada Bab~\ref{chap:implementasi}.
+Setiap kandidat jawaban diberi bobot jalur berdasarkan hasil perkalian antara faktor bobot antarpertanyaan $w_{qq'}$ dan bobot keandalan jawaban $w_{\mathrm{ans}}(a)$ sebagaimana dirumuskan pada Persamaan~\eqref{eq:w-path}. Apabila suatu jawaban ditemukan melalui lebih dari satu jalur, jalur dengan bobot tertinggi dipertahankan.
 
-Sebagai ilustrasi, dari \texttt{Q\#1234} sistem mengikuti \texttt{HAS\_ACCEPTED\_ANSWER} menuju \texttt{A\#9823} sehingga $w_{\mathrm{path}}=1{,}0\times 1{,}0=1{,}0$. Secara paralel, sistem mengikuti \texttt{IS\_RELATED\_TO} ($w_{qq'}{=}0{,}41$) menuju \texttt{Q\#2567}, lalu \texttt{A\#9412} yang juga \emph{accepted}, sehingga $w_{\mathrm{path}}=0{,}41$.
+Seluruh kandidat jawaban hasil penelusuran satu \emph{hop} dipertahankan, sedangkan hasil penelusuran dua \emph{hop} dibatasi hingga $N_{\mathrm{trav}}$ jalur dengan bobot tertinggi secara keseluruhan dari seluruh \emph{seed nodes}. Apabila terdapat bobot jalur yang sama, kandidat dengan identitas jawaban lebih kecil didahulukan.
+
+Pada skema \emph{Accepted}, jawaban yang tidak berstatus \emph{accepted answer} memiliki bobot keandalan nol sehingga bobot jalurnya juga bernilai nol. Apabila beberapa kandidat memiliki bobot jalur yang sama, pemilihan pada tahap penelusuran ditentukan berdasarkan identitas jawaban, bukan berdasarkan kemiripan semantik terhadap kueri. Kondisi tersebut merupakan salah satu keterbatasan mekanisme penelusuran yang dievaluasi pada Bab~\ref{chap:implementasi}.
 
 \subsubsection{Tahap 3: \emph{Semantic Expansion}.}
-Tahap ini memperluas pencarian secara semantik dari hasil penelusuran graf. Judul dari paling banyak $N_{\mathrm{exp}}$ pertanyaan asal pertama yang menghasilkan kandidat pada tahap penelusuran diubah menjadi vektor dan dipakai sebagai kueri pada indeks pertanyaan. Untuk setiap judul diambil paling banyak $n_{\mathrm{nb}}$ pertanyaan tetangga yang bukan \emph{seed node}, bukan pertanyaan evaluasi, dan belum diambil oleh judul sebelumnya. Jawaban dari pertanyaan tetangga menjadi kandidat. Perluasan dari judul pertanyaan asal kandidat penelusuran (bukan dari kueri pengguna) membuat kandidat tambahan terkait dengan konteks yang sudah ditemukan graf, dan penggabungan semacam ini sejalan dengan \textcite{sarmah2024hybridrag}, \textcite{Zhou2026}, dan pembahasan fusi skor oleh \textcite{Bruch2023}.
 
-Sebagian besar pertanyaan di SORD tidak memiliki jawaban. Oleh sebab itu tetangga dibatasi pada pertanyaan yang memiliki sedikitnya satu jawaban, dan penyaringan dilakukan sebelum jumlah tetangga ditentukan agar setiap slot ekspansi terisi. Kandidat pada tahap ini ditemukan melalui kemiripan vektor, bukan sisi KG, sehingga bobot antarpertanyaan diganti nilai tetap $w_{\mathrm{exp}}$ yang setara dengan sisi \texttt{EMBED\_SIM}:
+Tahap \emph{semantic expansion} bertujuan memperluas cakupan pengambilan konteks dengan menemukan pertanyaan yang memiliki kemiripan semantik terhadap pertanyaan hasil penelusuran graf, tanpa mensyaratkan adanya hubungan langsung melalui sisi graf. Tahap ini digunakan untuk mengurangi keterbatasan cakupan penelusuran akibat tidak tersedianya relasi antarsimpul dalam graf pengetahuan.
+
+Proses \emph{semantic expansion} dilakukan sebagai berikut.
+
+\begin{enumerate}
+    \item Memilih paling banyak $N_{\mathrm{exp}}$ pertanyaan asal pertama yang menghasilkan kandidat jawaban pada tahap penelusuran graf.
+    \item Mengubah judul setiap pertanyaan terpilih menjadi representasi vektor menggunakan model \emph{embedding} yang sama dengan model pembentuk indeks pertanyaan.
+    \item Melakukan pencarian pada indeks pertanyaan untuk memperoleh paling banyak $n_{\mathrm{nb}}$ pertanyaan tetangga berdasarkan kemiripan semantik. Pertanyaan yang termasuk \emph{seed nodes}, pertanyaan evaluasi, dan pertanyaan yang telah dipilih melalui kueri ekspansi sebelumnya dikecualikan.
+    \item Mengambil jawaban yang terhubung dengan setiap pertanyaan tetangga sebagai kandidat tambahan.
+\end{enumerate}
+
+Sebagian besar pertanyaan dalam dataset SORD tidak memiliki jawaban. Oleh karena itu, pencarian tetangga dibatasi pada pertanyaan yang memiliki sedikitnya satu jawaban. Penyaringan dilakukan sebelum penetapan jumlah tetangga agar kapasitas ekspansi tidak digunakan untuk pertanyaan yang tidak menghasilkan kandidat jawaban.
+
+Penggunaan judul pertanyaan hasil penelusuran graf sebagai kueri ekspansi, bukan kueri pengguna secara langsung, memungkinkan kandidat tambahan memiliki keterkaitan semantik dengan informasi yang telah ditemukan melalui graf. Penggabungan pencarian berbasis graf dan vektor tersebut sejalan dengan pendekatan \emph{hybrid retrieval} yang dibahas oleh \textcite{sarmah2024hybridrag} dan \textcite{Zhou2026}.
+
+Karena kandidat pada tahap ini diperoleh melalui pencarian vektor dan bukan melalui penelusuran sisi antarpertanyaan, faktor bobot antarpertanyaan ditetapkan menggunakan nilai tetap $w_{\mathrm{exp}}$ yang setara dengan bobot sisi \texttt{EMBED\_SIM}. Bobot jalur kandidat hasil \emph{semantic expansion} dirumuskan sebagai berikut.
+
 \begin{equation}
-w_{\mathrm{path}} = w_{\mathrm{exp}} \cdot w_{\mathrm{ans}}(a) \leq w_{\mathrm{exp}}.
+w_{\mathrm{path}}(c) = w_{\mathrm{exp}} \cdot w_{\mathrm{ans}}(a) \leq w_{\mathrm{exp}}.
+\label{eq:w-path-expansion}
 \end{equation}
 
-\subsubsection{Fusi dan Pemeringkatan.}
-Kandidat dari tiga sumber, yaitu $\mathcal{A}_B$, jawaban hasil penelusuran, dan jawaban hasil \emph{semantic expansion}, digabung menjadi satu \emph{pool}. \emph{Pool} diproses melalui deduplikasi, pemberian bobot jalur, penghitungan skor akhir, pemilihan, dan \emph{packing}. Pada deduplikasi, setiap jawaban hanya dipertahankan satu kali, yaitu kemunculan dengan bobot jalur tertinggi.
+Dengan demikian, kandidat hasil \emph{semantic expansion} tetap mempertimbangkan bobot keandalan jawaban, meskipun tidak diperoleh melalui penelusuran sisi graf secara langsung.
 
-Bobot jalur kandidat $c$ yang berupa jawaban $a$ adalah
+\subsubsection{Fusi dan Pemeringkatan Kandidat.}
+
+Tahap fusi dan pemeringkatan bertujuan mengintegrasikan seluruh kandidat jawaban yang diperoleh dari pencarian vektor awal, penelusuran graf, dan \emph{semantic expansion}. Ketiga sumber kandidat tersebut digabungkan ke dalam satu kumpulan kandidat. Setiap kandidat diberi bobot jalur sesuai dengan mekanisme pengambilannya, kemudian dilakukan deduplikasi berdasarkan identitas jawaban. Apabila suatu jawaban ditemukan melalui lebih dari satu sumber atau jalur, kemunculan dengan bobot jalur tertinggi dipertahankan.
+
+Bobot jalur kandidat $c$ yang merepresentasikan jawaban $a$ dirumuskan sebagai berikut.
+
 \begin{equation}
 w_{\mathrm{path}}(c) = w_{qq'}(c) \cdot w_{\mathrm{ans}}(a),
 \label{eq:w-path}
 \end{equation}
-dengan $w_{qq'}(c)=1$ untuk jawaban dari pencarian awal dan jawaban satu \emph{hop}, $w_{qq'}(c)$ sama dengan bobot sisi antarpertanyaan untuk jawaban dua \emph{hop}, dan $w_{qq'}(c)=w_{\mathrm{exp}}$ untuk kandidat \emph{semantic expansion}.
 
-Penilaian pengguna mengukur seberapa tervalidasi suatu jawaban oleh komunitas, bukan seberapa terkait jawaban itu dengan pertanyaan. Pemeringkatan hanya berdasarkan bobot jalur berisiko memprioritaskan jawaban yang sangat dipercaya tetapi kurang relevan. Oleh karena itu, skor akhir menggabungkan relevansi dan bobot jalur secara linear:
+dengan $w_{\mathrm{ans}}(a)$ merupakan bobot keandalan jawaban yang dihitung berdasarkan Persamaan~\eqref{eq:w-ans}, sedangkan $w_{qq'}(c)$ merupakan faktor bobot antarpertanyaan yang ditentukan berdasarkan mekanisme pengambilan kandidat sebagai berikut.
+
 \begin{equation}
-\mathrm{score}(c) = (1 - \alpha) \cdot \mathrm{sim}_{\mathrm{norm}}(q, c) + \alpha \cdot w_{\mathrm{path}}(c)
+w_{qq'}(c) =
+\begin{cases}
+1, & \text{Pencarian vektor awal},\\[4pt]
+1, & \text{Penelusuran satu \emph{hop}},\\[4pt]
+w_{qq'}, & \text{Penelusuran dua \emph{hop}},\\[4pt]
+w_{\mathrm{exp}}, & \text{\emph{Semantic expansion}}.
+\end{cases}
+\label{eq:faktor-bobot-jalur}
+\end{equation}
+
+Pada kandidat hasil pencarian vektor awal dan penelusuran satu \emph{hop}, bobot jalur hanya ditentukan oleh bobot keandalan jawaban karena tidak terdapat perpindahan antarpertanyaan. Pada penelusuran dua \emph{hop}, bobot jalur mempertimbangkan bobot sisi antarpertanyaan yang dilalui. Sementara itu, pada \emph{semantic expansion}, bobot jalur mempertimbangkan faktor bobot ekspansi yang telah ditetapkan.
+
+Bobot keandalan jawaban merepresentasikan penilaian pengguna terhadap jawaban pada pertanyaan asalnya, bukan tingkat relevansi jawaban terhadap kueri pengguna. Pemeringkatan yang hanya mempertimbangkan bobot jalur berpotensi memprioritaskan jawaban dengan penilaian pengguna yang tinggi, tetapi memiliki relevansi rendah terhadap kueri. Oleh karena itu, pemeringkatan kandidat dirancang dengan menggabungkan bobot jalur dan kemiripan semantik melalui fusi skor secara linear, sejalan dengan pendekatan fusi skor yang dibahas oleh \textcite{Bruch2023}.
+
+Skor akhir kandidat dirumuskan sebagai berikut.
+
+\begin{equation}
+\mathrm{score}(c) = (1-\alpha)\cdot\mathrm{sim}_{\mathrm{norm}}(q,c) + \alpha\cdot w_{\mathrm{path}}(c)
 \label{eq:final-score}
 \end{equation}
-dengan $\mathrm{sim}_{\mathrm{norm}}(q,c)$ adalah kemiripan kosinus antara kueri $q$ dan teks kandidat (dipotong pada batas 400 token) yang dinormalisasi \emph{min-max} atas seluruh kandidat \emph{pool} setiap pertanyaan. Parameter $\alpha \in [0,1]$ mengatur kontribusi bobot jalur. Parameter $\alpha$ dipilih pada \emph{development set}, bukan pada himpunan uji (Subbab~\ref{subsec:dataset-sampling}).
 
-Nilai parameter yang digunakan pada pengambilan dan pemeringkatan konteks dirangkum pada Tabel~\ref{tab:parameter-pengambilan}. Seluruh nilai ditetapkan tetap dan identik pada eksperimen yang menggunakan parameter tersebut. 
+Keterangan:
+\begin{itemize}
+    \item $\mathrm{score}(c)$ adalah skor akhir kandidat konteks $c$ yang digunakan dalam pemeringkatan.
+    \item $\mathrm{sim}_{\mathrm{norm}}(q,c)$ adalah kemiripan kosinus antara representasi vektor kueri $q$ dan teks kandidat $c$ yang dipotong hingga batas 400 token. Nilai kemiripan dinormalisasi menggunakan normalisasi \emph{min-max} terhadap seluruh kandidat dalam kumpulan kandidat untuk setiap kueri.
+    \item $w_{\mathrm{path}}(c)$ adalah bobot jalur kandidat yang dihitung berdasarkan Persamaan~\eqref{eq:w-path}.
+    \item $\alpha$ adalah parameter pembobotan dalam rentang $[0,1]$ yang mengatur kontribusi bobot jalur terhadap skor akhir.
+\end{itemize}
+
+Parameter $\alpha$ digunakan untuk mengatur keseimbangan antara relevansi semantik dan bobot jalur. Apabila $\alpha=0$, pemeringkatan sepenuhnya ditentukan oleh kemiripan semantik. Sebaliknya, apabila $\alpha=1$, pemeringkatan sepenuhnya ditentukan oleh bobot jalur. Nilai di antara kedua batas tersebut memungkinkan kedua komponen berkontribusi terhadap pemeringkatan kandidat.
+
+Pemilihan nilai $\alpha$ dilakukan menggunakan \emph{development set} secara terpisah dari himpunan uji untuk menjaga integritas evaluasi. Mekanisme pembentukan himpunan data dijelaskan pada Subbab~\ref{subsec:dataset-sampling}.
+
+\subsubsection{Parameter Pengambilan dan Pemeringkatan Konteks.}
+
+Parameter yang digunakan dalam mekanisme pengambilan dan pemeringkatan konteks dirangkum pada Tabel~\ref{tab:parameter-pengambilan}. Parameter tersebut mengatur jumlah kandidat, cakupan penelusuran graf, cakupan ekspansi semantik, kontribusi indikator penilaian pengguna, serta keseimbangan antara bobot jalur dan kemiripan semantik. Nilai parameter ditetapkan sesuai dengan rancangan eksperimen dan digunakan secara konsisten pada konfigurasi eksperimen yang menggunakan parameter tersebut.
 
 \begin{table}[!htbp]
 \centering
@@ -509,49 +581,73 @@ Nilai parameter yang digunakan pada pengambilan dan pemeringkatan konteks dirang
 \hline
 \textbf{Simbol} & \textbf{Makna} & \textbf{Penggunaan} \\
 \hline
-$K_B$ & Jumlah jawaban teratas dari pencarian vektor sebagai kandidat awal & B-Acc, C \\
+$K_B$ & Jumlah jawaban teratas hasil pencarian vektor sebagai kandidat awal & B-Acc, C \\
 \hline
-$N_{\mathrm{anchor}}$ & Jumlah \emph{seed node} & C \\
+$N_{\mathrm{anchor}}$ & Jumlah simpul pertanyaan yang dipilih sebagai \emph{seed nodes} & C \\
 \hline
-$K_{\mathrm{scan}}$ & Batas pemindaian jawaban teratas bila pertanyaan berbeda kurang dari $N_{\mathrm{anchor}}$ & C \\
+$K_{\mathrm{scan}}$ & Batas pemindaian jawaban teratas apabila jumlah pertanyaan berbeda kurang dari $N_{\mathrm{anchor}}$ & C \\
 \hline
-$N_{\mathrm{trav}}$ & Batas total jalur dua \emph{hop} yang dipertahankan untuk seluruh \emph{seed node} & C \\
+$N_{\mathrm{trav}}$ & Batas total jalur penelusuran dua \emph{hop} yang dipertahankan dari seluruh \emph{seed nodes} & C \\
 \hline
-$N_{\mathrm{exp}}$ & Jumlah pertanyaan asal yang dipakai sebagai kueri \emph{semantic expansion} & C \\
+$N_{\mathrm{exp}}$ & Jumlah pertanyaan asal hasil penelusuran graf yang digunakan sebagai kueri \emph{semantic expansion} & C \\
 \hline
-$n_{\mathrm{nb}}$ & Jumlah pertanyaan tetangga per kueri \emph{semantic expansion} & C \\
+$n_{\mathrm{nb}}$ & Jumlah pertanyaan tetangga untuk setiap kueri \emph{semantic expansion} & C \\
 \hline
-$w_{\mathrm{exp}}$ & Bobot antarpertanyaan kandidat \emph{semantic expansion} & C \\
+$w_{\mathrm{exp}}$ & Faktor bobot antarpertanyaan untuk kandidat hasil \emph{semantic expansion} & C \\
 \hline
-$\alpha$ & Kontribusi bobot jalur pada skor akhir (Persamaan~\eqref{eq:final-score}) & B-Acc, C \\
+$\alpha$ & Koefisien kontribusi bobot jalur terhadap skor akhir kandidat & B-Acc, C \\
 \hline
-$w_{\mathrm{acc}},\, w_{\mathrm{vote}}$ & Koefisien bobot jawaban (Persamaan~\eqref{eq:w-ans}) & C-Acc+Vote \\
+$w_{\mathrm{acc}},\,w_{\mathrm{vote}}$ & Koefisien pembobotan status \emph{accepted answer} dan skor suara ternormalisasi & C-Acc+Vote \\
 \hline
-$k$ & Jumlah konteks yang diberikan kepada LLM & B, C \\
+$k$ & Jumlah kandidat konteks yang diberikan kepada LLM & B, C \\
 \hline
 \end{tabular}
 \end{table}
 
+\subsubsection{Ilustrasi Pengambilan dan Pemeringkatan Konteks.}
+
 \begin{figure}[!htbp]
 \centering
 \includegraphics[width=\textwidth]{images/bab3_hybrid_retrieval.png}
-\caption{Ilustrasi pengambilan dan pemeringkatan konteks pada skema \emph{Accepted}: \emph{entity anchoring}, \emph{graph traversal}, \emph{semantic expansion}, dan fusi. Nilai kosinus, $\mathrm{sim}_{\mathrm{norm}}$, dan skor pada tabel hanya ilustrasi ($\alpha=0{,}25$).}
+\caption{Ilustrasi mekanisme pengambilan dan pemeringkatan konteks pada skema \emph{Accepted} yang meliputi \emph{entity anchoring}, \emph{graph traversal}, \emph{semantic expansion}, serta fusi dan pemeringkatan kandidat. Nilai kemiripan kosinus, kemiripan ternormalisasi, dan skor akhir bersifat ilustratif dengan $\alpha=0{,}25$.}
 \label{fig:bab3_hybrid_retrieval}
 \end{figure}
 
-Gambar~\ref{fig:bab3_hybrid_retrieval} memperlihatkan satu kueri contoh melalui keempat tahap pada skema \emph{Accepted} (C-Acc), dengan $\alpha=0{,}25$. Pada \emph{entity anchoring}, tiga pertanyaan paling mirip menjadi \emph{seed node}, yaitu \texttt{Q\#1234}, \texttt{Q\#2645}, dan \texttt{Q\#3081}. Pada penelusuran graf, \texttt{Q\#1234} mencapai \texttt{A\#9823} dalam satu \emph{hop} melalui \texttt{HAS\_ACCEPTED\_ANSWER}, sehingga $w_{\mathrm{path}}=1{,}0\times 1{,}0=1{,}0$. Dari \texttt{Q\#1234} juga ada sisi \texttt{IS\_RELATED\_TO} ($w_{qq'}=0{,}41$) menuju \texttt{Q\#2567}, yang jawaban \emph{accepted}-nya \texttt{A\#9412} dicapai pada dua \emph{hop} dengan $w_{\mathrm{path}}=0{,}41\times 1{,}0=0{,}41$. Pada \emph{semantic expansion}, pencarian vektor dari judul pertanyaan hasil penelusuran menemukan \texttt{Q\#4410}, yang tidak terhubung ke \emph{seed node} di graf. Jawaban \emph{accepted}-nya, \texttt{A\#7302}, mendapat $w_{\mathrm{path}}=w_{\mathrm{exp}}\times 1{,}0=0{,}4\times 1{,}0=0{,}4$.
+Gambar~\ref{fig:bab3_hybrid_retrieval} mengilustrasikan mekanisme pengambilan dan pemeringkatan konteks pada skema \emph{Accepted} (C-Acc) dengan parameter $\alpha=0{,}25$. Mekanisme tersebut diterapkan melalui tahapan berikut.
 
-Ketiga kandidat masuk ke \emph{pool} fusi. Dengan Persamaan~\eqref{eq:final-score} dan nilai $\mathrm{sim}_{\mathrm{norm}}$ pada gambar, skor akhirnya adalah 0,91 untuk \texttt{A\#9823}, 0,70 untuk \texttt{A\#7302}, dan 0,63 untuk \texttt{A\#9412}. \texttt{A\#7302} berada di atas \texttt{A\#9412} walaupun bobot jalurnya sedikit lebih rendah (0,40 terhadap 0,41), karena kemiripannya dengan kueri lebih tinggi (0,80 terhadap 0,70). Contoh ini menunjukkan bahwa pemeringkatan tidak ditentukan oleh bobot jalur saja. Angka kosinus dan $\mathrm{sim}_{\mathrm{norm}}$ pada gambar hanyalah ilustrasi, bukan hasil eksperimen. Pada skema \emph{Accepted+Vote}, $w_{\mathrm{ans}}$ jawaban \emph{accepted} tidak selalu 1,0 karena merupakan kombinasi status penerimaan dan skor suara (Persamaan~\eqref{eq:w-ans}), sehingga bobot jalurnya ikut berubah.
+\begin{enumerate}
+    \item \textbf{\emph{Entity anchoring}.} Pencarian vektor menghasilkan tiga simpul pertanyaan dengan skor kemiripan tertinggi yang digunakan sebagai \emph{seed nodes}, yaitu \texttt{Q\#1234}, \texttt{Q\#2645}, dan \texttt{Q\#3081}.
+    \item \textbf{\emph{Graph traversal}.} Dari simpul \texttt{Q\#1234}, sistem memperoleh jawaban \texttt{A\#9823} melalui sisi \texttt{HAS\_ACCEPTED\_ANSWER} dalam satu \emph{hop}. Karena jawaban tersebut berstatus \emph{accepted answer}, bobot jalurnya adalah $w_{\mathrm{path}}=1{,}0\times1{,}0=1{,}0$. Sistem juga menelusuri sisi \texttt{IS\_RELATED\_TO} dengan bobot $w_{qq'}=0{,}41$ menuju pertanyaan \texttt{Q\#2567}, kemudian memperoleh jawaban \texttt{A\#9412} dalam dua \emph{hop}. Karena jawaban tersebut juga berstatus \emph{accepted answer}, bobot jalurnya adalah $w_{\mathrm{path}}=0{,}41\times1{,}0=0{,}41$.
+    \item \textbf{\emph{Semantic expansion}.} Pencarian vektor menggunakan judul pertanyaan hasil penelusuran graf menemukan pertanyaan \texttt{Q\#4410} yang tidak terhubung dengan \emph{seed nodes} melalui sisi graf. Jawaban \texttt{A\#7302} yang berstatus \emph{accepted answer} memperoleh bobot jalur sebesar $w_{\mathrm{path}}=w_{\mathrm{exp}}\times1{,}0=0{,}4\times1{,}0=0{,}4$.
+    \item \textbf{Fusi dan pemeringkatan.} Ketiga kandidat jawaban digabungkan ke dalam kumpulan kandidat dan diberi skor akhir berdasarkan kombinasi kemiripan semantik dan bobot jalur menggunakan Persamaan~\eqref{eq:final-score}.
+\end{enumerate}
 
+Berdasarkan nilai kemiripan semantik ternormalisasi pada Gambar~\ref{fig:bab3_hybrid_retrieval}, skor akhir kandidat adalah $0{,}91$ untuk \texttt{A\#9823}, $0{,}70$ untuk \texttt{A\#7302}, dan $0{,}63$ untuk \texttt{A\#9412}.
+
+Kandidat \texttt{A\#7302} memperoleh peringkat lebih tinggi daripada \texttt{A\#9412}, meskipun memiliki bobot jalur yang lebih rendah, yaitu $0{,}40$ dibandingkan $0{,}41$. Hal tersebut disebabkan oleh kemiripan semantik ternormalisasi \texttt{A\#7302} yang lebih tinggi, yaitu $0{,}80$ dibandingkan $0{,}70$. Ilustrasi ini menunjukkan bahwa pemeringkatan kandidat tidak hanya ditentukan oleh bobot jalur, tetapi juga mempertimbangkan relevansi semantik terhadap kueri.
+
+Pada skema \emph{Accepted+Vote}, mekanisme pengambilan dan pemeringkatan konteks tetap sama. Perbedaannya terletak pada perhitungan bobot keandalan jawaban $w_{\mathrm{ans}}$, yang mempertimbangkan status \emph{accepted answer} dan skor suara ternormalisasi $s_A$ sesuai dengan Persamaan~\eqref{eq:w-ans}. Perubahan bobot keandalan jawaban tersebut memengaruhi bobot jalur dan dapat menghasilkan urutan kandidat yang berbeda.
+
+Seluruh nilai kemiripan dan skor yang digunakan dalam ilustrasi tersebut merupakan contoh untuk menjelaskan mekanisme yang diusulkan, bukan hasil pengukuran eksperimen.
 
 %------------------------------------------------------------
 \subsection{Pemilihan dan Penyusunan Konteks}
 \label{subsec:penyaringan-konteks}
 
-Setelah skor akhir dihitung, kandidat diurutkan berdasarkan skor tertinggi, dengan identitas jawaban sebagai pemutus seri. Tidak ada kandidat yang dikeluarkan berdasarkan status \emph{accepted answer} atau skor suara negatif. Penilaian pengguna memengaruhi pemeringkatan melalui bobot pada skor akhir. Pengecualian pertanyaan evaluasi diterapkan pada setiap tahap pengambilan kandidat untuk mencegah kebocoran data (Subbab~\ref{subsec:leakage}).
+Setelah seluruh kandidat memperoleh skor akhir, sistem melakukan pemilihan dan penyusunan konteks yang akan diberikan kepada LLM. Tahap ini bertujuan membentuk konteks berdasarkan kandidat dengan prioritas tertinggi sekaligus menjaga keterlacakan sumber informasi.
 
-Pada tahap \emph{packing}, $k$ kandidat teratas disusun menjadi satu konteks. Setiap item berisi judul pertanyaan asal dan isi jawaban, dipotong sesuai batas token, dan diberi label sumber \texttt{[SO-\textless id\textgreater]}.
+Proses pemilihan dan penyusunan konteks dilakukan melalui tahapan berikut.
 
+\begin{enumerate}
+    \item \textbf{Pengurutan kandidat.} Seluruh kandidat diurutkan berdasarkan skor akhir pada Persamaan~\eqref{eq:final-score} secara menurun. Apabila terdapat kandidat dengan skor akhir yang sama, kandidat dengan identitas jawaban lebih kecil didahulukan.
+    \item \textbf{Pemilihan kandidat.} Sebanyak $k$ kandidat dengan skor akhir tertinggi dipilih sebagai konteks. Kandidat tidak dikeluarkan berdasarkan status \emph{accepted answer} maupun skor suara negatif. Penilaian pengguna memengaruhi prioritas kandidat melalui mekanisme pembobotan dan pemeringkatan, bukan melalui penyaringan berdasarkan penilaian pengguna.
+    \item \textbf{Penyusunan konteks (\emph{context packing}).} Kandidat terpilih disusun menjadi satu kesatuan konteks yang diberikan kepada LLM. Setiap item konteks memuat judul pertanyaan asal dan isi jawaban yang dipotong sesuai dengan batas token yang telah ditetapkan.
+    \item \textbf{Pemberian identitas sumber.} Setiap item konteks diberi label sumber dengan format \texttt{[SO-\textless id\textgreater]} untuk mendukung keterlacakan informasi yang digunakan oleh LLM dalam menghasilkan jawaban.
+\end{enumerate}
+
+Untuk menjaga integritas evaluasi, pengecualian pertanyaan evaluasi diterapkan pada setiap tahap pengambilan kandidat, yaitu pencarian vektor awal, penelusuran graf, dan \emph{semantic expansion}. Mekanisme pencegahan kebocoran data dijelaskan lebih lanjut pada Subbab~\ref{subsec:leakage}.
+
+Konteks yang dihasilkan pada tahap ini selanjutnya digunakan sebagai informasi tambahan bagi LLM dalam menghasilkan jawaban terhadap kueri pengguna.
 %============================================================
 
 \section{Rancangan Kondisi Eksperimen}
