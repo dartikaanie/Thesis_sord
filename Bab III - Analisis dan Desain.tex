@@ -703,7 +703,6 @@ Perbedaan kedua konfigurasi terletak pada cara memilih lima jawaban yang diberik
 \end{itemize}
 Dengan demikian, kedua konfigurasi bertolak dari hasil pencarian vektor yang sama. Selisih B-Acc terhadap B-Vec mencerminkan pengaruh pembobotan \emph{accepted answer} pada pemeringkatan ulang, dan selisih C-Acc terhadap B-Acc mencerminkan pengaruh mekanisme pengambilan konteks berbasis graf secara keseluruhan, yaitu penelusuran graf, \emph{semantic expansion}, dan \emph{pool} kandidat yang lebih luas.
 
-\subsubsection{Konfigurasi GraphRAG Berbobot Penilaian Pengguna}
 \label{subsec:konfigurasi-graphrag-berbobot}
 
 
@@ -767,22 +766,144 @@ Oleh karena itu, untuk setiap pertanyaan evaluasi ditetapkan satu himpunan penge
 
 Pengecualian ditetapkan berdasarkan identitas, sehingga \emph{thread} lain yang sangat mirip atau berduplikat dengan pertanyaan uji tidak dikecualikan, dan hal ini berlaku sama pada seluruh kondisi yang menggunakan konteks. Konstruksi graf dan normalisasi $P_{99}$ juga menggunakan seluruh populasi termasuk pertanyaan uji, sehingga pengaruh tidak langsung pertanyaan uji terhadap statistik normalisasi tidak dihilangkan. Klaim integritas evaluasi (NF5) karena itu dibatasi pada ketiadaan \emph{thread} uji beserta jawabannya dalam konteks.
 
-\subsection{Pengaturan Panel \emph{Judge}}
+\subsection{Perancangan Panel Penilai (\emph{LLM-as-a-Judge})}
 \label{subsec:panel-judge}
 
-Penilaian \emph{LLM-as-a-Judge} dilakukan oleh panel tiga \emph{judge}. Penilai tunggal rentan terhadap bias sistematis seperti preferensi terhadap keluaran model sendiri (\emph{self-preference bias}) \autocite{Panickssery2024,Zheng2023}, kecenderungan pada jawaban yang lebih panjang \autocite{Zheng2023}, dan inkonsistensi antar pengulangan \autocite{Gu2026}. Label akhir ditentukan dengan suara mayoritas dua dari tiga \emph{judge}, mengikuti praktik pemungutan suara tiga model \autocite{Filho2026}.
+Evaluasi kualitas jawaban LLM dalam penelitian ini menggunakan pendekatan \emph{LLM-as-a-Judge}, yaitu pemanfaatan LLM sebagai model penilai untuk mengevaluasi keluaran model generatif berdasarkan kriteria penilaian yang telah ditetapkan. Model yang menghasilkan jawaban selanjutnya disebut \emph{generator}, sedangkan model yang melakukan penilaian disebut \emph{judge}.
 
-Pemilihan \emph{judge} didasarkan pada tiga pertimbangan:
+\subsubsection{Dasar Pemilihan Pendekatan \emph{LLM-as-a-Judge}.}
+
+Pendekatan \emph{LLM-as-a-Judge} digunakan karena memungkinkan evaluasi jawaban berbentuk teks bebas berdasarkan kriteria yang lebih kompleks daripada pengukuran kemiripan tekstual terhadap jawaban acuan. Pendekatan ini juga memungkinkan evaluasi dilakukan secara otomatis terhadap sejumlah besar jawaban dengan menggunakan instruksi dan kriteria penilaian yang seragam \autocite{Zheng2023,Gu2026}.
+
+Dalam penelitian ini, jawaban yang dihasilkan LLM tidak harus identik dengan jawaban acuan karena suatu permasalahan pemrograman dapat memiliki lebih dari satu solusi yang benar. Oleh karena itu, evaluasi dilakukan pada tingkat klaim faktual dengan mempertimbangkan pertanyaan, jawaban acuan, dan kesesuaian teknis solusi yang diberikan.
+
+Namun, penggunaan LLM sebagai penilai memiliki keterbatasan, antara lain kecenderungan memberikan penilaian lebih tinggi terhadap keluaran model sendiri (\emph{self-preference bias}) \autocite{Panickssery2024,Zheng2023}, preferensi terhadap jawaban yang lebih panjang (\emph{verbosity bias}) \autocite{Zheng2023}, serta inkonsistensi penilaian pada pengulangan dengan masukan yang sama \autocite{Gu2026}.
+
+Untuk mengurangi ketergantungan hasil evaluasi terhadap karakteristik satu model penilai, penelitian ini menggunakan panel yang terdiri atas tiga \emph{judge} dari keluarga model yang berbeda. Hasil penilaian individual diagregasi menggunakan mekanisme suara mayoritas (\emph{majority voting}), mengikuti pendekatan pemungutan suara tiga model yang digunakan oleh \textcite{Filho2026}.
+
+\subsubsection{Kriteria Pemilihan Model Penilai.}
+
+Pemilihan model penilai dilakukan berdasarkan empat kriteria berikut.
+
 \begin{enumerate}
-    \item \textbf{Independensi dari \emph{generator}.} \emph{Generator} tidak dijadikan \emph{judge}, dan ketiga \emph{judge} berasal dari keluarga model yang berbeda satu sama lain dan dari \emph{generator}, yaitu Llama-3.3-70B-Instruct, DeepSeek-V3.2, dan Qwen3-235B-A22B-Instruct-2507, karena \emph{judge} dapat memilih jawaban modelnya sendiri secara dominan \autocite{LiChenDolata2026}.
-    \item \textbf{Kemampuan sebagai penilai.} Ketiga model berukuran besar, sejalan dengan temuan \textcite{Thakur2025} bahwa hanya model terbesar yang mencapai kesesuaian wajar dengan penilaian manusia. Llama-3.3-70B dan DeepSeek-V3 pernah diuji sebagai pengganti GPT-4o pada kerangka penilaian relevansi. DeepSeek-V3 menghasilkan kinerja sebanding, sedangkan Llama-3.3-70B sedikit lebih rendah tetapi peringkat sistem yang dihasilkannya tetap mendekati penilaian manusia \autocite{Farzi2025}. DeepSeek-V3.2 dan Qwen3-235B-A22B menunjukkan konsistensi yang wajar terhadap penilaian manusia pada QA akademik terbuka \autocite{AISEBench2026}, dan DeepSeek serta Qwen dilaporkan cukup sepakat dengan ahli dalam mendeteksi halusinasi berbasis bukti \autocite{ZhuHydro2026}. Bukti tersebut berasal dari tugas yang berbeda dengan penilaian klaim pada jawaban Stack Overflow, sehingga kesesuaian ketiga \emph{judge} dengan penilaian manusia pada data ini tidak diklaim.
-    \item \textbf{Keterulangan.} Ketiganya berbobot terbuka dengan versi tetap yang dapat diakses melalui satu penyedia, sehingga konfigurasi dapat dicatat dan diulang. Seperti pada \textcite{ZhuHydro2026}, ketiganya dijalankan dengan suhu nol tanpa mode berpenalaran.
+    \item \textbf{Independensi terhadap model generatif.} Model penilai harus berasal dari keluarga model yang berbeda dengan model generatif. Kriteria ini ditetapkan untuk mengurangi potensi \emph{self-preference bias}, yaitu kecenderungan model memberikan penilaian lebih baik terhadap jawaban yang dihasilkan oleh modelnya sendiri \autocite{Panickssery2024,LiChenDolata2026}.
+
+    \item \textbf{Keragaman keluarga model penilai.} Model penilai dipilih dari keluarga model yang berbeda satu sama lain untuk mengurangi ketergantungan terhadap karakteristik dan bias sistematis dari satu keluarga model. Keragaman tersebut memungkinkan suatu jawaban dievaluasi oleh model dengan karakteristik pelatihan dan arsitektur yang berbeda. Hasil penilaian selanjutnya diagregasi melalui mekanisme suara mayoritas.
+
+    \item \textbf{Kemampuan model sebagai penilai.} Model yang dipilih harus memiliki kemampuan memahami pertanyaan, menganalisis klaim faktual, mengikuti instruksi penilaian, dan mempertimbangkan informasi acuan. Pemilihan memprioritaskan model berkapasitas besar yang memiliki bukti empiris mengenai kemampuannya sebagai penilai otomatis. Pertimbangan ini didasarkan pada temuan \textcite{Thakur2025} bahwa model berukuran besar cenderung lebih mampu mencapai kesesuaian dengan penilaian manusia pada tugas evaluasi relevansi.
+
+
 \end{enumerate}
-Penilaian oleh panel \emph{judge} tidak divalidasi oleh anotator manusia, sehingga hasilnya diposisikan sebagai estimasi berbasis \emph{LLM-as-a-Judge}.
 
-Setiap \emph{judge} menerima pertanyaan (judul, tag, dan isi), jawaban acuan, konteks hasil \emph{retrieval} yang diberi label netral \texttt{[K1]}--\texttt{[K5]}, peta kutipan, dan jawaban kandidat. Nama kondisi tidak diberikan, penanda sumber \texttt{[SO-\textless id\textgreater]} dan daftar sumber pada jawaban dihapus, dan kalimat yang merujuk secara eksplisit ke sumber yang diambil dinormalkan.
+\subsubsection{Pemilihan Model Penilai.}
 
-Setiap \emph{judge} memberi vonis per klaim, yaitu didukung (\texttt{SUPPORTED}), bertentangan (\texttt{CONTRADICTED}), dikarang (\texttt{FABRICATED}), atau tidak dapat diverifikasi (\texttt{UNVERIFIABLE}), beserta tingkat keparahan inti (\texttt{CORE}) atau minor (\texttt{MINOR}). Klaim yang tidak dapat diverifikasi tidak dihitung sebagai kesalahan. Label per jawaban diturunkan oleh aturan tetap dari vonis klaim, bukan dari label yang ditulis \emph{judge}: \texttt{ABSTAIN} apabila jawaban tidak mencoba menjawab, \emph{penuh} apabila terdapat kesalahan inti, \emph{sebagian} apabila hanya terdapat kesalahan minor, dan faktual selain itu. Label panel ditentukan per jawaban: \texttt{ABSTAIN} apabila sedikitnya dua \emph{judge} memberi \texttt{ABSTAIN}, dan selain itu median skor ordinal, yang setara dengan suara mayoritas dua dari tiga pada penilaian berhalusinasi atau tidak. Apabila satu \emph{judge} gagal setelah dua kali percobaan ulang, hasil ditetapkan hanya jika dua \emph{judge} lainnya sepakat, dan jika tidak jawaban dilaporkan sebagai tidak terselesaikan (\texttt{UNRESOLVED}) tanpa dibuang.
+Berdasarkan kriteria yang telah ditetapkan, penelitian ini memilih tiga model penilai, yaitu Llama-3.3-70B-Instruct, DeepSeek-V3.2, dan Qwen3-235B-A22B-Instruct-2507. Ketiga model berasal dari keluarga model yang berbeda satu sama lain dan berbeda dengan model generatif \texttt{gpt-4o-mini} yang digunakan pada seluruh konfigurasi eksperimen.
+
+Dasar pemilihan masing-masing model dijelaskan sebagai berikut.
+
+\begin{enumerate}
+    \item \textbf{Llama-3.3-70B-Instruct.} Model ini berasal dari keluarga Llama yang dikembangkan oleh Meta. Penelitian \textcite{Farzi2025} mengevaluasi penggunaan Llama-3.3-70B sebagai alternatif GPT-4o dalam penilaian relevansi. Meskipun kemampuan penilaian individualnya dilaporkan lebih rendah daripada GPT-4o, peringkat sistem yang dihasilkan tetap mendekati peringkat berdasarkan penilaian manusia. Temuan tersebut menjadi dasar pertimbangan penggunaan Llama sebagai salah satu anggota panel penilai.
+
+    \item \textbf{DeepSeek-V3.2.} Model ini berasal dari keluarga DeepSeek. Penelitian \textcite{Farzi2025} menunjukkan bahwa DeepSeek-V3 memiliki kemampuan penilaian relevansi yang sebanding dengan GPT-4o pada tugas yang diteliti. Selain itu, evaluasi terhadap DeepSeek-V3.2 menunjukkan adanya kesesuaian dengan penilaian manusia pada tugas evaluasi tanya jawab akademik terbuka \autocite{AISEBench2026}. Keluarga DeepSeek juga telah digunakan dalam evaluasi halusinasi berbasis bukti \autocite{ZhuHydro2026}.
+
+    \item \textbf{Qwen3-235B-A22B-Instruct-2507.} Model ini berasal dari keluarga Qwen yang dikembangkan oleh Alibaba. Evaluasi terhadap Qwen3-235B-A22B pada tugas tanya jawab akademik terbuka menunjukkan adanya kesesuaian dengan penilaian manusia \autocite{AISEBench2026}. Keluarga Qwen juga dilaporkan memiliki kesesuaian dengan penilaian ahli dalam evaluasi halusinasi berbasis bukti \autocite{ZhuHydro2026}. Temuan tersebut menjadi dasar pertimbangan pemilihan Qwen sebagai anggota ketiga panel penilai.
+\end{enumerate}
+
+Ringkasan dasar pemilihan ketiga model disajikan pada Tabel~\ref{tab:pemilihan-model-judge}.
+
+\begin{table}[!htbp]
+    \centering
+    \caption{Dasar pemilihan model penilai.}
+    \label{tab:pemilihan-model-judge}
+    \small
+    \renewcommand{\arraystretch}{1.2}
+    \begin{tabularx}{\textwidth}{|p{3.5cm}|p{1.7cm}|>{\raggedright\arraybackslash}X|p{2.8cm}|}
+        \hline
+        \textbf{Model} & \textbf{Keluarga} & \textbf{Dasar Pemilihan} & \textbf{Referensi} \\
+        \hline
+        Llama-3.3-70B-Instruct & Llama & Memiliki bukti empiris sebagai penilai relevansi dengan peringkat sistem yang mendekati penilaian manusia. & \textcite{Farzi2025} \\
+        \hline
+        DeepSeek-V3.2 & DeepSeek & Memiliki bukti pendukung dari evaluasi relevansi, tanya jawab akademik, dan deteksi halusinasi berbasis bukti. & \textcite{Farzi2025,AISEBench2026,ZhuHydro2026} \\
+        \hline
+        Qwen3-235B-A22B-Instruct-2507 & Qwen & Memiliki bukti pendukung dari evaluasi tanya jawab akademik dan deteksi halusinasi berbasis bukti. & \textcite{AISEBench2026,ZhuHydro2026} \\
+        \hline
+    \end{tabularx}
+\end{table}
+
+Ketiga model memenuhi kriteria keragaman keluarga model, perbedaan keluarga terhadap model generatif, serta ketersediaan model berbobot terbuka. Penggunaan tiga model dimaksudkan untuk mengurangi ketergantungan hasil evaluasi terhadap karakteristik satu model penilai.
+
+Bukti empiris dari penelitian terdahulu digunakan sebagai dasar pemilihan model, bukan sebagai jaminan bahwa ketiga model memiliki tingkat akurasi penilaian yang sama pada domain pemrograman. Hal ini disebabkan oleh perbedaan tugas, dataset, versi model, dan kriteria evaluasi antara penelitian terdahulu dan penelitian ini.
+
+\subsubsection{Rancangan Validasi Model Penilai.}
+\label{subsec:validasi-judge}
+
+Kemampuan model penilai pada penelitian terdahulu tidak secara langsung menjamin kemampuan yang sama pada tugas deteksi halusinasi dalam domain pemrograman. Selain itu, kesepakatan antarmodel penilai tidak selalu menunjukkan kesesuaian dengan penilaian manusia \autocite{Thakur2025,Gu2026}.
+
+Oleh karena itu, pengujian terhadap kemampuan dan konsistensi panel penilai dirancang melalui empat pendekatan berikut.
+
+\begin{enumerate}
+    \item \textbf{\emph{Controlled Hallucination Injection}.} Pengujian kemampuan model penilai dalam mendeteksi kesalahan faktual yang disisipkan secara terkendali ke dalam jawaban. Pengujian dilakukan untuk mengukur kemampuan membedakan jawaban yang mengandung kesalahan dengan jawaban yang tidak diberi kesalahan tambahan.
+
+    \item \textbf{\emph{Inter-Judge Agreement}.} Pengukuran tingkat kesepakatan antarmodel penilai terhadap jawaban yang sama menggunakan koefisien \emph{Krippendorff's alpha}. Pengujian ini digunakan untuk mengetahui tingkat konsistensi penilaian antarmodel.
+
+    \item \textbf{\emph{Test-Retest Consistency}.} Pengukuran konsistensi hasil penilaian ketika model penilai menerima masukan dan instruksi yang sama pada pengulangan yang berbeda. Pengujian dilakukan untuk mengetahui stabilitas hasil penilaian individual maupun hasil agregasi panel.
+
+    \item \textbf{\emph{Judge Sensitivity Analysis}.} Analisis sensitivitas hasil eksperimen terhadap penggunaan model penilai yang berbeda. Pengujian dilakukan dengan membandingkan arah perbedaan \emph{hallucination rate} antarkonfigurasi berdasarkan hasil penilaian individual dan hasil agregasi panel.
+\end{enumerate}
+
+Keempat pendekatan tersebut digunakan untuk mengidentifikasi kemampuan deteksi kesalahan, kesepakatan antarmodel, konsistensi antarpengulangan, serta sensitivitas kesimpulan eksperimen terhadap pemilihan model penilai.
+
+\subsubsection{Protokol Penilaian.}
+
+Ketiga model penilai dijalankan melalui penyedia layanan inferensi yang sama, yaitu DeepInfra, dengan versi model yang ditetapkan secara eksplisit. Seluruh model menggunakan instruksi penilaian yang sama, parameter \emph{temperature} sebesar nol, dan tanpa mode penalaran tambahan. Pengaturan tersebut bertujuan mengurangi variasi keluaran akibat konfigurasi inferensi, meskipun tidak menjamin hasil penilaian yang sepenuhnya deterministik.
+
+Setiap \emph{judge} menerima masukan berupa:
+
+\begin{enumerate}
+    \item Pertanyaan, yang mencakup judul, tag, dan isi pertanyaan.
+    \item Jawaban acuan (\emph{reference answer}), yaitu jawaban yang diterima oleh penanya pada Stack Overflow.
+    \item Konteks hasil \emph{retrieval}, apabila tersedia.
+    \item Pemetaan kutipan terhadap sumber konteks.
+    \item Jawaban kandidat yang dihasilkan oleh model generatif.
+\end{enumerate}
+
+Penilaian dilakukan tanpa memberikan identitas konfigurasi eksperimen kepada model penilai (\emph{blind evaluation}). Label sumber konteks diubah menjadi label netral \texttt{[K1]}--\texttt{[K5]}, sedangkan penanda sumber \texttt{[SO-\textless id\textgreater]} dan daftar sumber pada jawaban dihapus. Kalimat yang merujuk secara eksplisit pada sumber hasil pengambilan konteks juga dinormalkan. Pemetaan kutipan terhadap konteks tetap dipertahankan secara terpisah untuk keperluan evaluasi dukungan kutipan.
+
+Setiap model penilai melakukan identifikasi dan evaluasi terhadap klaim faktual dalam jawaban kandidat. Klaim diklasifikasikan ke dalam empat kategori berikut.
+
+\begin{enumerate}
+    \item \texttt{SUPPORTED}, yaitu klaim yang dinilai benar atau didukung oleh informasi yang tersedia.
+    \item \texttt{CONTRADICTED}, yaitu klaim yang bertentangan dengan fakta atau informasi acuan.
+    \item \texttt{FABRICATED}, yaitu klaim yang dinilai memuat informasi yang dikarang.
+    \item \texttt{UNVERIFIABLE}, yaitu klaim yang tidak dapat diverifikasi secara memadai.
+\end{enumerate}
+
+Klaim juga dinilai berdasarkan tingkat kepentingannya terhadap solusi, yaitu \texttt{CORE} untuk klaim yang berkaitan dengan solusi utama dan \texttt{MINOR} untuk klaim yang berkaitan dengan informasi pendukung.
+
+Klaim yang tidak dapat diverifikasi tidak secara otomatis dikategorikan sebagai halusinasi. Ketentuan ini digunakan untuk membedakan ketidaktersediaan bukti dari kesalahan faktual.
+
+\subsubsection{Agregasi Hasil Penilaian.}
+
+Hasil penilaian setiap \emph{judge} digunakan untuk menentukan kategori jawaban berdasarkan aturan yang ditetapkan secara seragam. Kategori jawaban terdiri atas:
+
+\begin{enumerate}
+    \item \texttt{ABSTAIN}, apabila model generatif tidak mencoba menjawab pertanyaan.
+    \item Faktual, apabila tidak terdapat klaim yang dikategorikan sebagai \texttt{CONTRADICTED} atau \texttt{FABRICATED}.
+    \item Halusinasi sebagian, apabila kesalahan faktual hanya terdapat pada klaim pendukung (\texttt{MINOR}).
+    \item Halusinasi penuh, apabila terdapat kesalahan faktual pada klaim yang berkaitan dengan solusi utama (\texttt{CORE}).
+\end{enumerate}
+
+Penetapan kategori jawaban dilakukan berdasarkan hasil penilaian klaim menggunakan aturan tetap, bukan berdasarkan label akhir yang ditentukan secara langsung oleh model penilai.
+
+Agregasi hasil penilaian mengadaptasi mekanisme suara mayoritas (\emph{majority voting}) dengan melibatkan tiga model penilai \autocite{Filho2026}. Jawaban dikategorikan sebagai \texttt{ABSTAIN} apabila sedikitnya dua dari tiga model penilai memberikan kategori tersebut.
+
+Untuk jawaban yang tidak dikategorikan sebagai \texttt{ABSTAIN}, tingkat keparahan halusinasi direpresentasikan dalam skala ordinal, yaitu faktual (0), halusinasi sebagian (1), dan halusinasi penuh (2). Label akhir ditentukan berdasarkan median skor ordinal sesuai dengan ketentuan agregasi panel.
+
+Apabila salah satu model penilai gagal memberikan hasil setelah dua kali percobaan ulang, label akhir ditetapkan hanya apabila kedua model penilai lainnya memberikan kategori yang sama. Apabila keduanya tidak sepakat, jawaban dikategorikan sebagai \texttt{UNRESOLVED} dan dilaporkan secara terpisah.
+
+Selain hasil agregasi panel, hasil penilaian setiap model dilaporkan secara individual untuk mengetahui konsistensi arah perbedaan kinerja antarkonfigurasi eksperimen.
+
+Penggunaan panel penilai tidak menjamin bahwa seluruh kesalahan penilaian dapat dihilangkan karena ketiga model masih berpotensi memiliki bias yang serupa. Penilaian dalam penelitian ini tidak divalidasi secara langsung oleh anotator manusia. Oleh karena itu, hasil evaluasi diposisikan sebagai estimasi berbasis \emph{LLM-as-a-Judge}, bukan sebagai pengukuran kebenaran faktual yang telah diverifikasi oleh ahli.
 
 \subsection{Metrik Evaluasi}
 \label{subsec:metrik-evaluasi}
