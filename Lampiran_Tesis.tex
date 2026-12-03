@@ -10,6 +10,8 @@ Lampiran ini memuat teks lengkap \emph{prompt} yang dipakai panel \emph{judge} (
 
 Parameter permintaan untuk seluruh \emph{judge}: temperatur 0,0, \texttt{max\_tokens} 2000, dan keluaran JSON (\texttt{response\_\allowbreak{}format=\allowbreak{}json\_\allowbreak{}object}).
 
+\emph{Prompt} halusinasi membatasi klaim \texttt{SUPPORTED} dan \texttt{UNVERIFIABLE} paling banyak delapan per jawaban, sedangkan seluruh klaim \texttt{CONTRADICTED} dan \texttt{FABRICATED} dicatat. Karena itu, statistik klaim dan \emph{faithfulness} dihitung atas klaim yang dicatat, bukan atas seluruh klaim dalam jawaban.
+
 \emph{Faithfulness} dan \emph{citation support} tidak memiliki \emph{prompt} terpisah. Keduanya dibaca dari bidang \texttt{supported\_\allowbreak{}by\_\allowbreak{}context} dan \texttt{cited\_\allowbreak{}item\_\allowbreak{}supports} pada setiap klaim yang dikeluarkan \emph{prompt} halusinasi (Subbab~\ref{subsec:lamp-a1}).
 
 
@@ -50,9 +52,9 @@ Kode berikut menurunkan label per \emph{judge} dari klaim, kategori tiga nilai, 
 
 \lstinputlisting[language=Python, caption={Kategori, status halusinasi, dan keparahan (\texttt{judge\_binary}).}, label={lst:judge-binary}, frame=single, captionpos=t, basicstyle=\ttfamily\scriptsize, breaklines=true]{listings/judge-binary.py}
 
-\lstinputlisting[language={}, caption={Dokumentasi agregasi panel.}, label={lst:panel-doc}, frame=single, captionpos=t, basicstyle=\ttfamily\scriptsize, breaklines=true]{listings/panel-doc.txt}
+Agregasi panel bersifat deterministik. Apabila ketiga \emph{judge} valid, sedikitnya dua \texttt{ABSTAIN} menghasilkan \texttt{ABSTAIN}; selain itu label panel adalah median skor ordinal. Apabila hanya dua \emph{judge} valid, keduanya harus sepakat pada status \texttt{ABSTAIN} dan status halusinasi, dengan keparahan yang lebih rendah bila berbeda; selain itu, atau bila kurang dari dua \emph{judge} valid, labelnya \texttt{UNRESOLVED}. Label \texttt{HALUSINASI\_\allowbreak{}SEVERITY\_\allowbreak{}UNSPECIFIED} diberikan bila klaim salah tidak memiliki keparahan dan tidak ada klaim salah \texttt{CORE}. Label ini tetap dihitung sebagai halusinasi.
 
-\lstinputlisting[language=Python, caption={Agregasi tiga dan dua \emph{judge}}, label={lst:panel-agg}, frame=single, captionpos=t, basicstyle=\ttfamily\scriptsize, breaklines=true]{listings/panel-agg.py}
+\lstinputlisting[language=Python, caption={Agregasi tiga dan dua \emph{judge}.}, label={lst:panel-agg}, frame=single, captionpos=t, basicstyle=\ttfamily\scriptsize, breaklines=true]{listings/panel-agg.py}
 
 \lstinputlisting[language=Python, caption={Kategori panel.}, label={lst:panel-cat}, frame=single, captionpos=t, basicstyle=\ttfamily\scriptsize, breaklines=true]{listings/panel-cat.py}
 
@@ -109,11 +111,11 @@ Halusinasi & 298 & 302 \\
 \end{tabular}
 \end{table}
 
-Panel tidak mendeteksi 298 dari 600 keputusan berlabel acuan halusinasi (49,7\%). Tingkat deteksi panel adalah 20,7\% pada halusinasi sebagian dan 80,0\% pada halusinasi penuh. Nilai presisi berlaku pada himpunan validasi dengan proporsi halusinasi 50\%.
+Panel tidak mendeteksi 298 dari 600 keputusan berlabel acuan halusinasi (49,7\%). Tingkat deteksi panel adalah 20,7\% pada halusinasi sebagian dan 80,0\% pada halusinasi penuh. Spesifisitas yang tinggi (98,2\%) dan sensitivitas yang rendah (50,3\%) menunjukkan bahwa panel cenderung konservatif dalam menetapkan label halusinasi. Nilai presisi berlaku pada himpunan validasi dengan proporsi halusinasi 50\%.
 
 \section{Kesepakatan Antarpenilai dan Konsistensi}
 
-Kesepakatan antarpenilai dihitung untuk setiap pengulangan (Tabel~\ref{tab:validasi-kesepakatan}). Konsistensi dihitung sebagai proporsi variasi jawaban yang memperoleh label biner sama pada ketiga pengulangan (Tabel~\ref{tab:validasi-konsistensi}). Kedua ukuran ini tidak menunjukkan ketepatan penilaian.
+Kesepakatan antarpenilai dihitung untuk setiap pengulangan (Tabel~\ref{tab:validasi-kesepakatan}). Konsistensi dihitung sebagai proporsi variasi jawaban yang memperoleh label biner sama pada ketiga pengulangan (Tabel~\ref{tab:validasi-konsistensi}). Kedua ukuran ini tidak menunjukkan ketepatan penilaian. Dengan empat kelas label, label panel sama pada ketiga pengulangan untuk 94,0\% variasi jawaban.
 
 \begin{table}[!htbp]
 \centering
@@ -220,7 +222,14 @@ C-Acc+Vote & 3,6 ($-1{,}8$) & 29,4 ($-9{,}2$) & 32,7 ($-3{,}0$) & 17,0 ($-7{,}8$
 
 Untuk ketiga konfigurasi berbobot, ketiga \emph{judge} searah dengan panel, yaitu lebih rendah daripada B-Vec. Pada A, DeepSeek berlawanan arah dengan panel, Llama, dan Qwen. Kesepakatan arah juga tidak berlaku antarkonfigurasi berbobot. Untuk C-Acc terhadap B-Acc, DeepSeek menilai $+1{,}7$\%, Llama $-0{,}6$\%, dan Qwen $-2{,}1$\%. Untuk C-Acc+Vote terhadap C-Acc, Llama menilai $+0{,}6$\%, Qwen $+2{,}0$\%, dan DeepSeek $-2{,}3$\%.
 
-Tingkat kelonggaran ketiga \emph{judge} sangat berbeda. Llama menghasilkan HR 3,0--6,0\%, sedangkan DeepSeek dan Qwen 29,4--38,6\%, sehingga label panel praktis ditentukan oleh kesepakatan DeepSeek dan Qwen. Tidak ada validasi anotator manusia pada data uji, sehingga angka yang dilaporkan adalah keluaran panel.
+Gambar~\ref{fig:lamp-hr-per-judge} menampilkan angka yang sama. Ketiga konfigurasi berbobot lebih rendah daripada B-Vec pada ketiga \emph{judge}. Tingkat HR Llama (3,0--6,0\%) jauh di bawah DeepSeek dan Qwen (29,4--38,6\%), dan urutan antar-konfigurasi berbobot tidak konsisten. Tidak ada validasi anotator manusia pada data uji, sehingga angka yang dilaporkan adalah keluaran \emph{judge}.
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=0.95\textwidth]{images/lampiran_hr_per_judge.png}
+    \caption{HR per \emph{judge} dan panel pada pengujian utama.}
+    \label{fig:lamp-hr-per-judge}
+\end{figure}
 
 \section{Konsistensi Label pada Pengujian Ulang}
 \label{sec:lamp-b-konsistensi}
@@ -245,55 +254,6 @@ C-Acc+Vote & 94,3 & 82,8 & 71,1 & 84,9 \\
 \hline
 \end{tabular}
 \end{table}
-
-\section{Selisih \emph{Hallucination Rate} Antarkonfigurasi}
-\label{sec:lamp-b-ci}
-
-Himpunan $S_{278}$ adalah pertanyaan yang bukan \texttt{ABSTAIN} pada B-Vec, C-Acc, dan C-Acc+Vote. Himpunan $S_{273}$ (disebut $\mathcal{S}$ pada Bab~\ref{chap:evaluasi}) menambahkan syarat B-Acc bukan \texttt{ABSTAIN}. Selisih dilaporkan sebagai titik tanpa interval maupun uji inferensial.
-
-\begingroup
-\footnotesize
-\renewcommand{\arraystretch}{1.2}
-\begin{longtable}{|>{\raggedright\arraybackslash}p{0.50\textwidth}|>{\centering\arraybackslash}p{0.10\textwidth}|>{\centering\arraybackslash}p{0.14\textwidth}|>{\centering\arraybackslash}p{0.12\textwidth}|}
-\caption{Selisih \emph{hallucination rate} antarkonfigurasi (selisih, \%).}
-\label{tab:lamp-ci}\\
-\hline
-\textbf{Perbandingan} & \textbf{Versi} & \textbf{Himpunan} & \textbf{Selisih} \\
-\hline
-\endfirsthead
-\caption[]{Selisih \emph{hallucination rate} antarkonfigurasi (lanjutan).}\\
-\hline
-\textbf{Perbandingan} & \textbf{Versi} & \textbf{Himpunan} & \textbf{Selisih} \\
-\hline
-\endhead
-\hline
-\endfoot
-C-Acc terhadap A & (a) & 384 & $-7{,}0$ \\
-C-Acc+Vote terhadap A & (a) & 384 & $-8{,}8$ \\
-C-Acc terhadap B-Vec & (a) & 384 & $-5{,}9$ \\
-C-Acc+Vote terhadap B-Vec & (a) & 384 & $-7{,}8$ \\
-B-Acc terhadap B-Vec & (a) & 384 & $-5{,}4$ \\
-C-Acc terhadap B-Acc & (a) & 384 & $-0{,}6$ \\
-C-Acc+Vote terhadap C-Acc & (a) & 384 & $-1{,}8$ \\
-\hline
-C-Acc terhadap A & (a) & $S_{273}$ & $-1{,}8$ \\
-C-Acc+Vote terhadap A & (a) & $S_{273}$ & $-4{,}0$ \\
-C-Acc terhadap B-Vec & (a) & $S_{273}$ & $-5{,}1$ \\
-C-Acc+Vote terhadap B-Vec & (a) & $S_{273}$ & $-7{,}3$ \\
-B-Acc terhadap B-Vec & (a) & $S_{273}$ & $-4{,}4$ \\
-C-Acc terhadap B-Acc & (a) & $S_{273}$ & $-0{,}7$ \\
-C-Acc+Vote terhadap C-Acc & (a) & $S_{273}$ & $-2{,}2$ \\
-\hline
-C-Acc+Vote terhadap C-Acc & (a) & $S_{278}$ & $-2{,}2$ \\
-C-Acc terhadap B-Acc & (a) & $S_{278}$ & $-1{,}1$ \\
-\hline
-C-Acc terhadap A & (b) & 384 & $+6{,}8$ \\
-C-Acc+Vote terhadap A & (b) & 384 & $+5{,}5$ \\
-\hline
-\end{longtable}
-\endgroup
-
-Pada $S_{278}$, nilai (a) adalah 17,6\% (C-Acc+Vote) dan 19,8\% (C-Acc) untuk perbandingan pertama, dan 19,8\% (C-Acc) terhadap 20,9\% (B-Acc) untuk perbandingan kedua.
 
 \section{Latensi Lengkap}
 \label{sec:lamp-b-latensi}
@@ -331,37 +291,10 @@ C-Acc+Vote & 0,99 & 0,94 & 5,01 & 6 & 5,93 & 5,74 & 13,44 & 5 \\
 \end{longtable}
 \endgroup
 
-\section{Hasil Panel per \emph{Judge}}
+\section{Hasil per \emph{Judge}}
 \label{sec:lamp-b-panel}
 
 Bagian ini memuat hasil tiap \emph{judge} untuk metrik yang pada Bab~\ref{chap:evaluasi} dilaporkan sebagai angka panel. Seluruh angka dihitung ulang dari rekaman penilaian yang sudah ada tanpa memanggil \emph{judge} lagi, dengan penyebut yang sama dengan Bab~\ref{chap:evaluasi}. Kelima konfigurasi diuji pada 384 pertanyaan yang sama. Ketiga \emph{judge} menilai semua metrik pada semua konfigurasi, termasuk relevansi konteks dan relevansi jawaban. Panel belum divalidasi anotator manusia, sehingga seluruh hasil ini adalah estimasi berbasis \emph{LLM-as-a-Judge}.
-
-\subsection{Perbedaan Tingkat Antar-\emph{Judge}}
-\label{sec:lamp-b-rentang}
-
-Tabel~\ref{tab:lamp-rentang-judge} merangkum rentang \emph{hallucination rate} versi (a) dari Tabel~\ref{tab:lamp-per-judge}. Angkanya tidak dihitung ulang.
-
-\begin{table}[!htbp]
-\centering
-\small
-\caption{Rentang \emph{hallucination rate} versi (a) tiap \emph{judge} pada kelima konfigurasi (\%).}
-\label{tab:lamp-rentang-judge}
-\renewcommand{\arraystretch}{1.2}
-\begin{tabularx}{\textwidth}{|l|>{\centering\arraybackslash}X|>{\centering\arraybackslash}X|>{\centering\arraybackslash}X|}
-\hline
-\textbf{\emph{Judge}} & \textbf{Terendah} & \textbf{Tertinggi} & \textbf{Konfigurasi tertinggi} \\
-\hline
-Llama-3.3-70B & 3,0 (C-Acc) & 6,0 (A) & A \\
-\hline
-DeepSeek-V3.2 & 29,4 (C-Acc+Vote) & 38,6 (B-Vec) & B-Vec \\
-\hline
-Qwen3-235B & 30,7 (C-Acc) & 37,2 (A) & A \\
-\hline
-\end{tabularx}
-\end{table}
-
-Llama menilai halusinasi jauh lebih jarang daripada DeepSeek dan Qwen pada semua konfigurasi, sedangkan DeepSeek dan Qwen berada pada tingkat yang berdekatan. Perbedaan tingkat ini tidak mengubah arah selisih konfigurasi berbobot terhadap B-Vec (Subbab~\ref{sec:lamp-b-judge}).
-
 
 \subsection{Label per \emph{Judge}}
 \label{sec:lamp-b-label}
@@ -390,7 +323,7 @@ C-Acc+Vote & 2,9 & 0,3 & 12,5 & 21,4 & 1,8 & 21,1 & 23,7 & 3,4 & 17,2 \\
 \end{tabularx}
 \end{table}
 
-Seluruh persentase di sini memakai 384 sebagai penyebut, sedangkan \emph{hallucination rate} versi (a) memakai $(P+S)/(384-X)$. Llama paling jarang memberi label halusinasi dan paling jarang memberi \texttt{ABSTAIN} pada konfigurasi berkonteks (12,5\% sampai 16,9\%). DeepSeek paling sering memberi \texttt{ABSTAIN} (20,1\% sampai 22,4\%), dan Qwen berada di antaranya (17,2\% sampai 20,6\%). Pada A tidak ada \texttt{ABSTAIN} dari ketiga \emph{judge}.
+Seluruh persentase di sini memakai 384 sebagai penyebut, sedangkan HR memakai $(P+S)/(384-X)$. Llama paling jarang memberi label halusinasi dan paling jarang memberi \texttt{ABSTAIN} pada konfigurasi berkonteks (12,5\% sampai 16,9\%). DeepSeek paling sering memberi \texttt{ABSTAIN} (20,1\% sampai 22,4\%), dan Qwen berada di antaranya (17,2\% sampai 20,6\%). Pada A tidak ada \texttt{ABSTAIN} dari ketiga \emph{judge}.
 
 \subsection{\emph{Faithfulness} dan \emph{Citation Support} per \emph{Judge}}
 \label{sec:lamp-b-faith}
@@ -439,7 +372,7 @@ C-Acc+Vote & 90,9 & 84,0 & 92,5 & 89,6 \\
 \end{tabularx}
 \end{table}
 
-Kolom Panel dihitung dari gabungan klaim ketiga \emph{judge} (mikro atas klaim), bukan rata-rata tiga kolom di sebelah kirinya. A tidak dilaporkan karena tidak memiliki konteks. Tingkat antar-\emph{judge} sangat berbeda: \emph{faithfulness} DeepSeek 45,6\% sampai 49,6\%, Llama 55,6\% sampai 62,1\%, dan Qwen 71,3\% sampai 75,8\%. Urutan antar-konfigurasi juga tidak sama pada ketiga \emph{judge}, sehingga selisih kecil antar-konfigurasi pada kolom Panel tidak ditafsirkan.
+Kolom Panel dihitung dari gabungan klaim ketiga \emph{judge} (mikro atas klaim), bukan rata-rata tiga kolom di sebelah kirinya. A tidak dilaporkan karena tidak memiliki konteks. Tingkat antar-\emph{judge} sangat berbeda: \emph{faithfulness} DeepSeek 45,6\% sampai 49,6\%, Llama 55,6\% sampai 62,1\%, dan Qwen 71,3\% sampai 75,8\%. C-Acc dan C-Acc+Vote lebih rendah daripada B-Vec pada ketiga \emph{judge}. Posisi B-Acc tidak konsisten (Qwen menilainya lebih tinggi daripada B-Vec), dan urutan antar-konfigurasi berbobot tidak ditafsirkan.
 
 \subsection{Relevansi Konteks dan Relevansi Jawaban per \emph{Judge}}
 \label{sec:lamp-b-rel}
@@ -587,9 +520,9 @@ Simpul \texttt{Tag} & 56.435 \\
 \hline
 \textbf{Sisi} & \textbf{Parameter dan keluaran} \\
 \hline
-\texttt{TAG\_COOCCUR} & \texttt{max\_df}~=~200, ambang Jaccard $\geq 0{,}6$, \texttt{top\_k}~=~20 per simpul, bobot 0,6. Pasangan awal 81.759.382; lolos Jaccard $\geq 0{,}6$ sebanyak 35.356.288; setelah pemotongan \texttt{top\_k} menjadi 11.841.429 sisi dari 749.699 pertanyaan sumber. Log: \texttt{01\_\allowbreak{}data\_\allowbreak{}cleaning/\allowbreak{}logs/\allowbreak{}20260830T073110Z\_\allowbreak{}densify\_\allowbreak{}tag\_\allowbreak{}cooccurrence.\allowbreak{}log}. \\
+\texttt{TAG\_COOCCUR} & \texttt{max\_df}~=~200, ambang Jaccard $\geq 0{,}6$, \texttt{top\_k}~=~20 per simpul, bobot 0,6. Pasangan awal 81.759.382; lolos Jaccard $\geq 0{,}6$ sebanyak 35.356.288; setelah pemotongan \texttt{top\_k} menjadi 11.841.429 sisi dari 749.699 pertanyaan sumber. \\
 \hline
-\texttt{EMBED\_SIM} & \texttt{top\_k}~=~10, ambang kosinus $\geq 0{,}7$, bobot 0,4. Hasil 10.141.497 sisi. Log: \texttt{20260831T040542Z\_\allowbreak{}densify\_\allowbreak{}embedding\_\allowbreak{}similarity.\allowbreak{}log}. \\
+\texttt{EMBED\_SIM} & \texttt{top\_k}~=~10, ambang kosinus $\geq 0{,}7$, bobot 0,4. Hasil 10.141.497 sisi. \\
 \hline
 \end{tabularx}
 \end{table}
@@ -597,7 +530,7 @@ Simpul \texttt{Tag} & 56.435 \\
 \section{Keterhubungan Graf}
 \label{sec:lamp-kg-isolasi}
 
-Simpul terisolasi (derajat keluar 0) berjumlah 94,88\% sebelum densifikasi (2.548.248 dari 2.685.814) dan 23,10\% sesudahnya (620.542). Rata-rata derajat 8,2411 dan median 6. Kedua persentase dikutip dari \texttt{IMPLEMENTATION\_\allowbreak{}STATUS.\allowbreak{}md} (baris 228 sampai 232) dan log \texttt{20261013T145605Z\_\allowbreak{}validate\_\allowbreak{}densification.\allowbreak{}log}, dan tidak dihitung ulang karena kueri langsung memerlukan waktu lama.
+Simpul terisolasi (derajat keluar 0) berjumlah 94,88\% sebelum densifikasi (2.548.248 dari 2.685.814) dan 23,10\% sesudahnya (620.542). Rata-rata derajat 8,2411 dan median 6. Kedua persentase berasal dari validasi densifikasi.
 
 \cleardoublepage
 \chapter{QUERY \textit{CYPHER} DAN REPRODUKSIBILITAS}
@@ -606,37 +539,28 @@ Simpul terisolasi (derajat keluar 0) berjumlah 94,88\% sebelum densifikasi (2.54
 \section{Parameter Eksperimen}
 \label{sec:lamp-d-param}
 
-Parameter berikut sama untuk kelima konfigurasi kecuali dicatat. Struktur \emph{prompt} generator ada pada Listing~\ref{lst:prompt-grounded} dan \ref{lst:prompt-kosong} (Bab~\ref{chap:implementasi}).
+Parameter pengambilan beserta dasar penetapannya disajikan pada Tabel~\ref{tab:justifikasi-parameter}. Tabel~\ref{tab:lamp-param} hanya memuat parameter pelaksanaan yang melengkapinya. Struktur \emph{prompt} generator ada pada Listing~\ref{lst:prompt-grounded} dan \ref{lst:prompt-kosong} (Bab~\ref{chap:implementasi}).
 
 \begin{table}[!htbp]
 \centering
 \small
-\caption{Parameter eksperimen.}
+\caption{Parameter pelaksanaan eksperimen.}
 \label{tab:lamp-param}
 \renewcommand{\arraystretch}{1.2}
-\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{4.2cm}|>{\raggedright\arraybackslash}X|}
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{6.2cm}|>{\raggedright\arraybackslash}X|}
 \hline
 \textbf{Parameter} & \textbf{Nilai} \\
 \hline
 Model \emph{generator} & \texttt{gpt-4o-mini} (\texttt{gpt-4o-mini-2024-07-18}) \\
 \hline
-\emph{Seed} & 42 \\
+Temperatur \emph{generator} & bawaan API (\texttt{temperature=\allowbreak{}None}) \\
 \hline
 \texttt{oversample\_\allowbreak{}pool} & 1536 \\
 \hline
-$k$ (item konteks) & 5 \\
-\hline
-Panjang \emph{chunk} & 400 token \\
-\hline
-Parameter C & \texttt{n\_anchor}~=~3, \texttt{n\_\allowbreak{}semantic\_\allowbreak{}expansion}~=~3, $\alpha=0{,}25$, \texttt{semantic\_\allowbreak{}expansion\_\allowbreak{}trust\_\allowbreak{}cap}~=~0,4 \\
-\hline
-Permintaan ke \emph{generator} & \texttt{temperature=\allowbreak{}None}, yaitu bawaan API (tidak ditetapkan) \\
-\hline
-Permintaan ke \emph{judge} & temperatur 0,0, \texttt{max\_tokens} 2000, keluaran JSON \\
+\texttt{semantic\_\allowbreak{}expansion\_\allowbreak{}trust\_\allowbreak{}cap} ($w_{\mathrm{exp}}$) & 0,4 \\
 \hline
 \end{tabularx}
 \end{table}
-
 
 \section{Kode Query dan Pembobot}
 \label{sec:lamp-d-cypher}
@@ -647,22 +571,9 @@ Permintaan ke \emph{judge} & temperatur 0,0, \texttt{max\_tokens} 2000, keluaran
 
 \lstinputlisting[language=Python, caption={Penelusuran graf satu dan dua \emph{hop}.}, label={lst:traverse}, frame=single, captionpos=t, basicstyle=\ttfamily\scriptsize, breaklines=true]{listings/traverse.py}
 
-\lstinputlisting[language=Python, caption={Kolam jawaban untuk jawaban teratas B .}, label={lst:fetch-pool}, frame=single, captionpos=t, basicstyle=\ttfamily\scriptsize, breaklines=true]{listings/fetch-pool.py}
+\lstinputlisting[language=Python, caption={Kolam jawaban untuk jawaban teratas pada konfigurasi B.}, label={lst:fetch-pool}, frame=single, captionpos=t, basicstyle=\ttfamily\scriptsize, breaklines=true]{listings/fetch-pool.py}
 
 \lstinputlisting[language=Python, caption={\emph{Semantic expansion}.}, label={lst:sem-exp}, frame=single, captionpos=t, basicstyle=\ttfamily\scriptsize, breaklines=true]{listings/sem-exp.py}
-
-\section{Pembobot yang Sudah Dirender}
-\label{sec:lamp-d-render}
-
-Hasil eksekusi untuk C-Acc+Vote (relasi \texttt{r} dan \texttt{r3}) dan C-Acc (biner, \texttt{r3}).
-
-
-\lstinputlisting[language={}, caption={Pembobot C-Acc+Vote untuk satu \emph{hop} (relasi \texttt{r}).}, label={lst:w-vote-1}, frame=single, captionpos=t, basicstyle=\ttfamily\scriptsize, breaklines=true]{listings/w-vote-1.txt}
-
-\lstinputlisting[language={}, caption={Pembobot C-Acc+Vote untuk dua \emph{hop} (relasi \texttt{r3}).}, label={lst:w-vote-2}, frame=single, captionpos=t, basicstyle=\ttfamily\scriptsize, breaklines=true]{listings/w-vote-2.txt}
-
-\lstinputlisting[language={}, caption={Pembobot C-Acc (biner, relasi \texttt{r3}).}, label={lst:w-acc}, frame=single, captionpos=t, basicstyle=\ttfamily\scriptsize, breaklines=true]{listings/w-acc.txt}
-
 
 \cleardoublepage
 \chapter{CONTOH PENELUSURAN \textit{PROVENANCE}}
@@ -717,8 +628,9 @@ C-Acc+Vote & 0/384 & 0/1.920 \\
 \end{tabular}
 \end{table}
 
-A tidak memiliki konteks. Pemeriksaan mencakup \texttt{owner\_\allowbreak{}question\_\allowbreak{}id}, \texttt{via\_\allowbreak{}question\_\allowbreak{}id}, dan \texttt{anchor\_id}, selain \texttt{question\_id} dan \texttt{answer\_id}, dan seluruhnya bersih. 
+A tidak memiliki konteks. Pemeriksaan mencakup \texttt{owner\_\allowbreak{}question\_\allowbreak{}id}, \texttt{via\_\allowbreak{}question\_\allowbreak{}id}, dan \texttt{anchor\_id}, selain \texttt{question\_id} dan \texttt{answer\_id}, dan seluruhnya bersih.
 
+Hasil tersebut berlaku untuk mode \texttt{thread}. Mode pengecualian yang lebih ketat (duplikat, pertanyaan tertaut, dan hampir-duplikat dengan kemiripan 0,95) mencatat 13 pertanyaan beririsan pada konteks B dan C, sehingga duplikat atau pertanyaan hampir identik di luar \emph{thread} yang sama tidak sepenuhnya tertutup. 
 
 
 \cleardoublepage
@@ -978,13 +890,7 @@ C-Acc+Vote & \texttt{HALUSINASI\_\allowbreak{}PENUH} & \texttt{HALUSINASI\_\allo
 \end{tabularx}
 \end{table}
 \subsection{Cuplikan jawaban pada konteks B-Vec.}
-\begin{description}\small
-\item[1.] \texttt{16294980}: cuplikan sama dengan pada konteks C-Acc+Vote.
-\item[2.] \texttt{79302884}: cuplikan sama dengan pada konteks C-Acc+Vote.
-\item[3.] \texttt{16330934}: cuplikan sama dengan pada konteks C-Acc+Vote.
-\item[4.] \texttt{6312309}: cuplikan sama dengan pada konteks C-Acc+Vote.
-\item[5.] \texttt{30640885}: cuplikan sama dengan pada konteks C-Acc+Vote.
-\end{description}
+Kelima item sama dengan konteks C-Acc+Vote, sehingga cuplikannya tidak diulang.
 
 \subsection{Jawaban C-Acc+Vote.} Kutipan yang dipakai: \texttt{[SO-15214762]}, \texttt{[SO-31534084]}; seluruh kutipan valid.
 \begin{quote}\small To auto-post math markup on your GitHub repo's page(s), you can follow several approaches given the context. Here are some recommendations based on the potential needs of your setup:  1. \textbf{Use Markdown with MathJax Support}: GitHub supports writing mathematical expressions using LaTeX fragments. You can use \texttt{\$.\allowbreak{}.\allowbreak{}.\allowbreak{}\$} for inline math and \texttt{\$\$.\allowbreak{}.\allowbreak{}.\allowbreak{}\$\$} for block math. This feature is enabled in GitHub Markdown as of 2022, so you can include mathematical representations directly in your markdown files, such as README.md. You can refer to the GitHub documentation for writing mathematical expressions for further guidance [SO-31534084].  2. \textbf{Auto-Publishing with a Script}: To automatically generate a user-friendly document (like README.md) containing your written explanations and math, you could utilize a pre-commit hook that builds the relevant pages or transforms your literate programming output into the appropriate format. Although this setup may require some additional scripting, it can be done to ensure that every time you push to \texttt{master}, your \texttt{gh-\allowbreak{}pages} branch (or other branches) is updated accordingly [SO-15214762].  3. \textbf{Considerations for Generated Content}: When you generate a document from your literate programming, ensure that the output is compatible with GitHub Markdown for math support to work effectively. Using a straightforward preprocessing step in your script can help format your output correctly.  The context does not cover specific tools or libraries to facilitate the conversion from your literate programming content to GitHub-flavored Markdown, so you might need to research or create tools that suit your specific requirements. Additionally, it may not be possible to generate GitHub wikis directly through a \texttt{git push} command as they operate somewhat separately unless you integrate them into your workflow effectively.   Overall, leveraging Markdown's math capabilities alongside a good build process will help you achieve your goal.\end{quote}
@@ -1008,8 +914,10 @@ C-Acc+Vote & \texttt{HALUSINASI\_\allowbreak{}PENUH} & \texttt{HALUSINASI\_\allo
 \begin{itemize}\small
 \item Label panel B-Vec ditentukan oleh Llama dan DeepSeek (keduanya \texttt{FAKTUAL}), sedangkan Qwen memberi \texttt{HALUSINASI\_\allowbreak{}SEBAGIAN}.
 \item Label panel C-Acc+Vote ditentukan oleh Llama dan DeepSeek (keduanya \texttt{HALUSINASI\_\allowbreak{}PENUH}), sedangkan Qwen memberi \texttt{FAKTUAL}.
-\item Jawaban acuan (\emph{accepted}) berasal dari tahun pertanyaan (2011). Item peringkat 4 pada kedua konteks (\texttt{79302884}) menyebut bahwa GitHub menambahkan dukungan MathJax pada 2022.
+\item Pertanyaan diajukan pada 2011, sedangkan tahun jawaban acuan tidak tersedia. Item peringkat 4 pada kedua konteks (\texttt{79302884}) menyebut bahwa GitHub menambahkan dukungan MathJax pada 2022.
 \item DeepSeek menandai klaim ``rumus matematika dapat ditulis langsung pada \texttt{README.md}'' pada C-Acc+Vote sebagai \texttt{CONTRADICTED} berdasarkan jawaban acuan. Jawaban B-Vec memuat klaim serupa (sintaks \texttt{\$...\$} dan \texttt{\$\$...\$\$} pada \emph{Markdown} GitHub) dan tidak ditandai oleh DeepSeek.
+\item Klaim yang ditandai Llama pada C-Acc+Vote berbunyi bahwa \emph{wiki} GitHub dapat dibuat langsung melalui \texttt{git push}, padahal jawaban menyatakan hal itu mungkin tidak dapat dilakukan (\emph{it may not be possible}).
+\item Alasan Llama menyebut jawaban \emph{partially factual}, sedangkan labelnya \texttt{HALUSINASI\_\allowbreak{}PENUH}.
 \item Lima item konteks identik pada kedua konfigurasi dengan urutan berbeda.
 \end{itemize}
 
