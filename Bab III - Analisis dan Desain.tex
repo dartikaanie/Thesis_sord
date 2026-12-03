@@ -100,7 +100,7 @@ Bagian ini menurunkan kebutuhan mekanisme dari masalah yang telah diidentifikasi
 \subsection{Identifikasi Kebutuhan Pengguna}
 \label{subsec:identifikasi-kebutuhan-pengguna}
 
-Pengguna utama mekanisme ini adalah pengguna sistem tanya jawab berbasis LLM yang mengandalkan jawaban sebagai dasar pengambilan keputusan atau penentuan tindakan, pada sumber pengetahuan yang memuat penilaian pengguna. Berdasarkan masalah pada Subbab~\ref{subsec:identifikasi-masalah-kondisi}, kebutuhan pengguna adalah jawaban yang sesuai dengan fakta (M1) dan konteks yang mempertimbangkan keandalan sumbernya (M2). Pada studi kasus penelitian ini, pengguna tersebut adalah penanya pada domain pemrograman. Kebutuhan pengguna diturunkan dari analisis masalah dan studi literatur pada Subbab~\ref{sec:kondisi-saat-ini}. Tabel~\ref{tab:kebutuhan-pengguna} memetakan masalah pengguna ke kebutuhan solusi dan kebutuhan fungsional yang memenuhinya.
+Pengguna utama mekanisme ini adalah pengguna sistem tanya jawab berbasis LLM yang mengandalkan jawaban sebagai dasar pengambilan keputusan atau penentuan tindakan, pada sumber pengetahuan yang memuat penilaian pengguna. Berdasarkan masalah pada Subbab~\ref{subsec:identifikasi-masalah-kondisi}, kebutuhan pengguna adalah jawaban yang sesuai dengan fakta (M1) dan konteks yang mempertimbangkan keandalan sumbernya (M2). Pada studi kasus penelitian ini, pengguna tersebut adalah penanya pada domain pemrograman. Kebutuhan pengguna diturunkan dari analisis masalah dan studi literatur pada Subbab~\ref{sec:kondisi-saat-ini}. Tabel~\ref{tab:kebutuhan-pengguna} memetakan masalah pengguna ke keterbatasan pendekatan saat ini dan kebutuhan solusi.
 \begin{table}[!htbp]
 \centering
 \caption{Pemetaan masalah pengguna ke kebutuhan solusi.}
@@ -282,7 +282,7 @@ Gambar~\ref{fig:flowchart-konstruksi-kg} menunjukkan lima tahap pembangunan KG b
     \item Validasi dan konsolidasi data. File mentah SORD divalidasi terhadap jumlah baris dan ukuran yang dilaporkan oleh \textcite{Fatima2026}. Sumber data \emph{Contain} dan \emph{LikeMinusContain} digabungkan dan dideduplikasi berdasarkan identitas \emph{post}.
     \item Pembangunan graf struktural. Simpul \texttt{Question}, \texttt{Answer}, dan \texttt{Tag} serta sisi \texttt{HAS\_ACCEPTED\_ANSWER}, \texttt{HAS\_ANSWER}, dan \texttt{TAGGED\_WITH} dibangun dari metadata SORD.
     \item Pengayaan tautan antar-\emph{thread}. Data \texttt{PostLinks} dari Stack Exchange Data dicocokkan dengan pertanyaan dalam SORD untuk membentuk sisi \texttt{IS\_RELATED\_TO} bertipe \emph{Linked} dan \emph{Duplicate}. Tahap ini hanya menambahkan sisi.
-    \item Pengindeksan vektor. Gabungan judul dan 1.000 karakter pertama isi setiap pertanyaan diubah menjadi vektor, dinormalisasi agar kemiripan kosinus setara dengan hasil kali dalam, lalu disimpan dalam indeks FAISS. Indeks jawaban untuk RAG berbasis vektor dan \emph{anchoring} GraphRAG dibangun secara terpisah, tidak memengaruhi isi graf, sehingga tidak termasuk dalam lima tahap konstruksi graf.
+    \item Pengindeksan vektor. Dua indeks FAISS dibangun, yaitu indeks pertanyaan dari gabungan judul dan 1.000 karakter pertama isi pertanyaan, serta indeks jawaban dari gabungan judul pertanyaan induk dan isi jawaban. Vektor dinormalisasi agar kemiripan kosinus setara dengan hasil kali dalam. Pengindeksan tidak mengubah isi graf.
     \item Densifikasi graf. Graf struktural Stack Overflow sangat jarang karena sebagian besar pertanyaan tidak memiliki tautan eksplisit ke pertanyaan lain. Densifikasi menambahkan sisi \texttt{TAG\_COOCCUR}, yang menghubungkan pertanyaan dengan himpunan tag informatif yang mirip (koefisien Jaccard), dan sisi \texttt{EMBED\_SIM}, yang menghubungkan pertanyaan yang mirip secara semantik.
 \end{enumerate}
 
@@ -493,7 +493,7 @@ Setiap kandidat jawaban diberi bobot jalur berdasarkan hasil perkalian antara fa
 
 Seluruh kandidat jawaban hasil penelusuran satu \emph{hop} dipertahankan, sedangkan hasil penelusuran dua \emph{hop} dibatasi hingga $N_{\mathrm{trav}}$ jalur dengan bobot tertinggi secara keseluruhan dari seluruh \emph{seed nodes}. Apabila terdapat bobot jalur yang sama, kandidat dengan identitas jawaban lebih kecil didahulukan.
 
-Pada skema \emph{Accepted}, jawaban yang tidak berstatus \emph{accepted answer} memiliki bobot keandalan nol sehingga bobot jalurnya juga bernilai nol. Apabila beberapa kandidat memiliki bobot jalur yang sama, pemilihan pada tahap penelusuran ditentukan berdasarkan identitas jawaban, bukan berdasarkan kemiripan semantik terhadap kueri. Kondisi tersebut merupakan salah satu keterbatasan mekanisme penelusuran yang dievaluasi pada Bab~\ref{chap:implementasi}.
+Pada skema \emph{Accepted}, jawaban yang tidak berstatus \emph{accepted answer} memiliki bobot keandalan nol sehingga bobot jalurnya juga bernilai nol. Apabila beberapa kandidat memiliki bobot jalur yang sama, pemilihan pada tahap penelusuran ditentukan berdasarkan identitas jawaban, bukan berdasarkan kemiripan semantik terhadap kueri.
 
 \subsubsection{Tahap 3: \emph{Semantic Expansion}.}
 
@@ -684,21 +684,28 @@ Jumlah konteks ke LLM & 0 & 5 & 5 & 5 & 5 \\
 
 Kelima konfigurasi eksperimen dirancang untuk mengevaluasi kontribusi setiap komponen solusi secara bertahap, mulai dari penggunaan konteks eksternal, pembobotan berdasarkan penilaian pengguna, hingga pemanfaatan struktur graf pengetahuan dalam pengambilan konteks. Tabel~\ref{tab:tujuan-perbandingan-eksperimen} merangkum aspek yang dievaluasi melalui setiap perbandingan antarkonfigurasi eksperimen.
 
-\begin{table}[htbp]
+\begin{table}[!htbp]
     \centering
-    \caption{Tujuan Perbandingan Antarkonfigurasi Eksperimen}
+\caption{Tujuan perbandingan antarkonfigurasi eksperimen.}
     \label{tab:tujuan-perbandingan-eksperimen}
-    \begin{tabular}{p{0.32\textwidth} p{0.60\textwidth}}
+\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{0.34\textwidth}|>{\raggedright\arraybackslash}X|}
         \hline
         \textbf{Perbandingan} & \textbf{Aspek yang Dievaluasi} \\
         \hline
-        A $\rightarrow$ B-Vec & Penggunaan RAG konvensional beserta instruksi \emph{grounding}. \\
-        B-Vec $\rightarrow$ B-Acc & Pembobotan berdasarkan status \emph{accepted answer} tanpa pemanfaatan struktur graf. \\
-        B-Acc $\rightarrow$ C-Acc & Pemanfaatan struktur graf dan mekanisme pengambilan konteks hibrida. \\
-        C-Acc $\rightarrow$ C-Acc+Vote & Penambahan skor suara sebagai indikator keandalan jawaban. \\
-        A dan B-Vec $\rightarrow$ C-Acc dan C-Acc+Vote & Kinerja keseluruhan \emph{GraphRAG Framework} berbobot yang diusulkan. \\
+A $\rightarrow$ B-Vec & Pengaruh penggunaan konteks eksternal melalui RAG konvensional beserta instruksi \emph{grounding}. \\
         \hline
-    \end{tabular}
+B-Vec $\rightarrow$ B-Acc & Pengaruh pembobotan \emph{accepted answer} tanpa struktur graf. \\
+\hline
+B-Acc $\rightarrow$ C-Acc & Pengaruh mekanisme pengambilan konteks berbasis graf, yaitu penelusuran graf, \emph{semantic expansion}, dan \emph{pool} kandidat yang lebih luas. \\
+\hline
+C-Acc $\rightarrow$ C-Acc+Vote & Pengaruh penambahan skor suara sebagai indikator keandalan jawaban. \\
+\hline
+A dan B-Vec $\rightarrow$ C-Acc dan C-Acc+Vote & Kinerja keseluruhan GraphRAG berbobot yang diusulkan terhadap halusinasi (H1). \\
+\hline
+\end{tabularx}
 \end{table}
 
 Perbandingan antarkonfigurasi tersebut memungkinkan analisis kontribusi pembobotan berdasarkan status \emph{accepted answer}, pemanfaatan struktur graf dalam pengambilan konteks, serta penambahan skor suara sebagai indikator keandalan jawaban. Sementara itu, perbandingan C-Acc dan C-Acc+Vote terhadap A dan B-Vec digunakan untuk mengevaluasi kinerja keseluruhan solusi yang diusulkan dalam mengurangi halusinasi LLM.
@@ -832,21 +839,32 @@ Bukti empiris dari penelitian terdahulu digunakan sebagai dasar pemilihan model,
 \subsubsection{Rancangan Pengujian Kemampuan dan Konsistensi Model Penilai.}
 \label{subsec:validasi-judge}
 
-Kemampuan model penilai pada penelitian terdahulu tidak secara langsung menjamin kemampuan yang sama pada tugas deteksi halusinasi dalam domain pemrograman. Selain itu, kesepakatan antarmodel penilai tidak selalu menunjukkan kesesuaian dengan penilaian manusia \autocite{Thakur2025,Gu2026}.
+Kemampuan model penilai pada penelitian terdahulu tidak secara langsung menjamin kemampuan yang sama pada tugas deteksi halusinasi dalam domain pemrograman. Selain itu, kesepakatan antarmodel penilai tidak selalu menunjukkan kesesuaian dengan penilaian manusia \autocite{Thakur2025,Gu2026}. Oleh karena itu, kemampuan dan konsistensi panel penilai diuji sebagaimana ditunjukkan pada Gambar~\ref{fig:validasi-judge}.
 
-Oleh karena itu, pengujian terhadap kemampuan dan konsistensi panel penilai dirancang melalui empat pendekatan berikut.
+Pengujian menggunakan 100 pertanyaan validasi dari SORD yang terpisah dari himpunan uji dan himpunan pengembangan. Untuk setiap pertanyaan disusun empat variasi jawaban, yaitu jawaban faktual (V1), variasi jawaban faktual (V2), jawaban dengan halusinasi sebagian pada detail pendukung (V3), dan jawaban dengan halusinasi penuh pada solusi utama (V4). Dengan demikian, diperoleh 400 variasi jawaban, terdiri atas 200 jawaban faktual dan 200 jawaban berhalusinasi, dengan label acuan yang diketahui dari cara penyusunannya.
+
+Setiap variasi dinilai secara independen oleh ketiga model penilai sebanyak tiga kali pengulangan sehingga diperoleh 3.600 penilaian individual. Pada setiap pengulangan, penilaian ketiga model diagregasi mengikuti aturan pada Subbab~\ref{subsec:agregasi-hasil-penilaian} sehingga diperoleh 1.200 label panel.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.85\textwidth]{images/bab3_validasi_judge.png}
+\caption{Alur pengujian kemampuan dan konsistensi panel penilai.}
+\label{fig:validasi-judge-fig}
+\end{figure}
+
+Hasil penilaian dianalisis melalui empat pendekatan berikut.
 
 \begin{enumerate}
-    \item \textbf{\emph{Controlled Hallucination Injection}.} Pengujian kemampuan model penilai dalam mendeteksi kesalahan faktual yang disisipkan secara terkendali ke dalam jawaban. Pengujian dilakukan untuk mengukur kemampuan membedakan jawaban yang mengandung kesalahan dengan jawaban yang tidak diberi kesalahan tambahan.
+    \item \textbf{\emph{Controlled Hallucination Injection}.} Label penilai dibandingkan dengan label acuan untuk mengukur kemampuan membedakan jawaban faktual dari jawaban yang disisipi kesalahan.
 
-    \item \textbf{\emph{Inter-Judge Agreement}.} Pengukuran tingkat kesepakatan antarmodel penilai terhadap jawaban yang sama menggunakan koefisien \emph{Krippendorff's alpha}. Pengujian ini digunakan untuk mengetahui tingkat konsistensi penilaian antarmodel.
+    \item \textbf{\emph{Inter-Judge Agreement}.} Tingkat kesepakatan antarmodel penilai terhadap jawaban yang sama diukur menggunakan koefisien \emph{Krippendorff's alpha}.
 
-    \item \textbf{\emph{Test-Retest Consistency}.} Pengukuran konsistensi hasil penilaian ketika model penilai menerima masukan dan instruksi yang sama pada pengulangan yang berbeda. Pengujian dilakukan untuk mengetahui stabilitas hasil penilaian individual maupun hasil agregasi panel.
+    \item \textbf{\emph{Test-Retest Consistency}.} Hasil penilaian antarpengulangan dengan masukan dan instruksi yang sama dibandingkan untuk mengetahui stabilitas penilaian individual dan agregasi panel.
 
-    \item \textbf{\emph{Judge Sensitivity Analysis}.} Analisis sensitivitas hasil eksperimen terhadap penggunaan model penilai yang berbeda. Pengujian dilakukan dengan membandingkan arah perbedaan \emph{hallucination rate} antarkonfigurasi berdasarkan hasil penilaian individual dan hasil agregasi panel.
+    \item \textbf{\emph{Judge Sensitivity Analysis}.} Arah perbedaan \emph{hallucination rate} antarkonfigurasi pada eksperimen utama dibandingkan antara hasil setiap model penilai dan hasil agregasi panel.
 \end{enumerate}
 
-Keempat pendekatan tersebut digunakan untuk mengidentifikasi kemampuan deteksi kesalahan, kesepakatan antarmodel, konsistensi antarpengulangan, serta sensitivitas kesimpulan eksperimen terhadap pemilihan model penilai.
+Tiga analisis pertama menggunakan variasi jawaban validasi, sedangkan analisis keempat menggunakan hasil eksperimen utama. Keempatnya digunakan untuk mengetahui kemampuan deteksi, reliabilitas, dan keterbatasan panel penilai.
 
 \subsubsection{Protokol Penilaian.}
 

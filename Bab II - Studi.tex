@@ -430,11 +430,27 @@ Dalam evaluasi halusinasi, \emph{LLM-as-a-Judge} digunakan sebagai instrumen unt
 
     \item \textbf{\emph{Inter-Judge Agreement} (Kesepakatan Antarpenilai).}
 
-    Pendekatan ini mengukur reliabilitas antarpenilai (\emph{inter-rater reliability}), yaitu tingkat kesepakatan beberapa model dalam mengevaluasi objek yang sama. Pengukuran dapat dilakukan menggunakan persentase kesepakatan (\emph{percentage agreement}), kappa Cohen \autocite{Cohen1960}, kappa Fleiss \autocite{Fleiss1971}, alfa Krippendorff \autocite{Krippendorff2011}, atau AC1 Gwet \autocite{Gwet2008}. Berbeda dengan persentase kesepakatan, koefisien tersebut mempertimbangkan kesepakatan yang dapat terjadi secara kebetulan.
+    Pendekatan ini mengukur reliabilitas antarpenilai (\emph{inter-rater reliability}), yaitu tingkat kesepakatan beberapa model dalam mengevaluasi objek yang sama. Pengukuran dapat dilakukan menggunakan persentase kesepakatan (\emph{percentage agreement}), kappa Cohen \autocite{Cohen1960}, kappa Fleiss \autocite{Fleiss1971}, alfa Krippendorff \autocite{Krippendorff2011}, atau AC1 Gwet \autocite{Gwet2008}. Berbeda dengan persentase kesepakatan, koefisien tersebut mempertimbangkan kesepakatan yang dapat terjadi secara kebetulan. \textcite{BadshahSajjad2025} menggunakan persentase kesepakatan, kappa Cohen, dan kappa Fleiss untuk mengukur reliabilitas LLM sebagai penilai pada tugas tanya jawab terbuka. Sementara itu, \textcite{Williams2026} menggunakan kappa Cohen dan alfa Krippendorff untuk mengukur kesepakatan antarmodel LLM maupun antara LLM dan penilai manusia.
 
-    \textcite{BadshahSajjad2025} menggunakan persentase kesepakatan, kappa Cohen, dan kappa Fleiss untuk mengukur reliabilitas LLM sebagai penilai pada tugas tanya jawab terbuka. Sementara itu, \textcite{Williams2026} menggunakan kappa Cohen dan alfa Krippendorff untuk mengukur kesepakatan antarmodel LLM maupun antara LLM dan penilai manusia.
+    Kappa Cohen ($\kappa$) merupakan koefisien yang mengukur tingkat kesepakatan antara dua penilai dengan memperhitungkan kemungkinan kesepakatan secara kebetulan. Koefisien ini dirumuskan sebagai berikut.
 
-    Kesepakatan yang tinggi menunjukkan keseragaman hasil penilaian, tetapi tidak menjamin ketepatan faktual karena beberapa penilai dapat menghasilkan keputusan yang sama-sama keliru.
+    \begin{equation}
+        \kappa = \frac{P_o-P_e}{1-P_e}
+        \label{eq:cohen-kappa}
+    \end{equation}
+
+    dengan $P_o$ merupakan proporsi kesepakatan yang diamati dan $P_e$ merupakan proporsi kesepakatan yang diharapkan terjadi secara kebetulan. Nilai $\kappa=1$ menunjukkan kesepakatan sempurna, $\kappa=0$ menunjukkan kesepakatan setara dengan yang diharapkan secara kebetulan, dan $\kappa<0$ menunjukkan kesepakatan yang lebih rendah daripada yang diharapkan secara kebetulan.
+
+    Alfa Krippendorff ($\alpha$) merupakan koefisien reliabilitas yang dapat digunakan untuk mengukur kesepakatan dua atau lebih penilai serta mendukung berbagai skala pengukuran. Koefisien ini dirumuskan sebagai berikut.
+
+    \begin{equation}
+        \alpha = 1-\frac{D_o}{D_e}
+        \label{eq:krippendorff-alpha}
+    \end{equation}
+
+    dengan $D_o$ merupakan ketidaksepakatan yang diamati dan $D_e$ merupakan ketidaksepakatan yang diharapkan terjadi secara kebetulan. Nilai $\alpha=1$ menunjukkan kesepakatan sempurna, $\alpha=0$ menunjukkan kesepakatan setara dengan yang diharapkan secara kebetulan, dan $\alpha<0$ menunjukkan ketidaksepakatan yang lebih besar daripada yang diharapkan secara kebetulan.
+
+    Dalam evaluasi berbasis panel LLM, kappa Cohen digunakan untuk mengukur kesepakatan setiap pasangan penilai, sedangkan alfa Krippendorff digunakan untuk mengukur kesepakatan seluruh penilai secara kolektif. Kedua koefisien mengukur reliabilitas penilaian, bukan ketepatan penilaian terhadap label acuan.
 
     \item \textbf{\emph{Test-Retest Consistency} (Konsistensi Penilaian Berulang).}
 
