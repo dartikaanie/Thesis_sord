@@ -873,6 +873,27 @@ Nilai $\alpha$ dipilih pada himpunan pengembangan (150 pertanyaan pada posisi 43
 $\alpha=0{,}25$ lebih rendah pada kedua versi dan dipakai untuk B-Acc, C-Acc, dan C-Acc+Vote. Selisihnya (6,3\% pada versi (a)) berasal dari satu \emph{run} dengan 129 dan 124 jawaban dan tidak diuji, jadi pemilihan ini bersifat pragmatis. Nilai $\alpha$ dipilih pada konfigurasi C-Acc dan dipakai juga pada B-Acc tanpa pemilihan terpisah.
 
 $\alpha=0{,}25$ memberi bobot lebih besar pada penilaian pengguna, sehingga lebih banyak jawaban \emph{accepted} masuk ke lima konteks teratas. Pada himpunan pengembangan, hal ini diikuti penolakan yang lebih sedikit (21 terhadap 26 pertanyaan) dan \emph{hallucination rate} yang lebih rendah pada kedua versi. Kemungkinan penjelasannya, jawaban \emph{accepted} yang lebih banyak memberi \emph{generator} solusi yang sudah divalidasi penanya sehingga lebih jarang menolak menjawab. Penjelasan ini tidak diuji, dan hanya dua nilai $\alpha$ yang dibandingkan, sehingga nilai optimum tidak diketahui.
+%============================================================
+\section{Validasi Instrumen Evaluasi}
+\label{sec:validasi-instrumen-evaluasi}
+%============================================================
+
+Validasi instrumen \emph{LLM-as-a-Judge} dilaksanakan berdasarkan rancangan pada Gambar~\ref{fig:alur-validasi-judge}. Himpunan validasi terdiri atas 100 pertanyaan SORD yang terpisah dari himpunan uji dan pengembangan. Setiap pertanyaan memiliki empat variasi jawaban, yaitu dua jawaban faktual, satu jawaban dengan halusinasi sebagian, dan satu jawaban dengan halusinasi penuh. Sebanyak 400 variasi jawaban dinilai oleh tiga model LLM (Llama, DeepSeek, dan Qwen) dalam tiga pengulangan, menghasilkan 3.600 penilaian individual dan 1.200 keputusan panel tanpa kegagalan teknis maupun label \texttt{ABSTAIN}.
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=\textwidth]{images/bab4_validasi_judge_2x2.png}
+    \caption{Hasil validasi instrumen evaluasi: (a) kemampuan deteksi halusinasi, (b) kemampuan deteksi berdasarkan tingkat kesalahan, (c) konsistensi penilaian, dan (d) pengaruh pemilihan penilai terhadap tingkat halusinasi yang terdeteksi.}
+    \label{fig:validasi-judge}
+\end{figure}
+
+Gambar~\ref{fig:validasi-judge}(a) menunjukkan bahwa panel memiliki akurasi 74,3\%, sensitivitas 50,3\%, dan spesifisitas 98,2\%. Hasil tersebut menunjukkan bahwa panel mampu mengenali sebagian besar jawaban faktual, tetapi masih memiliki keterbatasan dalam mendeteksi halusinasi. Sebagaimana ditunjukkan pada Gambar~\ref{fig:validasi-judge}(b), kemampuan deteksi panel terhadap halusinasi penuh (80,0\%) lebih tinggi dibandingkan halusinasi sebagian (20,7\%).
+
+Kesepakatan antarpenilai menghasilkan nilai Cohen's kappa sebesar 0,50--0,75 dan Krippendorff's alpha sebesar 0,59--0,62. Meskipun terdapat perbedaan penilaian antarmodel, konsistensi panel dalam menghasilkan label biner yang sama pada ketiga pengulangan mencapai 96,0\%, sebagaimana ditunjukkan pada Gambar~\ref{fig:validasi-judge}(c).
+
+Gambar~\ref{fig:validasi-judge}(d) menunjukkan bahwa seluruh model penilai mendeteksi halusinasi dengan proporsi yang lebih rendah daripada label acuan sebesar 50\%, dengan hasil pengukuran panel sebesar 26,1\%. Temuan ini menunjukkan bahwa pemilihan penilai memengaruhi hasil pengukuran tingkat halusinasi.
+
+Berdasarkan hasil validasi, panel memiliki karakteristik konservatif dengan spesifisitas dan konsistensi penilaian yang tinggi, tetapi sensitivitas deteksi yang terbatas. Penggunaan panel dipertahankan untuk mengurangi ketergantungan terhadap penilaian satu model, bukan karena memiliki akurasi tertinggi. Oleh karena itu, tingkat halusinasi pada eksperimen utama diinterpretasikan sebagai proporsi halusinasi yang terdeteksi oleh panel. Hasil validasi tidak digunakan sebagai faktor koreksi karena karakteristik halusinasi sintetis belum tentu merepresentasikan halusinasi pada eksperimen utama. Rincian hasil validasi disajikan pada Lampiran~\ref{lamp:validasi-judge}.
 
 %============================================================
 \section{Pemenuhan Kebutuhan Sistem}

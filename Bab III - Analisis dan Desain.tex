@@ -685,18 +685,18 @@ Jumlah konteks ke LLM & 0 & 5 & 5 & 5 & 5 \\
 Kelima konfigurasi eksperimen dirancang untuk mengevaluasi kontribusi setiap komponen solusi secara bertahap, mulai dari penggunaan konteks eksternal, pembobotan berdasarkan penilaian pengguna, hingga pemanfaatan struktur graf pengetahuan dalam pengambilan konteks. Tabel~\ref{tab:tujuan-perbandingan-eksperimen} merangkum aspek yang dievaluasi melalui setiap perbandingan antarkonfigurasi eksperimen.
 
 \begin{table}[!htbp]
-    \centering
+\centering
 \caption{Tujuan perbandingan antarkonfigurasi eksperimen.}
-    \label{tab:tujuan-perbandingan-eksperimen}
+\label{tab:tujuan-perbandingan-eksperimen}
 \small
 \setlength{\tabcolsep}{4pt}
 \renewcommand{\arraystretch}{1.2}
 \begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{0.34\textwidth}|>{\raggedright\arraybackslash}X|}
-        \hline
-        \textbf{Perbandingan} & \textbf{Aspek yang Dievaluasi} \\
-        \hline
+\hline
+\textbf{Perbandingan} & \textbf{Aspek yang Dievaluasi} \\
+\hline
 A $\rightarrow$ B-Vec & Pengaruh penggunaan konteks eksternal melalui RAG konvensional beserta instruksi \emph{grounding}. \\
-        \hline
+\hline
 B-Vec $\rightarrow$ B-Acc & Pengaruh pembobotan \emph{accepted answer} tanpa struktur graf. \\
 \hline
 B-Acc $\rightarrow$ C-Acc & Pengaruh mekanisme pengambilan konteks berbasis graf, yaitu penelusuran graf, \emph{semantic expansion}, dan \emph{pool} kandidat yang lebih luas. \\
