@@ -14,7 +14,8 @@ Bab ini menjelaskan implementasi GraphRAG berbobot penilaian pengguna yang diusu
     \item Realisasi tiga kondisi eksperimen.
     \item Generasi jawaban menggunakan model LLM.
     \item Penetapan parameter.
-    \item Pemenuhan kebutuhan sistem dan batasan implementasi.
+    \item Validasi instrumen evaluasi.
+    \item Pemenuhan kebutuhan sistem, batasan implementasi, dan spesifikasi artefak akhir.
 \end{enumerate}
 
 %============================================================
@@ -23,7 +24,15 @@ Bab ini menjelaskan implementasi GraphRAG berbobot penilaian pengguna yang diusu
 %============================================================
 
 
-GraphRAG berbobot penilaian pengguna diimplementasikan sebagai satu \emph{pipeline} yang terdiri atas empat tahap berurutan, yaitu persiapan data, konstruksi \emph{knowledge graph} (KG) dan indeks vektor, eksekusi kondisi eksperimen yang mencakup \emph{retrieval} dan generasi jawaban, serta evaluasi. Pada tahap persiapan data, dataset SORD divalidasi, digabungkan, dan dideduplikasi menjadi 2.685.814 pertanyaan dan 725.795 jawaban, lalu disusun sampel uji ($n{=}384$) beserta himpunan pengecualian kebocoran data untuk setiap pertanyaan. Pada tahap konstruksi KG dan indeks vektor, populasi tersebut dimuat ke Neo4j sebagai graf berbobot, didensifikasi dengan relasi antarpertanyaan, dan diindeks ke FAISS (indeks pertanyaan dan indeks jawaban). Pada tahap eksekusi kondisi eksperimen, setiap pertanyaan uji diproses oleh tiga kondisi, yaitu Kondisi A (LLM Murni), Kondisi B (RAG Konvensional), dan Kondisi C (GraphRAG dengan pembobotan). Konteks diambil sesuai mekanisme masing-masing kondisi, disusun ke dalam \emph{prompt} yang sama, dan dijawab oleh \emph{generator} yang sama. Pada tahap evaluasi, hasil jawaban dinilai oleh panel \emph{judge} dan dihitung menjadi metrik yang dilaporkan.
+GraphRAG berbobot penilaian pengguna diimplementasikan sebagai satu \emph{pipeline} yang terdiri atas empat tahap berurutan, yaitu persiapan data, konstruksi \emph{knowledge graph} (KG) dan indeks vektor, eksekusi konfigurasi eksperimen, serta evaluasi.
+
+Pada tahap persiapan data (Subbab~\ref{sec:persiapan-data}), dataset SORD divalidasi, digabungkan, dan dideduplikasi sehingga diperoleh 2.685.814 pertanyaan unik. Sebanyak 725.795 jawaban yang pertanyaan induknya terdapat dalam populasi tersebut digunakan dalam KG. Pada tahap ini juga disusun sampel uji ($n{=}384$) beserta himpunan pengecualian untuk mencegah kebocoran data pada setiap pertanyaan.
+
+Pada tahap konstruksi (Subbab~\ref{sec:implementasi-kg}), data tersebut dimuat ke Neo4j sebagai graf berbobot, didensifikasi dengan relasi antarpertanyaan, dan diindeks menggunakan FAISS dalam dua indeks, yaitu indeks pertanyaan dan indeks jawaban.
+
+Pada tahap eksekusi (Subbab~\ref{sec:implementasi-kondisi} dan \ref{sec:implementasi-generasi}), setiap pertanyaan uji diproses oleh tiga kondisi dalam lima konfigurasi, yaitu Kondisi A (LLM murni), Kondisi B (RAG konvensional; B-Vec dan B-Acc), dan Kondisi C (GraphRAG berbobot; C-Acc dan C-Acc+Vote). Kondisi A menjawab tanpa konteks, sedangkan Kondisi B dan C mengambil konteks sesuai mekanisme masing-masing konfigurasi. Seluruh konfigurasi menggunakan \emph{generator} dan struktur dasar \emph{prompt} yang sama, dengan tambahan instruksi \emph{grounding} dan pengutipan sumber pada Kondisi B dan C.
+
+Pada tahap evaluasi, jawaban dinilai oleh panel \emph{judge} dan hasil penilaiannya dihitung menjadi metrik yang dilaporkan pada Bab~\ref{chap:evaluasi}. Kemampuan dan konsistensi panel tersebut juga diuji secara terpisah menggunakan himpunan validasi berisi jawaban faktual dan jawaban yang sengaja disisipi kesalahan faktual, sehingga label acuannya diketahui (Subbab~\ref{sec:validasi-instrumen-evaluasi}).
 
 %============================================================
 \section{Lingkungan dan Perangkat Pendukung}
@@ -133,7 +142,7 @@ Penarikan sampel mengikuti desain pada Subbab~\ref{subsec:dataset-sampling} dan 
 \begin{enumerate}
     \item Sebanyak 1.536 pertanyaan ($4 \times 384$) diambil dengan \emph{reservoir sampling} (\emph{seed} 42) dari pertanyaan yang \emph{accepted answer}-nya terdapat di data jawaban.
     \item Kandidat disaring dengan batas 2.048 token untuk gabungan judul, isi, dan tag pertanyaan. Sebanyak 65 pertanyaan gugur (panjang minimum 2.069 token, median 2.826 token), sehingga tersisa 1.471 pertanyaan.
-    \item Kandidat yang lolos diacak satu kali dengan \emph{seed} yang sama. Posisi 1--384 menjadi sampel uji, dan 150 pertanyaan pada posisi 435--584 menjadi himpunan pengembangan (\emph{development set}) yang terpisah dari sampel uji dan digunakan untuk memilih nilai $\alpha$ (Subbab~\ref{sec:justifikasi-parameter}).
+    \item Kandidat yang lolos diacak satu kali dengan \emph{seed} yang sama. 384 pertanyaan menjadi sampel uji, dan 150 pertanyaan menjadi himpunan pengembangan (\emph{development set}) yang terpisah dari sampel uji dan digunakan untuk memilih nilai $\alpha$ (Subbab~\ref{sec:justifikasi-parameter}).
 \end{enumerate}
 Rangkuman jumlah pada setiap langkah disajikan pada Tabel~\ref{tab:ringkasan-sampel}.
 
@@ -150,8 +159,8 @@ Rangkuman jumlah pada setiap langkah disajikan pada Tabel~\ref{tab:ringkasan-sam
 Kumpulan kandidat (\emph{reservoir sampling}, \emph{seed} 42) & 1.536 \\
 Gugur pada penyaringan 2.048 token & 65 \\
 Kandidat yang lolos & 1.471 \\
-Sampel uji (posisi 1--384) & 384 \\
-Himpunan pengembangan (posisi 435--584) & 150 \\
+Sampel uji  & 384 \\
+Himpunan pengembangan  & 150 \\
 \hline
 \end{tabular}
 \end{table}
@@ -171,42 +180,13 @@ Karena penyaringan dilakukan setelah pencarian, sistem mengambil kandidat yang l
 \label{sec:implementasi-kg}
 %============================================================
 
-Konstruksi KG mengikuti alur lima tahap yang dirancang pada Subbab~\ref{subsec:struktur-kg} dan digambarkan pada Gambar~\ref{fig:flowchart-konstruksi-kg}, yaitu validasi dan konsolidasi data, pembangunan graf struktural, pengayaan tautan antar-\emph{thread}, pengindeksan vektor, dan densifikasi graf. Tahap pertama telah dijelaskan pada Subbab~\ref{sec:persiapan-data}. Subbab ini menjelaskan realisasi empat tahap berikutnya, yaitu pembangunan graf struktural beserta bobot jawaban (Subbab~\ref{subsec:pembangunan-graf-struktural} dan \ref{subsec:implementasi-bobot-jawaban}), pengayaan tautan (Subbab~\ref{subsec:implementasi-pengayaan-tautan}), pengindeksan vektor (Subbab~\ref{subsec:implementasi-indeks-vektor}), dan densifikasi (Subbab~\ref{subsec:implementasi-densifikasi}). Seluruh populasi SORD dimasukkan ke dalam graf tanpa pembatasan domain.
-
+Konstruksi KG mengikuti alur lima tahap yang dirancang pada Subbab~\ref{subsec:struktur-kg} dan digambarkan pada Gambar~\ref{fig:flowchart-konstruksi-kg}, yaitu validasi dan konsolidasi data, pembangunan graf struktural, pengayaan tautan antar-\emph{thread}, pengindeksan vektor, dan densifikasi graf. Tahap pertama telah dijelaskan pada Subbab~\ref{sec:persiapan-data}. Subbab ini menjelaskan realisasi empat tahap berikutnya, yaitu pembangunan graf struktural (Subbab~\ref{subsec:pembangunan-graf-struktural}), pengayaan tautan (Subbab~\ref{subsec:implementasi-pengayaan-tautan}), pengindeksan vektor (Subbab~\ref{subsec:implementasi-indeks-vektor}), dan densifikasi (Subbab~\ref{subsec:implementasi-densifikasi}), kemudian perhitungan bobot jawaban (Subbab~\ref{subsec:implementasi-bobot-jawaban}).
 \subsection{Pembangunan Graf Struktural}
 \label{subsec:pembangunan-graf-struktural}
 
-Skema KG yang menjadi bagian desain terdiri atas tiga tipe simpul (\texttt{Question}, \texttt{Answer}, dan \texttt{Tag}) dan enam tipe sisi (Subbab~\ref{subsec:struktur-kg}). Jumlah setiap elemen pada graf akhir disajikan pada Tabel~\ref{tab:statistik-kg}.
+Skema KG terdiri atas tiga tipe simpul (\texttt{Question}, \texttt{Answer}, dan \texttt{Tag}) dan enam tipe sisi (Subbab~\ref{subsec:struktur-kg}). Jumlah setiap elemen pada graf akhir disajikan pada Tabel~\ref{tab:statistik-kg}.
 
-Graf struktural dibangun dari data SORD yang telah dideduplikasi. Simpul \texttt{Question}, \texttt{Answer}, dan \texttt{Tag} dimuat ke Neo4j bersama tiga tipe sisi struktural. Sisi \texttt{HAS\_ACCEPTED\_ANSWER} (270.988) menghubungkan pertanyaan dengan jawaban yang diterima penanya, sedangkan sisi \texttt{HAS\_ANSWER} (454.807) menghubungkan pertanyaan dengan jawaban lainnya, sehingga setiap jawaban memiliki tepat satu sisi dari pertanyaan induknya. Sisi \texttt{TAGGED\_WITH} menghubungkan pertanyaan dengan tag-nya. Hanya 602.900 dari 2.685.814 pertanyaan (22,4\%) yang memiliki sedikitnya satu jawaban di graf, dan fakta ini memengaruhi \emph{entity anchoring} dan \emph{semantic expansion} (Subbab~\ref{subsec:implementasi-kondisi-c}).
-
-\subsection{Implementasi Bobot Jawaban}
-\label{subsec:implementasi-bobot-jawaban}
-
-Bobot jawaban $w_{\mathrm{ans}}$ (Persamaan~\eqref{eq:w-ans}) dihitung saat kueri diproses, dari dua informasi pada simpul \texttt{Answer}, yaitu skor suara (\texttt{score}) dan status \emph{accepted answer}. Status \emph{accepted} diperoleh dari tipe sisi yang menuju jawaban (\texttt{HAS\_ACCEPTED\_ANSWER} atau \texttt{HAS\_ANSWER}), sedangkan $\mathrm{trust}_A$ dihitung dari \texttt{score} dengan Persamaan~\eqref{eq:trust-answer} dan \eqref{eq:normlog}, menggunakan $P_{99}^{A}=46$ yang dihitung dari seluruh 725.795 simpul \texttt{Answer}. Dengan cara ini, definisi bobot dapat diganti antar-konfigurasi tanpa mengubah graf. Atribut \texttt{trustScore} yang tersimpan pada simpul berasal dari tahap konstruksi awal, nilainya berbeda dari $\mathrm{trust}_A$, dan tidak digunakan pada kelima konfigurasi. Konfigurasi B-Acc menggunakan definisi bobot yang sama dengan C-Acc, sedangkan B-Vec tidak menggunakan bobot jawaban. Tabel~\ref{tab:bobot-jawaban} menunjukkan bobot jawaban pada beberapa nilai skor suara. Pada C-Acc dan B-Acc, bobot hanya bergantung pada status \emph{accepted}, sehingga skor suara tidak berpengaruh. Pada C-Acc+Vote, skor suara ikut menambah bobot, tetapi jawaban \emph{accepted} tetap lebih tinggi daripada jawaban non-\emph{accepted} yang berskor suara sama.
-
-\begin{table}[!htbp]
-\centering
-\small
-\caption{Bobot jawaban $w_{\mathrm{ans}}$ menurut status dan skor suara ($P_{99}^{A}=46$, $w_{\mathrm{acc}}=0{,}7$, $w_{\mathrm{vote}}=0{,}3$).}
-\label{tab:bobot-jawaban}
-\renewcommand{\arraystretch}{1.2}
-\begin{tabular}{|l|c|c|c|c|}
-\hline
-\textbf{Jawaban} & \textbf{Skor suara} & $\mathbf{trust}_A$ & \textbf{C-Acc dan B-Acc} & \textbf{C-Acc+Vote} \\
-\hline
-\emph{Accepted} & $\leq 0$ & 0 & 1,0 & 0,700 \\
-\emph{Accepted} & 1 & 0,180 & 1,0 & 0,754 \\
-\emph{Accepted} & 5 & 0,465 & 1,0 & 0,840 \\
-\emph{Accepted} & $\geq 46$ & 1 & 1,0 & 1,000 \\
-\hline
-Non-\emph{accepted} & $\leq 0$ & 0 & 0 & 0 \\
-Non-\emph{accepted} & 1 & 0,180 & 0 & 0,054 \\
-Non-\emph{accepted} & 5 & 0,465 & 0 & 0,140 \\
-Non-\emph{accepted} & $\geq 46$ & 1 & 0 & 0,300 \\
-\hline
-\end{tabular}
-\end{table}
+Graf struktural dibangun dari data SORD yang telah dideduplikasi. Simpul \texttt{Question}, \texttt{Answer}, dan \texttt{Tag} dimuat ke Neo4j bersama tiga tipe sisi struktural. Sisi \texttt{HAS\_ACCEPTED\_ANSWER} (270.988) menghubungkan pertanyaan dengan jawaban yang diterima penanya, sedangkan sisi \texttt{HAS\_ANSWER} (454.807) menghubungkan pertanyaan dengan jawaban lainnya, sehingga setiap jawaban memiliki tepat satu sisi dari pertanyaan induknya. Sisi \texttt{TAGGED\_WITH} menghubungkan pertanyaan dengan tag-nya. Hanya 602.900 dari 2.685.814 pertanyaan (22,4\%) yang memiliki sedikitnya satu jawaban di graf, dan fakta ini memengaruhi \emph{entity anchoring} dan \emph{semantic expansion}.
 
 \subsection{Pengayaan Tautan Antar-\emph{Thread}}
 \label{subsec:implementasi-pengayaan-tautan}
@@ -216,21 +196,21 @@ Tabel \texttt{PostLinks} dari Stack Exchange Data Dump memuat 6.552.590 tautan a
 \subsection{Pengindeksan Vektor FAISS}
 \label{subsec:implementasi-indeks-vektor}
 
-Sistem memakai dua indeks vektor, yaitu indeks pertanyaan dan indeks jawaban. Teks diubah menjadi vektor 384 dimensi dengan model \texttt{all-MiniLM-L6-v2}. Pada kedua indeks, teks, bobot, dan relasi tidak disimpan, melainkan tetap berada di Neo4j.
+Sistem memakai dua indeks vektor, yaitu indeks pertanyaan dan indeks jawaban. Teks diubah menjadi vektor 384 dimensi dengan model \texttt{all-MiniLM-L6-v2}. Kedua indeks hanya menyimpan vektor, sedangkan teks, atribut, dan relasi tetap berada di Neo4j.
 
 Indeks pertanyaan dibangun dari teks judul ditambah satu spasi dan 1.000 karakter pertama isi pertanyaan, untuk seluruh 2.685.814 pertanyaan. Vektor diindeks menggunakan FAISS \texttt{IndexIVFFlat} dengan 3.276 klaster dan $n_{\mathrm{probe}} = 32$. Indeks ini digunakan untuk \emph{semantic expansion} pada Kondisi C dan untuk pembentukan sisi \texttt{EMBED\_SIM} saat konstruksi graf.
-
-Indeks jawaban dibangun dari teks judul pertanyaan induk dan isi jawaban (dipotong 400 token), untuk 725.795 jawaban, menggunakan FAISS \texttt{IndexFlatIP} dengan pencarian eksak. Indeks ini digunakan oleh Kondisi B (B-Vec dan B-Acc) untuk memperoleh konteks, dan oleh Kondisi C untuk \emph{anchoring} serta kandidat awal.
+Indeks jawaban dibangun dari teks judul pertanyaan induk dan isi jawaban, untuk 725.795 jawaban, menggunakan FAISS \texttt{IndexFlatIP} dengan pencarian eksak. Indeks ini digunakan oleh Kondisi B (B-Vec dan B-Acc) untuk memperoleh konteks, dan oleh Kondisi C untuk \emph{anchoring} serta kandidat awal.
 
 \subsection{Densifikasi Graf}
 \label{subsec:implementasi-densifikasi}
 
-Graf struktural sangat jarang. Sebelum densifikasi, 94,88\% pertanyaan tidak memiliki sisi keluar ke pertanyaan lain, sehingga \emph{traversal} dua \emph{hop} hampir tidak pernah menemukan kandidat. Densifikasi dilakukan dengan dua jenis sisi turunan.
+
+Setelah pengayaan tautan, hubungan antarpertanyaan masih sangat jarang. Sebanyak 94,88\% pertanyaan tidak memiliki sisi keluar ke pertanyaan lain, sehingga \emph{traversal} dua \emph{hop} hampir tidak pernah menemukan kandidat. Densifikasi dilakukan dengan menambahkan dua jenis sisi turunan, yaitu \texttt{TAG\_COOCCUR} berbobot 0,6 dan \texttt{EMBED\_SIM} berbobot 0,4.
 \begin{enumerate}
     \item \texttt{TAG\_COOCCUR}. Tag dengan frekuensi dokumen lebih dari 200 dianggap terlalu umum (misalnya \texttt{python} atau \texttt{javascript}) dan dikeluarkan, sehingga tersisa 52.402 tag informatif (92,9\% dari seluruh tag). Dari 81.759.382 pasangan kandidat, pasangan dengan koefisien Jaccard himpunan tag informatif $\geq 0{,}6$ dipertahankan, dengan paling banyak 20 tetangga per pertanyaan. Hasilnya adalah 11.841.429 sisi dari 749.699 pertanyaan sumber.
-    \item \texttt{EMBED\_SIM}. Untuk setiap pertanyaan, dicari 10 tetangga terdekat pada indeks FAISS dengan kemiripan kosinus $\geq 0{,}7$. Hasilnya adalah 10.141.497 sisi dari 1.736.862 pertanyaan sumber.
+    \item \texttt{EMBED\_SIM}. Untuk setiap pertanyaan, dicari 10 tetangga terdekat pada indeks pertanyaan FAISS dengan kemiripan kosinus $\geq 0{,}7$. Hasilnya adalah 10.141.497 sisi dari 1.736.862 pertanyaan sumber.
 \end{enumerate}
-Validasi pascadensifikasi menghitung derajat keluar setiap simpul \texttt{Question} melalui gabungan sisi \texttt{IS\_RELATED\_TO}, \texttt{TAG\_COOCCUR}, dan \texttt{EMBED\_SIM}. Hasilnya dirangkum pada Tabel~\ref{tab:validasi-densifikasi}. Ketiga kriteria penerimaan pada tingkat korpus terpenuhi, yaitu proporsi pertanyaan tanpa sisi keluar turun dari 94,88\% menjadi 23,10\%, sehingga \emph{traversal} dua \emph{hop} dapat menemukan tetangga bagi sebagian besar pertanyaan.
+Validasi pascadensifikasi menghitung derajat keluar setiap simpul \texttt{Question} melalui gabungan sisi \texttt{IS\_RELATED\_TO}, \texttt{TAG\_COOCCUR}, dan \texttt{EMBED\_SIM}. Hasilnya dirangkum pada Tabel~\ref{tab:validasi-densifikasi}. Ketiga kriteria penerimaan pada tingkat korpus terpenuhi. Proporsi pertanyaan tanpa sisi keluar turun dari 94,88\% menjadi 23,10\%, rata-rata derajat keluar mencapai 8,24, dan mediannya 6. Dengan demikian, \emph{traversal} dua \emph{hop} dapat menemukan tetangga bagi sebagian besar pertanyaan.
 
 \begin{table}[!htbp]
 \centering
@@ -283,6 +263,39 @@ Sisi \texttt{EMBED\_SIM} & 10.141.497 & Densifikasi; bobot 0,4 \\
 \end{tabularx}
 \end{table}
 
+
+
+\subsection{Implementasi Bobot Jawaban}
+\label{subsec:implementasi-bobot-jawaban}
+
+Bobot jawaban $w_{\mathrm{ans}}$ (Persamaan~\eqref{eq:w-ans}) dihitung saat kueri diproses berdasarkan dua informasi, yaitu status \emph{accepted answer} dan skor suara. Status \emph{accepted} diperoleh dari tipe sisi yang menuju simpul \texttt{Answer} (\texttt{HAS\_ACCEPTED\_ANSWER} atau \texttt{HAS\_ANSWER}), sedangkan skor suara diperoleh dari atribut \texttt{score} pada simpul tersebut. Skor suara dinormalisasi menjadi $\mathrm{trust}_A$ dengan Persamaan~\eqref{eq:trust-answer} dan \eqref{eq:normlog}, menggunakan $P_{99}^{A}=46$ yang dihitung dari seluruh 725.795 simpul \texttt{Answer}. Karena $w_{\mathrm{ans}}$ tidak disimpan di dalam graf, definisinya dapat diganti antarkonfigurasi tanpa membangun ulang graf.
+
+Konfigurasi B-Acc dan C-Acc menggunakan definisi bobot yang sama, C-Acc+Vote menambahkan komponen skor suara, sedangkan B-Vec tidak menggunakan bobot jawaban. Tabel~\ref{tab:bobot-jawaban} menunjukkan bobot jawaban pada beberapa nilai skor suara. Pada B-Acc dan C-Acc, bobot hanya bergantung pada status \emph{accepted}. Pada C-Acc+Vote, skor suara ikut menentukan bobot, tetapi jawaban \emph{accepted} selalu berbobot lebih tinggi daripada jawaban non-\emph{accepted}, karena bobot terendah jawaban \emph{accepted} (0,7) masih lebih besar daripada bobot tertinggi jawaban non-\emph{accepted} (0,3).
+
+
+\begin{table}[!htbp]
+\centering
+\small
+\caption{Bobot jawaban $w_{\mathrm{ans}}$ menurut status dan skor suara ($P_{99}^{A}=46$, $w_{\mathrm{acc}}=0{,}7$, $w_{\mathrm{vote}}=0{,}3$).}
+\label{tab:bobot-jawaban}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{|l|c|c|c|c|}
+\hline
+\textbf{Jawaban} & \textbf{Skor suara} & $\mathbf{trust}_A$ & \textbf{C-Acc dan B-Acc} & \textbf{C-Acc+Vote} \\
+\hline
+\emph{Accepted} & $\leq 0$ & 0 & 1,0 & 0,700 \\
+\emph{Accepted} & 1 & 0,180 & 1,0 & 0,754 \\
+\emph{Accepted} & 5 & 0,465 & 1,0 & 0,840 \\
+\emph{Accepted} & $\geq 46$ & 1 & 1,0 & 1,000 \\
+\hline
+Non-\emph{accepted} & $\leq 0$ & 0 & 0 & 0 \\
+Non-\emph{accepted} & 1 & 0,180 & 0 & 0,054 \\
+Non-\emph{accepted} & 5 & 0,465 & 0 & 0,140 \\
+Non-\emph{accepted} & $\geq 46$ & 1 & 0 & 0,300 \\
+\hline
+\end{tabular}
+\end{table}
+
 %============================================================
 \section{Realisasi Kondisi Eksperimen}
 \label{sec:implementasi-kondisi}
@@ -290,12 +303,12 @@ Sisi \texttt{EMBED\_SIM} & 10.141.497 & Densifikasi; bobot 0,4 \\
 
 Eksperimen membandingkan tiga kondisi dalam lima konfigurasi, sesuai rancangan pada Subbab~\ref{sec:kondisi-eksperimen}. Kondisi A adalah LLM murni. Kondisi B adalah RAG konvensional berbasis kemiripan vektor dengan dua konfigurasi, yaitu B-Vec yang tidak memakai pembobotan dan B-Acc yang menerapkan pembobotan \emph{accepted answer} tanpa graf. Kondisi C adalah GraphRAG berbobot penilaian pengguna yang diusulkan, dengan dua konfigurasi, yaitu C-Acc yang hanya mempertimbangkan \emph{accepted answer}, dan C-Acc+Vote yang menambahkan skor suara pengguna pada bobot jawaban. Kedua konfigurasi Kondisi C hanya berbeda pada definisi bobot jawaban $w_{\mathrm{ans}}$ (Persamaan~\eqref{eq:w-ans}).
 
-Komponen yang identik pada seluruh konfigurasi dirangkum dalam Tabel~\ref{tab:komponen-bersama}. Perbedaan mekanisme \emph{retrieval} antarkonfigurasi diringkas pada Tabel~\ref{tab:perbandingan-kondisi}.
+Komponen bersama antarkonfigurasi dirangkum dalam Tabel~\ref{tab:komponen-bersama}, sedangkan perbedaan mekanisme \emph{retrieval} diringkas pada Tabel~\ref{tab:daftar-run}.
 
 \begin{table}[!htbp]
 \centering
 \small
-\caption{Komponen yang identik pada kelima konfigurasi eksperimen.}
+\caption{Komponen bersama antarkonfigurasi eksperimen (komponen \emph{retrieval} tidak berlaku bagi Kondisi A).}
 \label{tab:komponen-bersama}
 \renewcommand{\arraystretch}{1.2}
 \begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{3.6cm}|>{\raggedright\arraybackslash}X|}
@@ -350,7 +363,7 @@ B-Vec adalah RAG konvensional tanpa pembobotan. Pencarian mengambil lebih banyak
 B-Acc menggunakan indeks, teks kandidat, dan pengecualian yang sama dengan B-Vec, tetapi memilih konteks melalui pemeringkatan ulang berbobot tanpa graf. Langkahnya sebagai berikut.
 \begin{enumerate}
     \item Pencarian vektor mengambil $K_B=10$ jawaban teratas setelah himpunan pengecualian dibuang, yaitu kumpulan $\mathcal{A}_B$ yang sama dengan kandidat awal Kondisi C.
-    \item Setiap kandidat diberi bobot jawaban, yaitu 1 untuk \emph{accepted answer} dan 0 untuk jawaban lain, sama dengan definisi pada C-Acc (Tabel~\ref{tab:bobot-jawaban}). Status \emph{accepted} dibaca dari simpul \texttt{Answer} pada \emph{graph database}, karena indeks vektor tidak menyimpan bobot.
+    \item Setiap kandidat diberi bobot jawaban, yaitu 1 untuk \emph{accepted answer} dan 0 untuk jawaban lain, sama dengan definisi pada C-Acc (Tabel~\ref{tab:bobot-jawaban}). Status \emph{accepted} dibaca dari simpul \texttt{Answer} pada \emph{graph database}, karena indeks vektor tidak menyimpan bobot. Nilai status ini sama dengan status yang diturunkan dari tipe sisi pada Kondisi C (\texttt{HAS\_ACCEPTED\_ANSWER} atau \texttt{HAS\_ANSWER}).
     \item Kemiripan dihitung terhadap teks kandidat, dinormalisasi \emph{min-max} atas kesepuluh kandidat, lalu skor akhir dihitung dengan $\mathrm{score}(c)=(1-\alpha)\,\mathrm{sim}_{\mathrm{norm}}(q,c)+\alpha\,w_{\mathrm{ans}}(c)$ dengan nilai $\alpha$ yang sama dengan Kondisi C.
     \item Lima kandidat dengan skor akhir tertinggi dimasukkan ke dalam \emph{prompt}, dengan identitas jawaban sebagai pemutus seri.
 \end{enumerate}
@@ -427,38 +440,38 @@ Pada C-Acc, bobot jawaban hanya berasal dari status \emph{accepted}, $w_{\mathrm
 \subsubsection{Konfigurasi C-Acc+Vote}
 \label{subsubsec:implementasi-c-acc-vote}
 
-Pada C-Acc+Vote, bobot jawaban menggabungkan status \emph{accepted} dengan skor suara: $w_{\mathrm{ans}}=w_{\mathrm{acc}}\mathbf{1}[\mathrm{acc}]+w_{\mathrm{vote}}\,\mathrm{trust}_A$ dengan $w_{\mathrm{acc}}=0{,}7$ dan $w_{\mathrm{vote}}=0{,}3$. Tabel~\ref{tab:bobot-jawaban} menunjukkan bobot jawaban pada beberapa nilai skor. Jawaban \emph{accepted} bernilai 0,7 sampai 1,0 menurut skornya, sedangkan jawaban non-\emph{accepted} bernilai 0 sampai 0,3 sehingga tidak pernah melampaui jawaban \emph{accepted} yang berskor sama. Berbeda dengan C-Acc, jawaban non-\emph{accepted} dengan skor suara positif memperoleh bobot yang tidak nol, sehingga skor suara memengaruhi dua hal.
+Pada C-Acc+Vote, bobot jawaban menggabungkan status \emph{accepted} dengan skor suara: $w_{\mathrm{ans}}=w_{\mathrm{acc}}\mathbf{1}[\mathrm{acc}]+w_{\mathrm{vote}}\,\mathrm{trust}_A$ dengan $w_{\mathrm{acc}}=0{,}7$ dan $w_{\mathrm{vote}}=0{,}3$. Tabel~\ref{tab:bobot-jawaban} menunjukkan bobot jawaban pada beberapa nilai skor. Jawaban \emph{accepted} bernilai 0,7 sampai 1,0 menurut skornya, sedangkan jawaban non-\emph{accepted} bernilai 0 sampai 0,3 sehingga selalu lebih rendah daripada bobot jawaban \emph{accepted}. Berbeda dengan C-Acc, jawaban non-\emph{accepted} dengan skor suara positif memperoleh bobot yang tidak nol, sehingga skor suara memengaruhi dua hal.
 \begin{enumerate}
     \item Himpunan kandidat dua \emph{hop} yang lolos pemotongan $N_{\mathrm{trav}}$, karena kandidat diurutkan menurut bobot jalur dan hanya $N_{\mathrm{trav}}$ teratas yang dipertahankan.
     \item Bobot jalur pada skor akhir (Persamaan~\eqref{eq:final-score}) untuk seluruh kandidat \emph{pool}. Pada kandidat \emph{semantic expansion}, bobot jalurnya $\min(w_{\mathrm{ans}},1)\cdot w_{\mathrm{exp}}$.
 \end{enumerate}
-Pemilihan pertanyaan asal \emph{semantic expansion} tidak dipengaruhi langsung oleh bobot jawaban. Tiga pertanyaan asal diambil dari daftar hasil \emph{traversal}, yang dimulai dari jawaban satu \emph{hop} (diurutkan menurut identitas jawaban), sehingga bobot jawaban baru berperan apabila jawaban satu \emph{hop} mencakup kurang dari tiga pertanyaan. \emph{Anchoring}, $K_B$, batas pemindaian, perhitungan kemiripan, dan pemilihan konteks identik pada kedua konfigurasi. Seluruh pengujian menggunakan KG, indeks, parameter, dan konfigurasi yang sama dengan C-Acc, sehingga satu-satunya perbedaan adalah ekspresi bobot jawaban.
+
+Pemilihan pertanyaan asal \emph{semantic expansion} tidak dipengaruhi oleh bobot jawaban, karena ketiga pertanyaan asalnya adalah \emph{seed node}. \emph{Anchoring}, $K_B$, batas pemindaian, perhitungan kemiripan, dan pemilihan konteks identik pada kedua konfigurasi. C-Acc+Vote menggunakan KG, indeks, dan parameter yang sama dengan C-Acc, sehingga satu-satunya perbedaan adalah ekspresi bobot jawaban.
 
 
 \subsection{Daftar Pengujian yang Dianalisis}
 \label{subsec:daftar-run}
 
 Setiap konfigurasi dijalankan satu kali pada 384 pertanyaan sampel uji yang sama. Tabel~\ref{tab:daftar-run} merangkum pengujian yang menjadi dasar analisis pada Bab~\ref{chap:evaluasi}.
-
 \begin{table}[!htbp]
 \centering
 \small
-\caption{\emph{Run} resmi per konfigurasi.}
+\caption{Konfigurasi pengujian dan mekanisme \emph{retrieval}.}
 \label{tab:daftar-run}
 \renewcommand{\arraystretch}{1.2}
-\begin{tabularx}{\textwidth}{|l|l|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}p{3.4cm}|}
+\begin{tabularx}{\textwidth}{|l|l|>{\raggedright\arraybackslash}X|}
 \hline
-\textbf{Kondisi} & \textbf{Konfigurasi} & \textbf{Mekanisme \emph{retrieval}}  \\
+\textbf{Kondisi} & \textbf{Konfigurasi} & \textbf{Mekanisme \emph{retrieval}} \\
 \hline
-A & A & Tanpa \emph{retrieval}  \\
+A & A & Tanpa \emph{retrieval} \\
 \hline
-\multirow{2}{*}{B} & B-Vec & \emph{Dense retrieval} jawaban, $k=5$  \\
-\cline{2-4}
- & B-Acc & \emph{Dense retrieval} $K_B=10$, diperingkat ulang dengan $w_{\mathrm{ans}}=\mathbf{1}[\mathrm{acc}]$, $k=5$  \\
+\multirow{2}{*}{B} & B-Vec & \emph{Dense retrieval} jawaban, $k=5$ \\
+\cline{2-3}
+ & B-Acc & \emph{Dense retrieval} $K_B=10$, diperingkat ulang dengan $w_{\mathrm{ans}}=\mathbf{1}[\mathrm{acc}]$, $k=5$ \\
 \hline
-\multirow{2}{*}{C} & C-Acc & \emph{Hybrid retrieval}, $w_{\mathrm{ans}}=\mathbf{1}[\mathrm{acc}]$  \\
-\cline{2-4}
- & C-Acc+Vote & \emph{Hybrid retrieval}, $w_{\mathrm{ans}}=w_{\mathrm{acc}}\mathbf{1}[\mathrm{acc}]+w_{\mathrm{vote}}\mathrm{trust}_A$  \\
+\multirow{2}{*}{C} & C-Acc & \emph{Hybrid retrieval}, $w_{\mathrm{ans}}=\mathbf{1}[\mathrm{acc}]$, $k=5$ \\
+\cline{2-3}
+ & C-Acc+Vote & \emph{Hybrid retrieval}, $w_{\mathrm{ans}}=w_{\mathrm{acc}}\mathbf{1}[\mathrm{acc}]+w_{\mathrm{vote}}\,\mathrm{trust}_A$, $k=5$ \\
 \hline
 \end{tabularx}
 \end{table}
@@ -466,8 +479,7 @@ A & A & Tanpa \emph{retrieval}  \\
 \subsection{Profil Hasil \emph{Retrieval} pada Kondisi B dan Kondisi C}
 \label{subsec:profil-retrieval}
 
-Sebelum membandingkan jawaban, komposisi konteks akhir B-Vec, B-Acc, dan kedua konfigurasi Kondisi C dideskripsikan dari hasil pengujian pada sampel uji (384 pertanyaan, 1.920 item per konfigurasi). Setiap pertanyaan pada seluruh konfigurasi berkonteks memperoleh lima item konteks, tidak ada konteks kosong, dan irisan konteks maupun kutipan dengan himpunan pengecualian bernilai nol. Tabel~\ref{tab:profil-retrieval} merangkum hasilnya. Analisis ini bersifat deskriptif dan tidak menilai kualitas konteks.
-
+Sebelum membandingkan jawaban, komposisi konteks akhir B-Vec, B-Acc, dan kedua konfigurasi Kondisi C dideskripsikan dari hasil pengujian pada sampel uji (384 pertanyaan, 1.920 item per konfigurasi). Setiap pertanyaan pada seluruh konfigurasi berkonteks memperoleh lima item konteks, tidak ada konteks kosong, dan irisan konteks maupun kutipan dengan himpunan pengecualian bernilai nol. Tabel~\ref{tab:profil-retrieval} merangkum hasilnya. Analisis ini bersifat deskriptif dan tidak menilai kualitas konteks. 
 \begin{table}[!htbp]
 \centering
 \small
@@ -489,22 +501,30 @@ Item dari \emph{traversal} dua \emph{hop} (\%) & --- & --- & 2,5 & 1,0 \\
 Item dari \emph{semantic expansion} (\%) & --- & --- & 2,0 & 0,7 \\
 Rata-rata kosinus mentah $\mathrm{sim}$\textsuperscript{b} & 0,660 & 0,658 & 0,647 & 0,649 \\
 Rata-rata $\mathrm{sim}_{\mathrm{norm}}$\textsuperscript{c} & --- & 0,566 & 0,903 & 0,908 \\
-Rata-rata $w_{\mathrm{path}}$ & --- & 0,566 & 0,754 & 0,605 \\
+Rata-rata $w_{\mathrm{path}}$\textsuperscript{d} & --- & 0,566 & 0,754 & 0,605 \\
 \hline
 \end{tabular}
 
 \vspace{0.1cm}
 \raggedright\footnotesize
-\textsuperscript{a}Termasuk kandidat pencarian awal ($K_B$), yang pada rekaman tercatat sebagai \emph{graph\_traversal} satu \emph{hop}.
-\textsuperscript{b}Pada B-Vec dan B-Acc berasal dari skor indeks FAISS, pada C dihitung ulang terhadap teks \texttt{Q: \ldots\ A: \ldots}.
-\textsuperscript{c}Pada B-Acc dinormalisasi atas sepuluh kandidat, pada C atas seluruh \emph{pool} (sekitar 31 kandidat), sehingga tidak sebanding secara langsung.
+\textsuperscript{a}Termasuk kandidat pencarian awal ($K_B$), yang pada rekaman tercatat sebagai \emph{graph\_traversal} satu \emph{hop}.\par
+\textsuperscript{b}Pada B-Vec dan B-Acc berasal dari skor indeks FAISS, pada C dihitung ulang terhadap teks \texttt{Q: \ldots\ A: \ldots}.\par
+\textsuperscript{c}Pada B-Acc dinormalisasi atas sepuluh kandidat, pada C atas seluruh \emph{pool} (sekitar 31 kandidat), sehingga tidak sebanding secara langsung.\par
+\textsuperscript{d}B-Acc tidak memiliki jalur graf, sehingga nilainya adalah rata-rata bobot jawaban $w_{\mathrm{ans}}$.
 \end{table}
 
-Proporsi jawaban \emph{accepted} pada konteks meningkat dari 38,1\% (B-Vec) menjadi 56,6\% (B-Acc) dan 77,9\% (C-Acc), kemudian menurun menjadi 74,3\% pada C-Acc+Vote. Dibandingkan B-Vec, B-Acc menggantikan 354 jawaban non-\emph{accepted} dengan jawaban \emph{accepted}. Perbandingan B-Acc dan C-Acc menunjukkan pola serupa pada 410 item, jawaban \emph{accepted} tambahan pada C-Acc berasal dari penelusuran graf dan perluasan \emph{pool}.
+Gambar~\ref{fig:status-jawaban} memperlihatkan bahwa proporsi jawaban \emph{accepted} pada konteks meningkat dari 38,1\% (B-Vec) menjadi 56,6\% (B-Acc) dan 77,9\% (C-Acc), kemudian menurun menjadi 74,3\% pada C-Acc+Vote. Dibandingkan B-Vec, B-Acc memuat 354 jawaban \emph{accepted} lebih banyak, sedangkan C-Acc memuat 410 jawaban \emph{accepted} lebih banyak daripada B-Acc. Penambahan pada C-Acc terjadi seiring dengan perluasan \emph{pool} kandidat melalui penelusuran graf.
 
-Pada C-Acc dan C-Acc+Vote, sebagian besar konteks berasal dari pencarian awal atau penelusuran satu \emph{hop}. Kontribusi penelusuran dua \emph{hop} dan \emph{semantic expansion} masing-masing hanya 4,5\% dan 1,7\%. Kedua konfigurasi menghasilkan himpunan konteks identik pada 240 dari 384 pertanyaan, dengan kumpulan kandidat identik pada 378 pertanyaan.
+Pada Kondisi C, sebagian besar item konteks berasal dari pencarian awal atau penelusuran satu \emph{hop}. Penelusuran dua \emph{hop} dan \emph{semantic expansion} secara gabungan hanya menyumbang 4,5\% item pada C-Acc dan 1,7\% pada C-Acc+Vote. Kedua konfigurasi tersebut memiliki kumpulan kandidat yang identik pada 378 dari 384 pertanyaan, dan menghasilkan himpunan konteks akhir yang identik pada 240 pertanyaan.
 
-Penambahan skor suara pada C-Acc+Vote mengubah komposisi 153 item per konfigurasi, dengan lebih banyak jawaban non-\emph{accepted} terpilih tanpa perubahan berarti pada rata-rata kemiripan kosinus (0,647 menjadi 0,649). Temuan ini menunjukkan pengaruh pembobotan terhadap komposisi konteks, tetapi belum membuktikan pengaruhnya terhadap tingkat halusinasi.
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.95\textwidth]{images/bab4_status_jawaban.png}
+\caption{Status jawaban pada konteks akhir sampel uji ($n{=}384$ pertanyaan, 1.920 item per konfigurasi).}
+\label{fig:status-jawaban}
+\end{figure}
+
+Penambahan skor suara pada C-Acc+Vote mengganti 153 dari 1.920 item konteks, dengan lebih banyak jawaban non-\emph{accepted} terpilih tanpa perubahan berarti pada rata-rata kemiripan kosinus (0,647 menjadi 0,649). Temuan ini menunjukkan pengaruh pembobotan terhadap komposisi konteks, tetapi belum membuktikan pengaruhnya terhadap tingkat halusinasi.
 
 %============================================================
 \section{Generasi Jawaban dan Validasi Kutipan}
@@ -514,7 +534,7 @@ Penambahan skor suara pada C-Acc+Vote mengubah komposisi 153 item per konfiguras
 \subsection{Struktur dan Isi \emph{Prompt}}
 \label{subsec:struktur-prompt}
 
-Seluruh konfigurasi menggunakan struktur percakapan empat giliran yang mereplikasi kode publik \textcite{DaSilva2025}, sesuai Subbab~\ref{subsec:pengendalian-variabel}. \emph{Prompt} digunakan bersama oleh seluruh konfigurasi. Tabel~\ref{tab:struktur-prompt} merangkum isi setiap giliran dan perbedaannya antara Kondisi A dan Kondisi B dan C.
+Seluruh konfigurasi menggunakan struktur percakapan empat giliran yang mereplikasi kode publik \textcite{DaSilva2025}, sesuai Subbab~\ref{subsec:pengendalian-variabel}. Struktur dasar \emph{prompt} digunakan bersama oleh seluruh konfigurasi. Tabel~\ref{tab:struktur-prompt} merangkum isi setiap giliran serta perbedaan antara Kondisi A dan Kondisi B dan C.
 
 \begin{table}[!htbp]
 \centering
@@ -551,7 +571,7 @@ Teknik \emph{prompting} yang digunakan dirangkum pada Tabel~\ref{tab:teknik-prom
 \hline
 \textbf{Kode} & \textbf{Teknik} & \textbf{Bagian pada \emph{prompt}} & \textbf{Alasan} \\
 \hline
-T1 & \emph{Zero-shot} & Seluruh \emph{prompt}; tidak ada contoh pasangan masukan-keluaran & Contoh sitasi pada percobaan awal disalin model sebagai kutipan palsu, sehingga contoh dihapus. Tanpa contoh, \emph{prompt} juga identik antarkonfigurasi kecuali pada konteksnya. \\
+T1 & \emph{Zero-shot} & Seluruh \emph{prompt}; tidak ada contoh pasangan masukan-keluaran & Contoh sitasi berisiko disalin model sebagai kutipan, sehingga tidak disertakan. Tanpa contoh, \emph{prompt} seluruh konfigurasi berkonteks identik kecuali pada isi konteksnya. \\
 \hline
 T2 & \emph{Persona / role prompting} & Giliran 1 (kalimat pertama), giliran 2 dan 3 & Mereplikasi struktur \textcite{DaSilva2025} dan dipakai sama pada Kondisi A sampai C, sehingga persona tidak menjadi pembeda antarkonfigurasi. \\
 \hline
@@ -620,7 +640,7 @@ Beberapa ketentuan pembentukan \emph{prompt} berikut ditetapkan pada implementas
 \begin{enumerate}
     \item \textbf{Format blok konteks.} Setiap item konteks disajikan sebagai label \texttt{[SO-<id pertanyaan>]} diikuti teks item berbentuk \texttt{Q: <judul>} dan \texttt{A: <jawaban>}. Seluruh teks item dipotong pada 400 \emph{token} dengan \emph{tokenizer} \texttt{cl100k\_base} (\texttt{tiktoken}), dan antaritem dipisahkan satu baris kosong. Persona dibentuk dari tag pertanyaan dengan tanda kurung sudut dihapus; apabila pertanyaan tidak memiliki tag, digunakan frasa \emph{software development}.
     \item \textbf{Tanpa metadata \emph{retrieval}.} Bobot, jumlah \emph{hop}, tahap \emph{retrieval}, dan jalur pengambilan tidak pernah dimasukkan ke teks \emph{prompt}. Metadata tersebut hanya tersimpan pada rekaman hasil, sehingga perilaku sitasi model hanya dipengaruhi isi teks item, bukan metode \emph{retrieval} yang menghasilkannya. Dengan demikian, \emph{prompt} B-Acc, C-Acc, dan C-Acc+Vote tidak memuat petunjuk apa pun tentang status \emph{accepted} maupun skor suara.
-    \item \textbf{Konteks kosong.} Apabila \emph{retrieval} tidak menghasilkan konteks sama sekali, bagian konteks diganti dengan instruksi pada Listing~\ref{lst:prompt-kosong}, dan pengingat di akhir giliran keempat tidak ditambahkan. Dengan cara ini, ketiadaan kutipan pada kasus tersebut dapat ditafsirkan sebagai keterbatasan \emph{retrieval}, bukan keterbatasan generasi.
+    \item \textbf{Konteks kosong.} Apabila \emph{retrieval} tidak menghasilkan konteks sama sekali, bagian konteks diganti dengan instruksi pada Listing~\ref{lst:prompt-kosong}, dan pengingat di akhir giliran keempat tidak ditambahkan. Dengan cara ini, ketiadaan kutipan pada kasus tersebut dapat ditafsirkan sebagai keterbatasan \emph{retrieval}, bukan keterbatasan generasi. Pada sampel uji, kasus ini tidak terjadi (Subbab~\ref{subsec:profil-retrieval}).
 \end{enumerate}
 
 \begin{lstlisting}[caption={Pengganti blok konteks pada giliran keempat apabila \emph{retrieval} tidak menghasilkan konteks.}, label={lst:prompt-kosong}, frame=single, captionpos=t, language={}, basicstyle=\ttfamily\scriptsize]
@@ -629,7 +649,7 @@ question. State clearly that no relevant sources were found for this
 question, and do not attempt to answer from your own general knowledge.
 \end{lstlisting}
 
-\subsection{Parameter Generasi}
+\subsection{Parameter Generasi dan Validasi Kutipan}
 \label{subsec:kutipan-generasi}
 
 Seluruh konfigurasi memanggil \texttt{gpt-4o-mini} melalui satu modul abstraksi penyedia, dengan satu panggilan per pertanyaan. Sesuai ketentuan pada Subbab~\ref{subsec:pengendalian-variabel}, parameter \emph{temperature} dan batas token keluaran tidak dikirim, sehingga nilai bawaan API berlaku. Setelah jawaban dihasilkan, seluruh kutipan diekstraksi menggunakan ekspresi reguler yang mengakomodasi format, seperti \texttt{[SO-1234]}, \texttt{[SO:1234]}, \texttt{[SO 1234]}, dan \texttt{[SO thread 1234]}. Proses validasi menghasilkan empat keluaran untuk setiap jawaban.
@@ -641,13 +661,12 @@ Seluruh konfigurasi memanggil \texttt{gpt-4o-mini} melalui satu modul abstraksi 
 \item Daftar kutipan yang valid dan tidak valid.
 \end{enumerate}
 
-Pembedaan antara upaya memberikan kutipan dan kutipan yang valid memungkinkan sistem membedakan jawaban yang mencantumkan ID fiktif dari jawaban yang sama sekali tidak mencoba memberikan kutipan. Implementasi validasi yang sama digunakan pada seluruh konfigurasi Kondisi B dan C agar keterlacakan dapat dibandingkan secara adil. Pada Kondisi A, tidak ada konteks yang diberikan kepada model sehingga semua kutipan yang dihasilkan dianggap tidak valid berdasarkan definisi tersebut. Metrik keterlacakan (NF2) dihitung berdasarkan keluaran validasi ini (Subbab~\ref{subsec:hasil-nf2}). Proporsi jawaban dengan kutipan valid dihitung dua kali, yaitu terhadap seluruh jawaban dan terhadap jawaban yang bukan \texttt{ABSTAIN}. Penyebut kedua memakai label \texttt{ABSTAIN} dari panel \emph{judge} yang tersedia setelah penilaian selesai.
+Pembedaan antara upaya memberikan kutipan dan kutipan yang valid memungkinkan sistem membedakan jawaban yang mencantumkan ID fiktif dari jawaban yang sama sekali tidak mencoba memberikan kutipan. Implementasi validasi yang sama digunakan pada seluruh konfigurasi Kondisi B dan C agar keterlacakan dapat dibandingkan secara adil. Pada Kondisi A, tidak ada konteks yang diberikan kepada model sehingga semua kutipan yang dihasilkan dianggap tidak valid berdasarkan definisi tersebut. Metrik keterlacakan (NF2) dihitung berdasarkan keluaran validasi ini (Subbab~\ref{subsec:hasil-nf2}). Proporsi jawaban dengan kutipan valid dihitung dua kali, yaitu terhadap seluruh jawaban dan terhadap jawaban yang bukan \texttt{ABSTAIN}. Label \texttt{ABSTAIN} menandai jawaban yang tidak mencoba menjawab, misalnya karena konteks dinyatakan tidak cukup. Label panel \texttt{ABSTAIN} diberikan apabila sedikitnya dua dari tiga \emph{judge} memberi label tersebut, sehingga penyebut kedua baru dapat dihitung setelah penilaian selesai.
 
 \subsection{Pencatatan dan Penelusuran \emph{Provenance}}
 \label{subsec:implementasi-provenance}
 
 Keluaran bawaan sistem hanya berupa jawaban beserta kutipan sumbernya. \emph{Provenance} tidak dihasilkan bersama jawaban dan tidak pernah ditampilkan kepada LLM. Informasi ini dicatat oleh tahap \emph{retrieval} pada rekaman hasil dan hanya dibaca kembali ketika pengguna memintanya. Setiap item konteks pada rekaman Kondisi B dan C membawa metadata asal-usul yang dirangkum pada Tabel~\ref{tab:field-provenance}. Pada kolom kondisi, C berarti C-Acc dan C-Acc+Vote.
-
 \begin{table}[!htbp]
 \centering
 \small
@@ -672,7 +691,7 @@ hop & 1, 2, atau \texttt{semantic}; kosong pada Kondisi B & C \\
 \hline
 is\_accepted & Status \emph{accepted answer} & B, C \\
 \hline
-trust\_weight & Bobot jalur $w_{\mathrm{path}}$, termasuk bobot jawaban gabungan pada C-Acc+Vote; $\mathrm{trust}_A$ tidak disimpan terpisah (Kondisi B tidak memiliki sisi) & C \\
+trust\_weight & Bobot jalur $w_{\mathrm{path}}$, termasuk bobot jawaban gabungan pada C-Acc+Vote; $\mathrm{trust}_A$ tidak disimpan terpisah (kosong pada Kondisi B karena tidak memiliki sisi) & C \\
 \hline
 seed\_similarity & Kosinus antara \emph{seed} dan pertanyaan hasil \emph{expansion} & C \\
 \hline
@@ -680,19 +699,15 @@ rank & Peringkat pada daftar akhir & B, C \\
 \hline
 score & Kosinus kueri terhadap teks jawaban pada indeks FAISS & B \\
 \hline
+sim\_norm, trust & Kemiripan ternormalisasi dan bobot jawaban $w_{\mathrm{ans}}$ pada pemeringkatan ulang & B-Acc \\
+\hline
 sim, sim\_norm, final\_score, alpha & Komponen skor akhir Kondisi C (Subbab~\ref{subsec:implementasi-kondisi-c}). Faktor $w_{qq'}$, $w_{\mathrm{ans}}$, dan $w_{\mathrm{path}}$ tidak disimpan terpisah; bobot gabungannya tersimpan pada \texttt{trust\_weight} & C \\
 \hline
-\end{tabularx}\\
+\end{tabularx}
 \end{table}
 
-Sebagai contoh, pertanyaan uji \texttt{29901703} (\emph{``Multiple dex files define error in android studio''}) dipilih karena konteks akhir C-Acc+Vote-nya memuat seluruh tipe pengambilan, yaitu jawaban satu \emph{hop}, dua \emph{hop}, dan \emph{semantic expansion}, serta campuran jawaban \emph{accepted} dan non-\emph{accepted}. Pertanyaan ini satu-satunya dari 384 pertanyaan uji yang memenuhi keempat ciri itu. Tabel~\ref{tab:contoh-provenance-pertanyaan} dan Tabel~\ref{tab:contoh-provenance-item1} sampai \ref{tab:contoh-provenance-item5} menunjukkan penelusuran \emph{provenance} kelima item konteks, mulai dari jalur pengambilan, bobot, sampai skor akhir. Jalur dibaca dari \emph{seed} menuju jawaban. Pada peringkat 3, jawaban dicapai dua \emph{hop} melalui sisi \texttt{EMBED\_SIM}, sehingga $w_{\mathrm{path}}=0{,}4\times w_{\mathrm{ans}}$. Peringkat 4 adalah jawaban non-\emph{accepted} berbobot 0 yang tetap masuk karena kemiripannya tertinggi pada \emph{pool}. Peringkat 5 berasal dari \emph{semantic expansion} dengan bobot $w_{\mathrm{exp}}=0{,}4$. Pada rekaman, jalur \emph{semantic expansion} diberi nama \texttt{SEMANTIC\_SIM}, yang merupakan label jalur dan bukan tipe sisi pada graf.
+Sebagai contoh, pertanyaan uji \texttt{29901703} (\emph{``Multiple dex files define error in android studio''}) dipilih karena konteks akhir C-Acc+Vote-nya memuat seluruh tipe pengambilan, yaitu jawaban satu \emph{hop}, dua \emph{hop}, dan \emph{semantic expansion}, serta campuran jawaban \emph{accepted} dan non-\emph{accepted}. Pertanyaan ini satu-satunya dari 384 pertanyaan uji yang memenuhi keempat ciri itu. Tabel~\ref{tab:contoh-provenance-pertanyaan} memuat pertanyaan tersebut. Penelusuran \emph{provenance}, mulai dari jalur pengambilan, bobot, sampai skor akhir, ditunjukkan untuk item peringkat 1 (satu \emph{hop}), 3 (dua \emph{hop}), dan 5 (\emph{semantic expansion}) pada Tabel~\ref{tab:contoh-provenance-item1}, \ref{tab:contoh-provenance-item3}, dan \ref{tab:contoh-provenance-item5}. Item peringkat 2 dan 4 disajikan pada Lampiran~\ref{lamp:provenance}. Jalur dibaca dari \emph{seed} menuju jawaban. Pada peringkat 3, jawaban dicapai dua \emph{hop} melalui sisi \texttt{EMBED\_SIM}, sehingga $w_{\mathrm{path}}=0{,}4\times w_{\mathrm{ans}}$. Peringkat 5 berasal dari \emph{semantic expansion} dengan bobot $w_{\mathrm{exp}}=0{,}4$. Pada rekaman, jalur \emph{semantic expansion} diberi nama \texttt{SEMANTIC\_SIM}, yang merupakan label jalur dan bukan tipe sisi pada graf. Pada Lampiran~\ref{lamp:provenance}, peringkat 4 memperlihatkan jawaban non-\emph{accepted} berbobot 0 yang tetap masuk karena kemiripannya tertinggi pada \emph{pool}.
 
-% Contoh penelusuran provenance (C-Acc+Vote, pertanyaan uji 29901703)
-% Teks dikutip dari Stack Overflow (CC BY-SA); tag HTML dihapus dan teks dipotong.
-% Paket: tabularx, amsmath, xcolor (opsional: colortbl untuk \cellcolor)
-
-% Kartu satu item: 1 peringkat, 2 id jawaban, 3 jalur, 4 judul pertanyaan asal,
-% 5 isi jawaban, 6 penilaian pengguna, 7 bobot, 8 relevansi, 9 skor akhir
 \newcommand{\kartuitem}[9]{%
 \begin{table}[!htbp]
 \centering
@@ -745,7 +760,7 @@ Jawaban acuan & Jawaban \emph{accepted} \texttt{29902000} (dikecualikan dari \em
 \end{tabularx}
 \end{table}
 
-% ---------------- Lima kartu item ----------------
+% ---------------- Kartu item peringkat 1, 3, dan 5 ----------------
 \kartuitem{1}{24555502}
 {Seed \texttt{Q24527323} $\xrightarrow{\text{HAS\_ACCEPTED\_ANSWER}}$ \texttt{A24555502} (\emph{graph traversal}, 1 \emph{hop})}
 {UNEXPECTED TOP-LEVEL EXCEPTION: Multiple dex files define}
@@ -755,15 +770,6 @@ Jawaban acuan & Jawaban \emph{accepted} \texttt{29902000} (dikecualikan dari \em
 {$\mathrm{sim}=0{,}7776$; $\mathrm{sim}_{\mathrm{norm}}=0{,}9958$}
 {$0{,}75\times 0{,}9958+0{,}25\times 0{,}8516=\mathbf{0{,}9598}$}
 
-\kartuitem{2}{46381168}
-{Seed \texttt{Q46378280} $\xrightarrow{\text{HAS\_ACCEPTED\_ANSWER}}$ \texttt{A46381168} (\emph{graph traversal}, 1 \emph{hop})}
-{Android Studio: Error converting bytecode to dex}
-{\emph{Check for duplicate libraries which are referring to the same jar, similar to what happened in this SO post. You can also read from this post:\ldots} (dipotong; total 876 karakter)}
-{\emph{Accepted}; skor suara 4; $\mathrm{trust}_A=0{,}418$}
-{$w_{qq'}=1$; $w_{\mathrm{ans}}=0{,}7+0{,}3\times 0{,}418=0{,}8254$; $w_{\mathrm{path}}=0{,}8254$}
-{$\mathrm{sim}=0{,}7752$; $\mathrm{sim}_{\mathrm{norm}}=0{,}9862$}
-{$0{,}75\times 0{,}9862+0{,}25\times 0{,}8254=\mathbf{0{,}9460}$}
-
 \kartuitem{3}{18301856}
 {Seed \texttt{Q24527323} $\xrightarrow{\text{EMBED\_SIM},\ \cos=0{,}8691}$ \texttt{Q18301764} $\xrightarrow{\text{HAS\_ACCEPTED\_ANSWER}}$ \texttt{A18301856} (\emph{graph traversal}, 2 \emph{hop})}
 {Android Studio build error - Multiple dex files define Landroid/support/v4/}
@@ -772,15 +778,6 @@ Jawaban acuan & Jawaban \emph{accepted} \texttt{29902000} (dikecualikan dari \em
 {$w_{qq'}=0{,}4$ (sisi \texttt{EMBED\_SIM}); $w_{\mathrm{ans}}=0{,}7+0{,}3\times 0{,}989=0{,}9966$; $w_{\mathrm{path}}=0{,}4\times 0{,}9966=0{,}3986$}
 {$\mathrm{sim}=0{,}7501$; $\mathrm{sim}_{\mathrm{norm}}=0{,}8863$}
 {$0{,}75\times 0{,}8863+0{,}25\times 0{,}3986=\mathbf{0{,}7644}$}
-
-\kartuitem{4}{35634562}
-{Seed \texttt{Q27787747} $\xrightarrow{\text{HAS\_ANSWER}}$ \texttt{A35634562} (\emph{graph traversal}, 1 \emph{hop})}
-{Android Studio: Error:Execution failed for task ':app:dexDebug'}
-{\emph{I had the below code on gradle file and same error.} \texttt{dependencies \{ compile fileTree(dir: 'libs', include: ['*.jar']) compile 'com.android.support:appcompat-v7:23.0.0' compile 'com.google.android.gms:play-services-ads:8.3.0' \}} \ldots (dipotong; total 524 karakter)}
-{Non-\emph{accepted}; skor suara 0; $\mathrm{trust}_A=0$}
-{$w_{qq'}=1$; $w_{\mathrm{ans}}=0$; $w_{\mathrm{path}}=0$}
-{$\mathrm{sim}=0{,}7787$; $\mathrm{sim}_{\mathrm{norm}}=1{,}0000$ (kemiripan tertinggi pada \emph{pool})}
-{$0{,}75\times 1{,}0000+0{,}25\times 0=\mathbf{0{,}7500}$}
 
 \kartuitem{5}{29366307}
 {\emph{Semantic expansion}: judul seed \texttt{Q27787747} dipakai sebagai kueri (kosinus 0,8542) $\rightarrow$ \texttt{Q29362983} $\xrightarrow{\text{HAS\_ACCEPTED\_ANSWER}}$ \texttt{A29366307}}
@@ -798,7 +795,7 @@ Jawaban acuan & Jawaban \emph{accepted} \texttt{29902000} (dikecualikan dari \em
 \label{sec:justifikasi-parameter}
 %============================================================
 
-Parameter implementasi terbagi menjadi tiga kelompok menurut dasar penetapannya, yaitu parameter yang mengikuti rujukan, parameter yang dihitung dari data, dan parameter heuristik. Tabel~\ref{tab:justifikasi-parameter} merangkum parameter beserta nilai dan dasar penetapannya. Nilai-nilai ini adalah nilai yang dirujuk pada Tabel~\ref{tab:parameter-pengambilan} di Bab~\ref{chap:analisis-desain}.
+Parameter implementasi terbagi menjadi tiga kelompok menurut dasar penetapannya, yaitu parameter yang mengikuti rujukan, parameter yang dihitung dari data, dan parameter heuristik. Tabel~\ref{tab:justifikasi-parameter} merangkum parameter beserta nilai dan dasar penetapannya. Simbol parameter tersebut didefinisikan pada Tabel~\ref{tab:parameter-pengambilan} di Bab~\ref{chap:analisis-desain}.
 
 \begin{table}[!htbp]
 \centering
@@ -816,7 +813,7 @@ Ukuran sampel uji & 384 & Sama dengan \textcite{DaSilva2025} \\
 \hline
 Batas panjang pertanyaan & 2.048 token & Sama dengan \textcite{DaSilva2025} \\
 \hline
-Model \emph{embedding} & MiniLM-L6-v2, kosinus & Sama dengan \textcite{DaSilva2025} \\
+Model \emph{embedding} & MiniLM-L6-v2, kosinus & Sama dengan model metrik kemiripan pada \textcite{DaSilva2025} \\
 \hline
 Bentuk skor akhir & kombinasi konveks, \emph{min-max} & \textcite{Bruch2023} \\
 \hline
@@ -834,17 +831,15 @@ Bobot jawaban B-Acc dan C-Acc & $\mathbf{1}[\mathrm{acc}]$ & Hanya status \emph{
 \hline
 Bobot jalur dua \emph{hop} & hasil kali $w_{qq'}\cdot w_{\mathrm{ans}}$ & Jalur panjang atau melewati sisi lemah bernilai lebih rendah \\
 \hline
-Bobot sisi densifikasi dan $w_{\mathrm{exp}}$ & 0,6 / 0,4 / 0,4 (\texttt{TAG\_COOCCUR} / \texttt{EMBED\_SIM} / \emph{expansion}) & Validasi komunitas $>$ kesamaan tag $>$ kemiripan \emph{embedding}; nilai ditetapkan berdasarkan pertimbangan jenis relasi \\
+Bobot sisi densifikasi dan $w_{\mathrm{exp}}$ & 0,6 / 0,4 / 0,4 (\texttt{TAG\_COOCCUR} / \texttt{EMBED\_SIM} / \emph{expansion}) & Kesamaan tag diberi bobot lebih tinggi daripada kemiripan \emph{embedding}; keduanya di bawah tautan \emph{Duplicate} (1,0) \\
 \hline
 $K_B$, $K_{\mathrm{scan}}$, $N_{\mathrm{trav}}$ & 10, 50, 50 (batas $N_{\mathrm{trav}}$ tertanam pada kueri) & Cakupan kandidat awal dan \emph{traversal} yang ringkas \\
 \hline
 $N_{\mathrm{anchor}}$, $N_{\mathrm{exp}}$, $n_{\mathrm{nb}}$, $k$, batas teks item & 3, 3, 3, 5, 400 token & Konteks ringkas, latensi rendah; $k$ dan batas teks sama pada seluruh konfigurasi berkonteks \\
 \hline
-Filter jawaban dan \emph{refill} & Dinonaktifkan pada seluruh konfigurasi & Jawaban non-\emph{accepted} berskor suara negatif tidak dikeluarkan; pengaruh bobot jawaban hanya melalui skor akhir \\
+\emph{Seed} pengambilan sampel & 42 & Ditetapkan agar sampel dapat direproduksi \\
 \hline
-\emph{Seed} pengambilan sampel & 42 & Kebiasaan reprodusibilitas, tidak disetel \\
-\hline
-\emph{Temperature judge} & 0 & Instrumen ukur, bukan generatif \\
+\emph{Temperature judge} & 0 & Mengurangi variasi penilaian \\
 \hline
 \end{tabularx}
 \end{table}
@@ -852,7 +847,7 @@ Filter jawaban dan \emph{refill} & Dinonaktifkan pada seluruh konfigurasi & Jawa
 \subsection{Pemilihan $\alpha$ pada Himpunan Pengembangan}
 \label{subsec:pemilihan-alpha}
 
-Nilai $\alpha$ dipilih pada himpunan pengembangan (150 pertanyaan pada posisi 435 sampai 584, terpisah dari sampel uji; Lampiran~\ref{lamp:id}), bukan pada sampel uji. Tabel~\ref{tab:alpha-dev} melaporkan hasil untuk $\alpha=0{,}1$ dan $\alpha=0{,}25$ pada konfigurasi C-Acc.
+Nilai $\alpha$ dipilih pada himpunan pengembangan terpisah dari sampel uji. Tabel~\ref{tab:alpha-dev} melaporkan hasil untuk $\alpha=0{,}1$ dan $\alpha=0{,}25$ pada konfigurasi C-Acc.
 
 \begin{table}[!htbp]
 \centering
@@ -870,15 +865,15 @@ Nilai $\alpha$ dipilih pada himpunan pengembangan (150 pertanyaan pada posisi 43
 \end{tabular}
 \end{table}
 
-$\alpha=0{,}25$ lebih rendah pada kedua versi dan dipakai untuk B-Acc, C-Acc, dan C-Acc+Vote. Selisihnya (6,3\% pada versi (a)) berasal dari satu \emph{run} dengan 129 dan 124 jawaban dan tidak diuji, jadi pemilihan ini bersifat pragmatis. Nilai $\alpha$ dipilih pada konfigurasi C-Acc dan dipakai juga pada B-Acc tanpa pemilihan terpisah.
+Nilai $\alpha=0{,}25$ menghasilkan \emph{hallucination rate} lebih rendah pada kedua versi, dengan selisih 6,3\% pada versi (a), serta penolakan menjawab yang lebih sedikit (21 terhadap 26 pertanyaan). Nilai tersebut dipilih pada konfigurasi C-Acc dan digunakan juga pada B-Acc dan C-Acc+Vote tanpa pemilihan terpisah.
 
-$\alpha=0{,}25$ memberi bobot lebih besar pada penilaian pengguna, sehingga lebih banyak jawaban \emph{accepted} masuk ke lima konteks teratas. Pada himpunan pengembangan, hal ini diikuti penolakan yang lebih sedikit (21 terhadap 26 pertanyaan) dan \emph{hallucination rate} yang lebih rendah pada kedua versi. Kemungkinan penjelasannya, jawaban \emph{accepted} yang lebih banyak memberi \emph{generator} solusi yang sudah divalidasi penanya sehingga lebih jarang menolak menjawab. Penjelasan ini tidak diuji, dan hanya dua nilai $\alpha$ yang dibandingkan, sehingga nilai optimum tidak diketahui.
+Pada skor akhir, $\alpha=0{,}25$ memberi porsi lebih besar pada penilaian pengguna daripada $\alpha=0{,}1$. Hasil yang lebih baik diduga berkaitan dengan lebih banyaknya jawaban \emph{accepted} yang masuk ke konteks. Karena hanya dua nilai yang dibandingkan, pemilihan ini bersifat pragmatis dan tidak menunjukkan nilai optimum.
 %============================================================
 \section{Validasi Instrumen Evaluasi}
 \label{sec:validasi-instrumen-evaluasi}
 %============================================================
 
-Validasi instrumen \emph{LLM-as-a-Judge} dilaksanakan berdasarkan rancangan pada Gambar~\ref{fig:alur-validasi-judge}. Himpunan validasi terdiri atas 100 pertanyaan SORD yang terpisah dari himpunan uji dan pengembangan. Setiap pertanyaan memiliki empat variasi jawaban, yaitu dua jawaban faktual, satu jawaban dengan halusinasi sebagian, dan satu jawaban dengan halusinasi penuh. Sebanyak 400 variasi jawaban dinilai oleh tiga model LLM (Llama, DeepSeek, dan Qwen) dalam tiga pengulangan, menghasilkan 3.600 penilaian individual dan 1.200 keputusan panel tanpa kegagalan teknis maupun label \texttt{ABSTAIN}.
+Validasi instrumen \emph{LLM-as-a-Judge} dilaksanakan berdasarkan rancangan pada Subbab~\ref{subsec:validasi-judge}. Himpunan validasi terdiri atas 100 pertanyaan SORD yang terpisah dari himpunan uji dan pengembangan. Setiap pertanyaan memiliki empat variasi jawaban, yaitu dua jawaban faktual, satu jawaban dengan halusinasi sebagian, dan satu jawaban dengan halusinasi penuh. Kesalahan faktual pada kedua variasi terakhir sengaja disisipkan (halusinasi sintetis), sehingga label acuan setiap variasi diketahui. Sebanyak 400 variasi jawaban dinilai oleh tiga model LLM (Llama, DeepSeek, dan Qwen) dalam tiga pengulangan, menghasilkan 3.600 penilaian individual dan 1.200 keputusan panel tanpa kegagalan teknis maupun label \texttt{ABSTAIN}.
 
 \begin{figure}[!htbp]
     \centering
@@ -887,13 +882,15 @@ Validasi instrumen \emph{LLM-as-a-Judge} dilaksanakan berdasarkan rancangan pada
     \label{fig:validasi-judge}
 \end{figure}
 
-Gambar~\ref{fig:validasi-judge}(a) menunjukkan bahwa panel memiliki akurasi 74,3\%, sensitivitas 50,3\%, dan spesifisitas 98,2\%. Hasil tersebut menunjukkan bahwa panel mampu mengenali sebagian besar jawaban faktual, tetapi masih memiliki keterbatasan dalam mendeteksi halusinasi. Sebagaimana ditunjukkan pada Gambar~\ref{fig:validasi-judge}(b), kemampuan deteksi panel terhadap halusinasi penuh (80,0\%) lebih tinggi dibandingkan halusinasi sebagian (20,7\%).
+Gambar~\ref{fig:validasi-judge}(a) menunjukkan bahwa panel memiliki akurasi 74,3\%, sensitivitas 50,3\%, dan spesifisitas 98,2\%. Hasil tersebut menunjukkan bahwa panel mampu mengenali hampir seluruh jawaban faktual, tetapi masih terbatas dalam mendeteksi halusinasi. Sebagaimana ditunjukkan pada Gambar~\ref{fig:validasi-judge}(b), kemampuan panel mendeteksi halusinasi penuh (80,0\%) lebih tinggi daripada halusinasi sebagian (20,7\%).
 
-Kesepakatan antarpenilai menghasilkan nilai Cohen's kappa sebesar 0,50--0,75 dan Krippendorff's alpha sebesar 0,59--0,62. Meskipun terdapat perbedaan penilaian antarmodel, konsistensi panel dalam menghasilkan label biner yang sama pada ketiga pengulangan mencapai 96,0\%, sebagaimana ditunjukkan pada Gambar~\ref{fig:validasi-judge}(c).
+Kesepakatan antarpenilai menghasilkan nilai Cohen's kappa sebesar 0,50--0,75 dan Krippendorff's alpha sebesar 0,59--0,62. Meskipun penilaian antarmodel berbeda, panel menghasilkan label biner yang sama pada ketiga pengulangan sebesar 96,0\%, sebagaimana ditunjukkan pada Gambar~\ref{fig:validasi-judge}(c).
 
-Gambar~\ref{fig:validasi-judge}(d) menunjukkan bahwa seluruh model penilai mendeteksi halusinasi dengan proporsi yang lebih rendah daripada label acuan sebesar 50\%, dengan hasil pengukuran panel sebesar 26,1\%. Temuan ini menunjukkan bahwa pemilihan penilai memengaruhi hasil pengukuran tingkat halusinasi.
+Gambar~\ref{fig:validasi-judge}(d) menunjukkan bahwa tingkat halusinasi yang terdeteksi berbeda antarpenilai, yaitu 15,2\% (Llama), 30,0\% (Qwen), 32,0\% (DeepSeek), dan 26,1\% (panel). Seluruhnya lebih rendah daripada label acuan sebesar 50\%. Perbedaan tersebut menunjukkan bahwa pemilihan penilai memengaruhi hasil pengukuran. Oleh karena itu, arah selisih pada eksperimen utama juga diperiksa untuk setiap \emph{judge} (Lampiran~\ref{sec:lamp-b-judge}). Untuk B-Acc, C-Acc, dan C-Acc+Vote, arah selisih \emph{hallucination rate} terhadap B-Vec pada ketiga \emph{judge} sama dengan panel. Pada konfigurasi A, arah selisih menurut DeepSeek berbeda dengan panel.
 
-Berdasarkan hasil validasi, panel memiliki karakteristik konservatif dengan spesifisitas dan konsistensi penilaian yang tinggi, tetapi sensitivitas deteksi yang terbatas. Penggunaan panel dipertahankan untuk mengurangi ketergantungan terhadap penilaian satu model, bukan karena memiliki akurasi tertinggi. Oleh karena itu, tingkat halusinasi pada eksperimen utama diinterpretasikan sebagai proporsi halusinasi yang terdeteksi oleh panel. Hasil validasi tidak digunakan sebagai faktor koreksi karena karakteristik halusinasi sintetis belum tentu merepresentasikan halusinasi pada eksperimen utama. Rincian hasil validasi disajikan pada Lampiran~\ref{lamp:validasi-judge}.
+Penelitian sebelumnya menunjukkan bahwa LLM dapat digunakan sebagai \emph{judge}, tetapi kesesuaiannya dengan penilaian manusia bergantung pada model yang digunakan \autocite{Thakur2025}. Berdasarkan hasil validasi, panel pada penelitian ini layak digunakan sebagai detektor halusinasi yang konservatif. Pertama, spesifisitas 98,2\% menunjukkan bahwa jawaban faktual jarang dinyatakan sebagai halusinasi, dan 96,5\% jawaban yang dinyatakan halusinasi oleh panel memang berlabel halusinasi. Kedua, label panel konsisten antarpengulangan (96,0\%). Ketiga, keputusan dua dari tiga \emph{judge} mengurangi ketergantungan pada satu model, meskipun akurasi panel (74,3\%) tidak lebih tinggi daripada DeepSeek (77,3\%) dan Qwen (75,8\%).
+
+Kelayakan tersebut memiliki batas. Sensitivitas panel hanya 50,3\%, dan hanya 20,7\% untuk halusinasi sebagian, sehingga tingkat halusinasi pada eksperimen utama merupakan proporsi yang terdeteksi oleh panel dan cenderung lebih rendah daripada tingkat sebenarnya. Hasil tersebut digunakan untuk membandingkan konfigurasi yang dinilai dengan instrumen yang sama, dengan asumsi bahwa kemampuan deteksi panel tidak berbeda antarkonfigurasi. Asumsi ini tidak diuji. Validasi juga hanya mencakup penilaian halusinasi, tidak mencakup relevansi konteks, relevansi jawaban, \emph{faithfulness}, dan \emph{citation support}. Hasil validasi tidak digunakan sebagai faktor koreksi karena halusinasi sintetis belum tentu merepresentasikan halusinasi pada eksperimen utama. Rincian hasil validasi disajikan pada Lampiran~\ref{lamp:validasi-judge}.
 
 %============================================================
 \section{Pemenuhan Kebutuhan Sistem}
@@ -953,7 +950,7 @@ NF4 & Keandalan kutipan & Panel \emph{judge} melabeli setiap klaim jawaban terha
 \hline
 NF5 & Integritas evaluasi & Himpunan pengecualian per pertanyaan diterapkan pada seluruh titik \emph{retrieval}, dan irisan antara konteks serta kutipan dengan himpunan pengecualian dihitung untuk setiap kueri uji setelah \emph{run} selesai (Subbab~\ref{subsec:implementasi-leakage} dan \ref{sec:hasil-pelaksanaan}) \\
 \hline
-NF6 & Perbandingan antarkondisi & Komponen yang identik pada seluruh konfigurasi (Tabel~\ref{tab:komponen-bersama}), \emph{prompt} dengan struktur dan instruksi yang sama (Subbab~\ref{subsec:struktur-prompt}), dan parameter generasi yang sama (Subbab~\ref{subsec:kutipan-generasi}) \\
+NF6 & Perbandingan antarkondisi & Komponen yang identik pada seluruh konfigurasi (Tabel~\ref{tab:komponen-bersama}), \emph{prompt} dengan struktur dasar yang sama dan instruksi yang sama pada konfigurasi berkonteks (Subbab~\ref{subsec:struktur-prompt}) \\
 \hline
 \end{tabularx}
 \end{table}
@@ -969,14 +966,15 @@ Setiap pertanyaan mencatat waktu \emph{retrieval} (\texttt{retrieval\_latency\_s
 Beberapa batasan implementasi perlu dicatat karena memengaruhi interpretasi hasil pada bab evaluasi.
 \begin{enumerate}
     \item Pembaruan KG secara inkremental tidak diimplementasikan dan tidak dievaluasi, dan diposisikan sebagai pengembangan lanjutan.
-    \item Seluruh penilaian halusinasi merupakan keluaran panel \emph{LLM-as-a-Judge}, sehingga angka halusinasi harus ditafsirkan sebagai keluaran panel, bukan label manusia. 
+   \item Tingkat halusinasi merupakan hasil pengukuran panel \emph{LLM-as-a-Judge}, bukan penilaian manusia. Meskipun sensitivitas panel terbatas (50,3\%), panel memiliki spesifisitas (98,2\%), kemampuan deteksi halusinasi penuh (80,0\%), dan konsistensi penilaian (96,0\%) yang tinggi (Subbab~\ref{sec:validasi-instrumen-evaluasi}). Penggunaan panel yang sama mendukung keseragaman evaluasi antarkondisi, dengan tetap mempertimbangkan keterbatasan sensitivitas dalam interpretasi hasil.
+    
     \item Koefisien heuristik pada bobot jawaban ($w_{\mathrm{acc}}$ dan $w_{\mathrm{vote}}$), skor akhir ($\alpha$), fusi, dan densifikasi tidak diuji sensitivitasnya. Nilai $\alpha=0{,}25$ dipilih pada himpunan pengembangan.
     \item Selisih B-Acc terhadap C-Acc mencerminkan seluruh mekanisme pengambilan konteks berbasis graf, yaitu penelusuran graf, \emph{semantic expansion}, dan \emph{pool} kandidat yang lebih luas, bukan efek struktur graf saja. 
     \item Pembobotan seragam tidak menghasilkan konteks yang berbeda dari B-Vec (dibahas pada Bab~\ref{chap:evaluasi}), sehingga tidak ada pembanding GraphRAG tanpa pembobotan yang dijalankan terpisah.
-    \item Pada C-Acc, bobot jalur dua \emph{hop} jawaban non-\emph{accepted} bernilai 0. Pada 31 dari 384 pertanyaan sampel uji terdapat kandidat dua \emph{hop}, tetapi tidak satu pun berstatus \emph{accepted} sehingga seluruhnya berbobot 0 (15 pertanyaan lain tidak memiliki kandidat dua \emph{hop}). Pemotongan $N_{\mathrm{trav}}$ tidak mengikat pada pertanyaan tersebut dan hanya mengikat pada 8 pertanyaan, dan di sana pemotongan menurut identitas jawaban hanya mengisi slot sisa dengan kandidat berbobot 0. Pemotongan ini menyebabkan \emph{pool} kedua konfigurasi berbeda pada 6 dari 384 pertanyaan.
-    \item Karena penyaringan dinonaktifkan, jawaban non-\emph{accepted} berskor suara nol atau negatif dapat masuk ke konteks (40,3\% dari item non-\emph{accepted} pada C-Acc dan 26,3\% pada C-Acc+Vote; 42,1\% pada B-Vec).
+    \item Pada C-Acc, bobot jalur dua \emph{hop} jawaban non-\emph{accepted} bernilai 0. Pada 31 dari 384 pertanyaan sampel uji terdapat kandidat dua \emph{hop}, tetapi tidak satu pun berstatus \emph{accepted} sehingga seluruhnya berbobot 0 (15 pertanyaan lain tidak memiliki kandidat dua \emph{hop}). Pemotongan $N_{\mathrm{trav}}$ tidak mengikat pada ke-31 pertanyaan tersebut, dan hanya mengikat pada 8 pertanyaan lain. Pada 8 pertanyaan ini, slot yang tersisa diisi kandidat berbobot 0 menurut urutan identitas jawaban. Pemotongan ini menyebabkan \emph{pool} kedua konfigurasi berbeda pada 6 dari 384 pertanyaan.
+    \item Jawaban non-\emph{accepted} berskor suara nol atau negatif dapat masuk ke konteks (40,3\% dari item non-\emph{accepted} pada C-Acc, 26,3\% pada C-Acc+Vote, dan 42,1\% pada B-Vec).
     \item Evaluasi dilakukan pada satu \emph{dataset} dan satu model \emph{generator}, sehingga generalisasi ke domain atau model lain tidak diklaim.
-    \item Sampel uji hanya diambil dari pertanyaan yang jawaban diterimanya tersedia pada tabel jawaban (270.988 dari 2.685.814 pertanyaan, 10,09\%), sehingga hasil tidak digeneralisasi ke pertanyaan tanpa jawaban diterima.
+    \item Sampel uji hanya diambil dari pertanyaan yang jawaban diterimanya tersedia pada tabel jawaban (270.988 dari 2.685.814 pertanyaan, 10,1\%), sehingga hasil tidak digeneralisasi ke pertanyaan tanpa jawaban diterima.
     \item Setiap konfigurasi dijalankan satu kali dengan \emph{temperature} bawaan penyedia, sehingga variasi antarpengulangan generasi tidak diukur. Selisih kecil antarkonfigurasi, termasuk antara C-Acc dan C-Acc+Vote, dapat sebagian berasal dari variasi generasi dan variasi label panel.
 \end{enumerate}
 
@@ -996,12 +994,12 @@ Dua skema bobot tersedia, yaitu C-Acc dan C-Acc+Vote, dengan B-Acc sebagai kontr
 \label{sec:ringkasan-implementasi}
 %============================================================
 
-Implementasi menghasilkan KG berbobot dari seluruh populasi SORD, yang mencakup sekitar 2,7 juta pertanyaan dan 31 juta sisi. Ketiga kondisi eksperimen diimplementasikan dalam lima konfigurasi, yaitu A, B-Vec, B-Acc, C-Acc, dan C-Acc+Vote, dengan sampel dan model \emph{generator} yang sama. Konfigurasi B-Vec, B-Acc, C-Acc, dan C-Acc+Vote juga menggunakan \emph{prompt}, korpus jawaban, dan aturan pencegahan kebocoran data yang sama. Instrumen evaluasi dijalankan secara terpisah dari \emph{generator} dan dijelaskan pada Bab~\ref{chap:evaluasi}.
+Implementasi menghasilkan KG berbobot dari seluruh populasi SORD, yang mencakup sekitar 2,7 juta pertanyaan dan 31 juta sisi. Ketiga kondisi eksperimen diimplementasikan dalam lima konfigurasi, yaitu A, B-Vec, B-Acc, C-Acc, dan C-Acc+Vote, dengan sampel dan model \emph{generator} yang sama. Konfigurasi B-Vec, B-Acc, C-Acc, dan C-Acc+Vote juga menggunakan \emph{prompt}, korpus jawaban, dan aturan pencegahan kebocoran data yang sama. Instrumen evaluasi dijalankan secara terpisah dari \emph{generator} dan divalidasi pada Subbab~\ref{sec:validasi-instrumen-evaluasi}, sedangkan hasil evaluasinya disajikan pada Bab~\ref{chap:evaluasi}.
 
 Pertama, struktur asli Stack Overflow belum cukup terhubung untuk mendukung \emph{traversal} graf secara efektif. Densifikasi graf menjadi bagian penting dari mekanisme \emph{retrieval} dua \emph{hop} dan menurunkan proporsi pertanyaan tanpa sisi keluar dari 94,88\% menjadi 23,10\%.
 
-Kedua, skor akhir menggabungkan kemiripan dan bobot jalur karena jawaban berkepercayaan tinggi belum tentu relevan dengan pertanyaan. B-Acc menerapkan bobot \emph{accepted} yang sama pada sepuluh kandidat pencarian vektor tanpa graf, sehingga mengukur pengaruh pembobotan tanpa graf. Kedua konfigurasi Kondisi C memakai skor akhir, parameter, dan basis kode yang sama, dan hanya berbeda pada bobot jawaban: C-Acc membaca status \emph{accepted} saja, sedangkan C-Acc+Vote menambahkan skor suara yang dinormalisasi logaritmik. Hanya 10,1\% pertanyaan di KG yang memiliki \emph{accepted answer}, sehingga penambahan skor suara berpengaruh pada pemeringkatan jawaban non-\emph{accepted}. Pada sampel uji, konteks akhir C-Acc dan C-Acc+Vote identik pada 240 dari 384 pertanyaan, dan perbedaan terutama berupa penggantian jawaban \emph{accepted} dengan jawaban non-\emph{accepted} berskor suara lebih tinggi (Subbab~\ref{subsec:profil-retrieval}).
+Kedua, skor akhir menggabungkan kemiripan dan bobot jalur karena jawaban berkepercayaan tinggi belum tentu relevan dengan pertanyaan. B-Acc menerapkan bobot \emph{accepted} yang sama pada sepuluh kandidat pencarian vektor tanpa graf, sehingga mengukur pengaruh pembobotan tanpa graf. Kedua konfigurasi Kondisi C memakai skor akhir, parameter, dan basis kode yang sama, dan hanya berbeda pada bobot jawaban: C-Acc membaca status \emph{accepted} saja, sedangkan C-Acc+Vote menambahkan skor suara yang dinormalisasi logaritmik. Penambahan skor suara memberi bobot tidak nol pada jawaban non-\emph{accepted} yang berskor positif sehingga dapat mengubah pemeringkatannya. Pada sampel uji, konteks akhir C-Acc dan C-Acc+Vote identik pada 240 dari 384 pertanyaan, dan C-Acc+Vote memilih lebih banyak jawaban non-\emph{accepted} (494 item, dibandingkan 424 item pada C-Acc) dengan rata-rata skor suara yang lebih tinggi (Subbab~\ref{subsec:profil-retrieval}).
 
-Ketiga, seluruh konfigurasi berkonteks menggunakan struktur dan isi \emph{prompt} yang sama tanpa menyertakan metadata \emph{retrieval}. Dengan demikian, perbedaan hasil antarkonfigurasi dapat dikaitkan dengan perbedaan konteks yang diambil oleh masing-masing mekanisme \emph{retrieval}, bukan dengan perbedaan instruksi kepada model.
+Ketiga, seluruh konfigurasi berkonteks menggunakan struktur dan instruksi \emph{prompt} yang sama tanpa menyertakan metadata \emph{retrieval}. Dengan demikian, perbedaan instruksi tidak menjadi sumber perbedaan hasil antarkonfigurasi tersebut, meskipun variasi generasi dan label panel tetap ada.
 
 Keempat, aturan pengecualian kebocoran data diterapkan secara seragam pada seluruh konfigurasi berkonteks, dan irisan antara konteks dan himpunan pengecualian diperiksa pada seluruh pertanyaan uji setelah \emph{run} selesai. Cakupannya terbatas pada pertanyaan evaluasi beserta seluruh jawabannya.
