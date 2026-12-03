@@ -33,7 +33,7 @@ Evaluasi dilakukan menggunakan data Stack Overflow sebagai studi kasus karena pl
 
 Berdasarkan latar belakang yang telah diuraikan, kondisi ideal yang diharapkan adalah LLM mampu menghasilkan jawaban yang sesuai dengan fakta melalui mekanisme pengambilan konteks yang mempertimbangkan relevansi dan keandalan sumber pengetahuan.
 
-Namun, berdasarkan telaah literatur, penelitian yang ditinjau belum memanfaatkan penilaian pengguna yang tersedia pada platform sebagai dasar pembobotan graf pengetahuan dalam proses pengambilan konteks GraphRAG. Penelitian sebelumnya lebih banyak menggunakan karakteristik dokumen atau tingkat keyakinan informasi sebagai dasar pembobotan \autocite{Shi2026, Asghari2026}, sedangkan penilaian pengguna pada graf pengetahuan berbasis penilaian pengguna telah direpresentasikan sebagai atribut, tetapi belum dimanfaatkan sebagai bobot dalam pengambilan konteks \autocite{Kleybolte2026, Banerjee2024}. Kesenjangan tersebut menjadi dasar perumusan masalah utama penelitian ini sebagai berikut.
+Namun, berdasarkan telaah literatur, penelitian yang ditinjau belum memanfaatkan penilaian pengguna yang tersedia pada platform sebagai dasar pembobotan graf pengetahuan dalam proses pengambilan konteks GraphRAG. Penelitian sebelumnya lebih banyak menggunakan karakteristik dokumen atau tingkat keyakinan informasi sebagai dasar pembobotan \autocite{Shi2026, Asghari2026}, sedangkan penilaian pengguna pada graf pengetahuan telah direpresentasikan sebagai atribut, tetapi belum dimanfaatkan sebagai bobot dalam pengambilan konteks \autocite{Kleybolte2026, Banerjee2024}. Kesenjangan tersebut menjadi dasar perumusan masalah utama penelitian ini sebagai berikut.
 
 \begin{quote}
 \textbf{Bagaimana mengembangkan mekanisme pembobotan graf pengetahuan berbasis penilaian pengguna dalam GraphRAG, serta bagaimana pengaruhnya terhadap laju halusinasi pada \emph{Large Language Model}?}
@@ -126,7 +126,7 @@ Ruang lingkup penelitian ini mencakup: (1) representasi penilaian pengguna sebag
 
     \item Graf pengetahuan dibangun dari data pertanyaan, jawaban, dan keterkaitannya yang tersedia dalam dataset SORD \autocite{Fatima2026}, tanpa menyertakan eksekusi atau validasi kode secara dinamis.
 
-    \item Penelitian ini tidak membahas aspek \emph{fine-tuning} LLM. Seluruh eksperimen menggunakan satu model generatif dalam mode \emph{inference} tanpa modifikasi parameter, sehingga perubahan kinerja yang diamati berasal dari mekanisme pengambilan konteks.
+    \item Penelitian ini tidak membahas aspek \emph{fine-tuning} LLM. Seluruh eksperimen menggunakan satu model generatif dalam mode \emph{inference} tanpa modifikasi parameter. Perbedaan antarkonfigurasi berkonteks berasal dari mekanisme pengambilan konteks, sedangkan perbedaan terhadap LLM murni juga mencakup pengaruh instruksi \emph{grounding}.
 
     \item Pengukuran halusinasi dibatasi pada laju halusinasi (\emph{hallucination rate}) dan tidak mencakup dimensi bias, toksisitas, atau kesesuaian gaya bahasa. Penilaian halusinasi dilakukan oleh panel tiga LLM penilai.
 
@@ -242,11 +242,11 @@ Bagian ini menjelaskan gambaran umum isi dari setiap bab dalam laporan tesis. Ad
       Bab ini menyajikan hasil pengujian dan evaluasi, mencakup hasil pengujian kuantitatif tiga kondisi dalam lima konfigurasi, analisis untuk pengujian hipotesis H1, pemisahan kontribusi pembobotan penilaian pengguna, analisis pengaruh komponen, analisis kasus, serta pembahasan temuan terhadap hipotesis dan pertanyaan penelitian, posisi terhadap penelitian terdahulu, dan ancaman terhadap validitas.
 
     \item \textbf{Bab VI - Penutup}\\
-    Bab ini menyajikan kesimpulan yang ditarik dari hasil evaluasi terhadap hipotesis dan pertanyaan penelitian, keterbatasan penelitian, serta saran untuk pengembangan penelitian selanjutnya.
+    Bab ini menyajikan kesimpulan yang ditarik dari hasil evaluasi terhadap hipotesis dan pertanyaan penelitian, kontribusi, prinsip desain, keterbatasan penelitian, serta saran untuk pengembangan penelitian selanjutnya.
 
     \item \textbf{Daftar Pustaka}\\
     Memuat seluruh referensi ilmiah yang dikutip dalam laporan tesis, disusun menggunakan gaya sitasi yang konsisten.
 
     \item \textbf{Lampiran}\\
-    Memuat dokumen pendukung, yaitu \emph{prompt judge} dan aturan penurunan label, hasil evaluasi lengkap (selisih dan interval kepercayaan, latensi, serta hasil panel per \emph{judge}), parameter konstruksi dan densifikasi graf pengetahuan, parameter \emph{run} beserta \emph{query} dan pembobot yang digunakan untuk reproduksi, verifikasi kebocoran data, serta detail kasus berhasil dan kasus gagal.
+    Memuat dokumen pendukung, yaitu \emph{prompt judge} dan aturan penurunan label, hasil evaluasi lengkap (selisih antarkonfigurasi, latensi, serta hasil panel per \emph{judge}), parameter konstruksi dan densifikasi graf pengetahuan, parameter \emph{run} beserta \emph{query} dan pembobot yang digunakan untuk reproduksi, verifikasi kebocoran data, serta detail kasus berhasil dan kasus gagal.
 \end{enumerate}
