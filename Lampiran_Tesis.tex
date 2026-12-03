@@ -172,6 +172,8 @@ Panel & 25,8\% & 26,8\% & 25,8\% & 26,1\% \\
 \end{table}
 
 \FloatBarrier
+
+
 \section{Matriks Konfusi Panel Penilai}
 \label{lamp:matriks-konfusi-panel}
 
@@ -195,26 +197,30 @@ Lampiran ini memuat hasil yang melengkapi Bab~\ref{chap:evaluasi}. Seluruh angka
 \section{Selisih terhadap B-Vec pada Tiap \emph{Judge}}
 \label{sec:lamp-b-judge}
 
+Label panel ditetapkan berdasarkan suara mayoritas sedikitnya dua dari tiga \emph{judge}. Sebagai pemeriksaan ketahanan, HR pada pengujian utama dihitung juga untuk tiap \emph{judge} (Tabel~\ref{tab:lamp-per-judge}).
+
 \begin{table}[!htbp]
 \centering
 \small
-\caption{\emph{Hallucination rate} versi (a) per \emph{judge} dan selisihnya terhadap B-Vec pada \emph{judge} yang sama (selisih dalam \%, dalam kurung).}
+\caption{HR per \emph{judge} dan panel pada pengujian utama (\%), dengan selisih terhadap B-Vec dalam kurung.}
 \label{tab:lamp-per-judge}
 \renewcommand{\arraystretch}{1.2}
-\begin{tabularx}{\textwidth}{|l|*{3}{>{\centering\arraybackslash}X|}}
+\begin{tabularx}{\textwidth}{|l|*{4}{>{\centering\arraybackslash}X|}}
 \hline
-\textbf{Konfigurasi} & \textbf{Llama-3.3-70B} & \textbf{DeepSeek-V3.2} & \textbf{Qwen3-235B} \\
+\textbf{Konfigurasi} & \textbf{Llama-3.3-70B} & \textbf{DeepSeek-V3.2} & \textbf{Qwen3-235B} & \textbf{Panel} \\
 \hline
-A & 6,0 ($+0{,}7$) & 36,2 ($-2{,}4$) & 37,2 ($+1{,}5$) \\
-B-Vec & 5,3 & 38,6 & 35,7 \\
-B-Acc & 3,6 ($-1{,}7$) & 30,0 ($-8{,}6$) & 32,8 ($-2{,}9$) \\
-C-Acc & 3,0 ($-2{,}3$) & 31,7 ($-6{,}9$) & 30,7 ($-5{,}1$) \\
-C-Acc+Vote & 3,6 ($-1{,}8$) & 29,4 ($-9{,}2$) & 32,7 ($-3{,}0$) \\
+A & 6,0 ($+0{,}7$) & 36,2 ($-2{,}4$) & 37,2 ($+1{,}5$) & 25,8 ($+1{,}0$) \\
+B-Vec & 5,3 & 38,6 & 35,7 & 24,8 \\
+B-Acc & 3,6 ($-1{,}7$) & 30,0 ($-8{,}6$) & 32,8 ($-2{,}9$) & 19,4 ($-5{,}4$) \\
+C-Acc & 3,0 ($-2{,}3$) & 31,7 ($-6{,}9$) & 30,7 ($-5{,}1$) & 18,8 ($-5{,}9$) \\
+C-Acc+Vote & 3,6 ($-1{,}8$) & 29,4 ($-9{,}2$) & 32,7 ($-3{,}0$) & 17,0 ($-7{,}8$) \\
 \hline
 \end{tabularx}
 \end{table}
 
-Selisih panel terhadap B-Vec adalah $+1{,}0$ (A), $-5{,}4$ (B-Acc), $-5{,}9$ (C-Acc), dan $-7{,}8$ (C-Acc+Vote). Untuk ketiga konfigurasi berbobot, ketiga \emph{judge} searah dengan panel. Pada A, DeepSeek berlawanan arah dengan panel, Llama, dan Qwen. Urutan di antara ketiga konfigurasi berbobot juga berbeda antar-\emph{judge}. Llama dan Qwen menilai C-Acc terendah (3,0\% dan 30,7\%), sedangkan DeepSeek menilai C-Acc+Vote terendah (29,4\%). Selisih antar-konfigurasi berbobot pada tiap \emph{judge} paling besar 2,3\% (DeepSeek, C-Acc terhadap C-Acc+Vote), sehingga urutan ini tidak ditafsirkan.
+Untuk ketiga konfigurasi berbobot, ketiga \emph{judge} searah dengan panel, yaitu lebih rendah daripada B-Vec. Pada A, DeepSeek berlawanan arah dengan panel, Llama, dan Qwen. Kesepakatan arah juga tidak berlaku antarkonfigurasi berbobot. Untuk C-Acc terhadap B-Acc, DeepSeek menilai $+1{,}7$\%, Llama $-0{,}6$\%, dan Qwen $-2{,}1$\%. Untuk C-Acc+Vote terhadap C-Acc, Llama menilai $+0{,}6$\%, Qwen $+2{,}0$\%, dan DeepSeek $-2{,}3$\%.
+
+Tingkat kelonggaran ketiga \emph{judge} sangat berbeda. Llama menghasilkan HR 3,0--6,0\%, sedangkan DeepSeek dan Qwen 29,4--38,6\%, sehingga label panel praktis ditentukan oleh kesepakatan DeepSeek dan Qwen. Tidak ada validasi anotator manusia pada data uji, sehingga angka yang dilaporkan adalah keluaran panel.
 
 \section{Konsistensi Label pada Pengujian Ulang}
 \label{sec:lamp-b-konsistensi}

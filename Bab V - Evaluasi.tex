@@ -149,31 +149,7 @@ Gambar~\ref{fig:kategori-halusinasi} memperlihatkan kategori yang sama sebagai p
 Jumlah halusinasi penuh turun dari 70 jawaban pada B-Vec menjadi 49 pada B-Acc, 45 pada C-Acc, dan 47 pada C-Acc+Vote. Sebaliknya, halusinasi sebagian meningkat dari 6 menjadi 13 dan 15 pada B-Acc dan C-Acc, lalu menjadi 7 pada C-Acc+Vote. Artinya, penurunan total halusinasi terutama berasal dari berkurangnya halusinasi penuh. Perbandingan ini menunjukkan selisih jumlah antarkonfigurasi, bukan perubahan kategori pada pertanyaan yang sama.
 
 Perbedaan antarkonfigurasi terutama terlihat pada halusinasi penuh, yaitu kesalahan yang menyangkut solusi utama. Status \emph{accepted} dapat menjadi petunjuk penilaian komunitas terhadap jawaban asal, tetapi hubungan langsung antara status tersebut dan perubahan kategori halusinasi belum diuji.
-\subsection{Hasil per \emph{Judge}}
-\label{subsec:hasil-per-judge}
-Label panel ditetapkan berdasarkan suara mayoritas sedikitnya dua dari tiga \emph{judge}. Sebagai pemeriksaan ketahanan, HR dihitung juga pada tiap \emph{judge} (Tabel~\ref{tab:per-judge}). Arah selisih setiap konfigurasi terhadap B-Vec dibandingkan dengan arah pada label panel.
-\begin{table}[!htbp]
-\centering
-\small
-\caption{HR per \emph{judge} dan panel pada pengujian (\%). Selisih terhadap B-Vec pada tiap \emph{judge} ada di Lampiran~\ref{lamp:hasil-lengkap}.}
-\label{tab:per-judge}
-\renewcommand{\arraystretch}{1.2}
-\begin{tabular}{|l|c|c|c|c|}
-\hline
-\textbf{Konfigurasi} & \textbf{Llama-3.3-70B} & \textbf{DeepSeek-V3.2} & \textbf{Qwen3-235B} & \textbf{Panel} \\
-\hline
-A & 6,0 & 36,2 & 37,2 & 25,8 \\
-B-Vec & 5,3 & 38,6 & 35,7 & 24,8 \\
-B-Acc & 3,6 & 30,0 & 32,8 & 19,4 \\
-C-Acc & 3,0 & 31,7 & 30,7 & 18,8 \\
-C-Acc+Vote & 3,6 & 29,4 & 32,7 & 17,0 \\
-\hline
-\end{tabular}
-\end{table}
-
-Pada pengujian,  B-Acc, C-Acc, dan C-Acc+Vote, ketiga \emph{judge} searah dengan label panel: ketiganya menilai konfigurasi tersebut lebih rendah daripada B-Vec. Selisih terhadap B-Vec berkisar $-1{,}7$ sampai $-2{,}3$\% pada Llama, $-6{,}9$ sampai $-9{,}2$\% pada DeepSeek, dan $-2{,}9$ sampai $-5{,}1$\% pada Qwen. Pengecualian ada pada A. Panel, Llama, dan Qwen menilai A lebih tinggi daripada B-Vec ($+1{,}0$; $+0{,}7$; $+1{,}5$), sedangkan DeepSeek menilai A lebih rendah ($-2{,}4$). Jadi arah A terhadap B-Vec tidak konsisten antar-\emph{judge}.
-
-Tingkat kelonggaran ketiga \emph{judge} sangat berbeda. Llama memberi \emph{hallucination rate} 3,0--6,0\%, sedangkan DeepSeek dan Qwen 29,4--38,6\%, sehingga label panel praktis ditentukan oleh kesepakatan DeepSeek dan Qwen. Kesepakatan arah juga tidak berlaku pada dua perbandingan antar-konfigurasi berbobot. Untuk C-Acc terhadap B-Acc, DeepSeek menilai $+1{,}7$\%, Llama $-0{,}6$, dan Qwen $-2{,}1$. Untuk C-Acc+Vote terhadap C-Acc, Llama menilai $+0{,}6$\%, Qwen $+2{,}0$, dan DeepSeek $-2{,}3$. Tidak ada validasi anotator manusia, sehingga angka yang dilaporkan adalah keluaran panel.
+Label panel ditetapkan berdasarkan suara mayoritas sedikitnya dua dari tiga \emph{judge}. Pada pengujian utama, ketiga \emph{judge} searah dengan panel untuk B-Acc, C-Acc, dan C-Acc+Vote terhadap B-Vec, tetapi tidak untuk A terhadap B-Vec maupun untuk perbandingan antarkonfigurasi berbobot. Rincian per \emph{judge} ada pada Lampiran~\ref{sec:lamp-b-judge}.
 
 \subsection{Konsistensi Penilaian Berulang}
 \label{subsec:hasil-konsistensi}
