@@ -71,7 +71,7 @@ Kode berikut menurunkan label per \emph{judge} dari klaim, kategori tiga nilai, 
 \chapter{HASIL VALIDASI INSTRUMEN \textit{LLM-AS-A-JUDGE}}
 \label{lamp:validasi-judge}
 
-Lampiran ini melengkapi Subbab~\ref{sec:validasi-instrumen-evaluasi}. Himpunan validasi terdiri atas 100 pertanyaan SORD dengan 400 variasi jawaban, yaitu 200 jawaban faktual, 100 jawaban dengan halusinasi sebagian, dan 100 jawaban dengan halusinasi penuh. Pertanyaan yang dipilih cenderung memuat klaim yang dapat diverifikasi secara objektif sehingga tidak mewakili seluruh SORD. Setiap variasi dinilai pada tiga pengulangan (\emph{run}), sehingga terdapat 1.200 keputusan untuk setiap penilai. Penilaian bersifat biner (faktual atau halusinasi), dengan halusinasi sebagai kelas positif.
+Lampiran ini melengkapi Subbab~\ref{sec:validasi-instrumen-evaluasi}. Himpunan validasi terdiri atas 100 pertanyaan SORD dengan 400 variasi jawaban, yaitu 200 jawaban faktual, 100 jawaban dengan halusinasi sebagian, dan 100 jawaban dengan halusinasi penuh. Pertanyaan yang dipilih cenderung memuat klaim yang dapat diverifikasi secara objektif sehingga tidak mewakili seluruh SORD. Setiap variasi dinilai tiga kali (satu pengujian dan dua pengujian ulang), sehingga terdapat 1.200 keputusan untuk setiap penilai. Penilaian bersifat biner (faktual atau halusinasi), dengan halusinasi sebagai kelas positif.
 
 \section{Kemampuan Deteksi Halusinasi}
 
@@ -161,7 +161,7 @@ Panel & 96,0\% \\
 \renewcommand{\arraystretch}{1.2}
 \begin{tabular}{|l|r|r|r|r|}
 \hline
-\textbf{Penilai} & \textbf{\emph{Run} 1} & \textbf{\emph{Run} 2} & \textbf{\emph{Run} 3} & \textbf{Rata-rata} \\
+\textbf{Penilai} & \textbf{Pengujian 1} & \textbf{Ulang 1} & \textbf{Ulang 2} & \textbf{Rata-rata} \\
 \hline
 Llama-3.3-70B & 15,5\% & 15,0\% & 15,0\% & 15,2\% \\
 DeepSeek-V3.2 & 31,5\% & 32,2\% & 32,2\% & 32,0\% \\
@@ -172,13 +172,25 @@ Panel & 25,8\% & 26,8\% & 25,8\% & 26,1\% \\
 \end{table}
 
 \FloatBarrier
+\section{Matriks Konfusi Panel Penilai}
+\label{lamp:matriks-konfusi-panel}
 
+Gambar~\ref{fig:matriks-konfusi-panel} menyajikan matriks konfusi panel \emph{LLM-as-a-Judge} berdasarkan 1.200 hasil penilaian terhadap 400 variasi jawaban dalam tiga pengulangan.
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=0.8\textwidth]{images/lampiran_matriks_konfusi_panel.png}
+    \caption{Matriks konfusi panel penilai pada himpunan validasi.}
+    \label{fig:matriks-konfusi-panel}
+\end{figure}
+
+Panel menghasilkan akurasi sebesar 74,3\%, sensitivitas 50,3\%, spesifisitas 98,2\%, dan presisi 96,5\%. Hasil tersebut menunjukkan bahwa panel cenderung konservatif dalam menetapkan label halusinasi.
 
 \cleardoublepage
 \chapter{HASIL EVALUASI LENGKAP}
 \label{lamp:hasil-lengkap}
 
-Lampiran ini memuat hasil yang melengkapi Bab~\ref{chap:evaluasi}. Seluruh angka dihitung tanpa menjalankan ulang \emph{generator} maupun \emph{judge}.
+Lampiran ini memuat hasil yang melengkapi Bab~\ref{chap:evaluasi}. Seluruh angka dihitung tanpa menjalankan ulang \emph{generator}. Penilaian \emph{judge} hanya dijalankan ulang untuk pengujian konsistensi pada Subbab~\ref{sec:lamp-b-konsistensi}.
 
 \section{Selisih terhadap B-Vec pada Tiap \emph{Judge}}
 \label{sec:lamp-b-judge}
@@ -203,6 +215,30 @@ C-Acc+Vote & 3,6 ($-1{,}8$) & 29,4 ($-9{,}2$) & 32,7 ($-3{,}0$) \\
 \end{table}
 
 Selisih panel terhadap B-Vec adalah $+1{,}0$ (A), $-5{,}4$ (B-Acc), $-5{,}9$ (C-Acc), dan $-7{,}8$ (C-Acc+Vote). Untuk ketiga konfigurasi berbobot, ketiga \emph{judge} searah dengan panel. Pada A, DeepSeek berlawanan arah dengan panel, Llama, dan Qwen. Urutan di antara ketiga konfigurasi berbobot juga berbeda antar-\emph{judge}. Llama dan Qwen menilai C-Acc terendah (3,0\% dan 30,7\%), sedangkan DeepSeek menilai C-Acc+Vote terendah (29,4\%). Selisih antar-konfigurasi berbobot pada tiap \emph{judge} paling besar 2,3\% (DeepSeek, C-Acc terhadap C-Acc+Vote), sehingga urutan ini tidak ditafsirkan.
+
+\section{Konsistensi Label pada Pengujian Ulang}
+\label{sec:lamp-b-konsistensi}
+
+Bagian ini melengkapi Subbab~\ref{subsec:hasil-konsistensi}. Jawaban pada pengujian utama dinilai ulang dua kali dengan model \emph{judge}, \emph{prompt}, dan parameter yang sama, tanpa membangkitkan ulang jawaban. Tabel~\ref{tab:konsistensi-ulangan} menyajikan persentase jawaban yang memperoleh label sama pada pengujian utama dan kedua pengujian ulang, dengan empat kelas label (faktual, halusinasi sebagian, halusinasi penuh, dan \texttt{ABSTAIN}).
+
+\begin{table}[!htbp]
+\centering
+\small
+\caption{Jawaban dengan label sama pada tiga kali pengujian (\%, $n{=}384$ per konfigurasi).}
+\label{tab:konsistensi-ulangan}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{|l|c|c|c|c|}
+\hline
+\textbf{Konfigurasi} & \textbf{Llama-3.3-70B} & \textbf{DeepSeek-V3.2} & \textbf{Qwen3-235B} & \textbf{Panel} \\
+\hline
+A & 94,3 & 79,7 & 72,1 & 81,0 \\
+B-Vec & 95,3 & 77,3 & 76,8 & 82,8 \\
+B-Acc & 96,1 & 78,1 & 72,9 & 83,1 \\
+C-Acc & 96,1 & 82,6 & 69,3 & 80,2 \\
+C-Acc+Vote & 94,3 & 82,8 & 71,1 & 84,9 \\
+\hline
+\end{tabular}
+\end{table}
 
 \section{Selisih \emph{Hallucination Rate} Antarkonfigurasi}
 \label{sec:lamp-b-ci}
@@ -561,7 +597,7 @@ Simpul terisolasi (derajat keluar 0) berjumlah 94,88\% sebelum densifikasi (2.54
 \chapter{QUERY \textit{CYPHER} DAN REPRODUKSIBILITAS}
 \label{lamp:repro}
 
-\section{Parameter \emph{Run}}
+\section{Parameter Eksperimen}
 \label{sec:lamp-d-param}
 
 Parameter berikut sama untuk kelima konfigurasi kecuali dicatat. Struktur \emph{prompt} generator ada pada Listing~\ref{lst:prompt-grounded} dan \ref{lst:prompt-kosong} (Bab~\ref{chap:implementasi}).
@@ -569,7 +605,7 @@ Parameter berikut sama untuk kelima konfigurasi kecuali dicatat. Struktur \emph{
 \begin{table}[!htbp]
 \centering
 \small
-\caption{Parameter \emph{run}.}
+\caption{Parameter eksperimen.}
 \label{tab:lamp-param}
 \renewcommand{\arraystretch}{1.2}
 \begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{4.2cm}|>{\raggedright\arraybackslash}X|}
