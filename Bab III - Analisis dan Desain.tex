@@ -318,6 +318,7 @@ Skor suara ternormalisasi untuk jawaban $a$ dirumuskan sebagai berikut.
 \begin{equation}
 s_A(a) = \mathrm{normlog}\big(\mathrm{score}_a;\,P_{99}^{A}\big)
 \label{eq:trust-answer}
+\eqcaption{Skor suara ternormalisasi}
 \end{equation}
 
 dengan fungsi normalisasi logaritmik:
@@ -325,6 +326,7 @@ dengan fungsi normalisasi logaritmik:
 \begin{equation}
 \mathrm{normlog}(x;\,P_{99}) = \min\left(1,\ \frac{\log\big(1+\max(x,0)\big)}{\log\big(1+P_{99}\big)}\right)
 \label{eq:normlog}
+\eqcaption{Normalisasi logaritmik}
 \end{equation}
 
 Keterangan:
@@ -355,6 +357,7 @@ w_{\mathrm{ans}}(a) =
 w_{\mathrm{acc}}\,\mathbf{1}[\mathrm{acc}_a] + w_{\mathrm{vote}}\,s_A(a), & \text{Skema \emph{Accepted+Vote}}.
 \end{cases}
 \label{eq:w-ans}
+\eqcaption{Bobot keandalan jawaban}
 \end{equation}
 
 Keterangan:
@@ -369,6 +372,7 @@ Kedua koefisien pembobotan memenuhi ketentuan:
 
 \begin{equation}
 w_{\mathrm{acc}} \geq 0,\quad w_{\mathrm{vote}} \geq 0,\quad w_{\mathrm{acc}} + w_{\mathrm{vote}} = 1.
+\eqcaption{Ketentuan koefisien pembobotan}
 \end{equation}
 
 Dengan ketentuan tersebut, bobot keandalan jawaban $w_{\mathrm{ans}}(a)$ berada dalam rentang $[0,1]$.
@@ -397,6 +401,7 @@ w_{qq'} =
 0{,}4, & \texttt{EMBED\_SIM}.
 \end{cases}
 \label{eq:bobot-sisi-antarpertanyaan}
+\eqcaption{Bobot sisi antarpertanyaan}
 \end{equation}
 
 dengan $\mathbf{e}_q$ dan $\mathbf{e}_{q'}$ merupakan vektor \emph{embedding} dari pertanyaan $q$ dan $q'$.
@@ -518,6 +523,7 @@ Karena kandidat pada tahap ini diperoleh melalui pencarian vektor dan bukan mela
 \begin{equation}
 w_{\mathrm{path}}(c) = w_{\mathrm{exp}} \cdot w_{\mathrm{ans}}(a) \leq w_{\mathrm{exp}}.
 \label{eq:w-path-expansion}
+\eqcaption{Bobot jalur \emph{semantic expansion}}
 \end{equation}
 
 Dengan demikian, kandidat hasil \emph{semantic expansion} tetap mempertimbangkan bobot keandalan jawaban, meskipun tidak diperoleh melalui penelusuran sisi graf secara langsung.
@@ -531,6 +537,7 @@ Bobot jalur kandidat $c$ yang merepresentasikan jawaban $a$ dirumuskan sebagai b
 \begin{equation}
 w_{\mathrm{path}}(c) = w_{qq'}(c) \cdot w_{\mathrm{ans}}(a),
 \label{eq:w-path}
+\eqcaption{Bobot jalur kandidat}
 \end{equation}
 
 dengan $w_{\mathrm{ans}}(a)$ merupakan bobot keandalan jawaban yang dihitung berdasarkan Persamaan~\eqref{eq:w-ans}, sedangkan $w_{qq'}(c)$ merupakan faktor bobot antarpertanyaan yang ditentukan berdasarkan mekanisme pengambilan kandidat sebagai berikut.
@@ -544,6 +551,7 @@ w_{qq'}, & \text{Penelusuran dua \emph{hop}},\\[4pt]
 w_{\mathrm{exp}}, & \text{\emph{Semantic expansion}}.
 \end{cases}
 \label{eq:faktor-bobot-jalur}
+\eqcaption{Faktor bobot antarpertanyaan}
 \end{equation}
 
 Pada kandidat hasil pencarian vektor awal dan penelusuran satu \emph{hop}, bobot jalur hanya ditentukan oleh bobot keandalan jawaban karena tidak terdapat perpindahan antarpertanyaan. Pada penelusuran dua \emph{hop}, bobot jalur mempertimbangkan bobot sisi antarpertanyaan yang dilalui. Sementara itu, pada \emph{semantic expansion}, bobot jalur mempertimbangkan faktor bobot ekspansi yang telah ditetapkan.
@@ -555,6 +563,7 @@ Skor akhir kandidat dirumuskan sebagai berikut.
 \begin{equation}
 \mathrm{score}(c) = (1-\alpha)\cdot\mathrm{sim}_{\mathrm{norm}}(q,c) + \alpha\cdot w_{\mathrm{path}}(c)
 \label{eq:final-score}
+\eqcaption{Skor akhir kandidat konteks}
 \end{equation}
 
 Keterangan:
@@ -927,11 +936,13 @@ Metrik evaluasi utama penelitian ini adalah \emph{hallucination rate}, yaitu pro
     \item \texttt{ABSTAIN} dikeluarkan dari perhitungan. Versi ini menjadi metrik utama:
     \begin{equation}
     \mathrm{HR}=\frac{H}{N-N_{\mathrm{abs}}-U}\times 100\%,
+    \eqcaption{\emph{Hallucination rate}}
     \end{equation}
     dengan $H$ jumlah jawaban berhalusinasi, $N$ jumlah seluruh jawaban, $N_{\mathrm{abs}}$ jumlah \texttt{ABSTAIN}, dan $U$ jumlah jawaban yang tidak dapat dinilai.
     \item \texttt{ABSTAIN} dihitung sebagai jawaban yang gagal. Versi ini dinamai laju kegagalan (\emph{failure rate}), karena penolakan menjawab bukan informasi yang salah, dan dilaporkan sebagai pelengkap untuk menunjukkan apakah laju halusinasi yang rendah disebabkan oleh tingginya proporsi \texttt{ABSTAIN}:
     \begin{equation}
     \mathrm{FR}=\frac{H+N_{\mathrm{abs}}}{N-U}\times 100\%.
+    \eqcaption{\emph{Failure rate}}
     \end{equation}
 \end{enumerate}
 
