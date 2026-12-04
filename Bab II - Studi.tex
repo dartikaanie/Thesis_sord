@@ -35,7 +35,7 @@ Gambar~\ref{fig:arsitektur-decoder-only} menunjukkan arsitektur \emph{decoder-on
     \label{fig:arsitektur-decoder-only}
 \end{figure}
 
-Pada arsitektur \emph{causal decoder}, mekanisme \emph{multi-head self-attention} memungkinkan setiap token memperhatikan dirinya sendiri dan token-token sebelumnya untuk memahami konteks dari berbagai aspek. Sementara itu, FFN yang berbentuk \emph{multilayer perceptron} (MLP) mengolah representasi setiap token berdasarkan pola dan informasi yang telah dipelajari model. Hasil pemrosesan pada posisi token terakhir kemudian diuba kosakata model. Fungsi \emph{softmax} mengubah skor tersebut menjadi distribusi probabilitas yang digunakan untuk menentukan token berikutnya \autocite{Vaswani2017,Park2026}.
+Pada arsitektur \emph{causal decoder}, mekanisme \emph{multi-head self-attention} memungkinkan setiap token memperhatikan dirinya sendiri dan token-token sebelumnya untuk memahami konteks dari berbagai aspek. Sementara itu, FFN yang berbentuk \emph{multilayer perceptron} (MLP) mengolah representasi setiap token berdasarkan pola dan informasi yang telah dipelajari model. Hasil pemrosesan diubah menjadi skor untuk setiap token dalam kosakata model. Fungsi \emph{softmax} mengubah skor tersebut menjadi distribusi probabilitas yang digunakan untuk menentukan token berikutnya \autocite{Vaswani2017,Park2026}.
 
 
 Proses pembangkitan jawaban pada LLM terdiri atas dua tahap, yaitu \emph{prefill} dan \emph{decode}, sebagaimana ditunjukkan pada Gambar~\ref{fig:alur-inferensi-llm}. Pada tahap \emph{prefill}, model memproses seluruh token masukan untuk memprediksi token keluaran pertama. Pada tahap \emph{decode}, model menghasilkan token berikutnya berdasarkan masukan dan token yang telah dihasilkan sebelumnya. Proses ini berlangsung secara berulang hingga pembangkitan jawaban selesai \autocite{Park2026}.
@@ -93,6 +93,7 @@ Temuan tersebut menunjukkan bahwa halusinasi tidak hanya disebabkan oleh keterba
 
 % =========================================================
 \section{Mitigasi Halusinasi pada LLM}
+\label{sec:mitigasi} 
 
 Mitigasi halusinasi dapat disesuaikan dengan sumber penyebabnya \autocite{Huang2025}. Pertama, halusinasi yang berkaitan dengan data latih yang keliru atau kurang lengkap dapat dikurangi melalui kurasi data dan penyediaan pengetahuan eksternal saat model menjawab. Kedua, halusinasi yang berkaitan dengan proses pelatihan dapat ditangani dengan menyesuaikan perilaku model, misalnya melalui \emph{fine-tuning} agar model lebih mampu mengikuti instruksi atau menggunakan bukti yang diberikan. Ketiga, halusinasi pada tahap inferensi dapat dikurangi dengan memberikan konteks yang relevan, mengarahkan pemilihan token saat pembangkitan jawaban, atau memeriksa klaim setelah jawaban dihasilkan. Satu pendekatan dapat membantu menangani lebih dari satu penyebab. Tabel~\ref{tab:kelompok-mitigasi} merangkum cara kerja, kelebihan, dan keterbatasan pendekatan yang dibahas.
 
@@ -339,7 +340,7 @@ dari pengguna lain;
   \item \textbf{jawaban yang diterima} (\emph{accepted answer}), yaitu jawaban
 yang ditandai oleh penanya sebagai solusi.
 \end{itemize}
-Kedua sinyal ini tersedia secara alami di platform dan tidak perlu dibuat atau disimulasikan. Tabel~\ref{tab:so_signals} merangkumnya.
+Kedua sinyal ini tersedia secara alami di platform dan tidak perlu dibuat atau disimulasikan.
 
 
 Kedua sinyal punya kelemahan yang perlu diingat. Jawaban yang diterima dipilih oleh satu orang, dan ada jawaban lain yang skornya lebih tinggi daripada jawaban yang diterima \autocite{Kleybolte2026}. Skor suara muncul dari penilaian banyak orang, tetapi dapat dipengaruhi oleh waktu posting dan popularitas. Karena itu penelitian ini memperlakukan kedua sinyal sebagai indikator kepercayaan, bukan jaminan kebenaran, dan menguji efeknya secara terpisah (Bab~III dan V).

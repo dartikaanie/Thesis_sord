@@ -567,8 +567,7 @@ Keterangan:
 
 Parameter $\alpha$ digunakan untuk mengatur keseimbangan antara relevansi semantik dan bobot jalur. Apabila $\alpha=0$, pemeringkatan sepenuhnya ditentukan oleh kemiripan semantik. Sebaliknya, apabila $\alpha=1$, pemeringkatan sepenuhnya ditentukan oleh bobot jalur. Nilai di antara kedua batas tersebut memungkinkan kedua komponen berkontribusi terhadap pemeringkatan kandidat.
 
-Pemilihan nilai $\alpha$ dilakukan menggunakan \emph{development set} secara terpisah dari himpunan uji untuk menjaga integritas evaluasi. Mekanisme pembentukan himpunan data dijelaskan pada Subbab~\ref{subsec:dataset-sampling}.
-
+Pemilihan nilai $\alpha$ dilakukan menggunakan himpunan pengembangan (\emph{development set}) yang terpisah dari himpunan uji untuk menjaga integritas evaluasi. Dua nilai, yaitu $0{,}10$ dan $0{,}25$, dibandingkan pada konfigurasi C-Acc berdasarkan \emph{hallucination rate}, \emph{failure rate}, dan jumlah \texttt{ABSTAIN}. Nilai yang terpilih digunakan juga pada B-Acc dan C-Acc+Vote. Mekanisme pembentukan himpunan data dijelaskan pada Subbab~\ref{subsec:dataset-sampling}, sedangkan hasil pemilihannya dilaporkan pada Subbab~\ref{subsec:pemilihan-alpha}.
 \subsubsection{Parameter Pengambilan dan Pemeringkatan Konteks.}
 
 Parameter yang digunakan dalam mekanisme pengambilan dan pemeringkatan konteks dirangkum pada Tabel~\ref{tab:parameter-pengambilan}. Parameter tersebut mengatur jumlah kandidat, cakupan penelusuran graf, cakupan ekspansi semantik, kontribusi indikator penilaian pengguna, serta keseimbangan antara bobot jalur dan kemiripan semantik. Nilai parameter ditetapkan sesuai dengan rancangan eksperimen dan digunakan secara konsisten pada konfigurasi eksperimen yang menggunakan parameter tersebut.
@@ -839,7 +838,7 @@ Bukti empiris dari penelitian terdahulu digunakan sebagai dasar pemilihan model,
 \subsubsection{Rancangan Pengujian Kemampuan dan Konsistensi Model Penilai.}
 \label{subsec:validasi-judge}
 
-Kemampuan model penilai pada penelitian terdahulu tidak secara langsung menjamin kemampuan yang sama pada tugas deteksi halusinasi dalam domain pemrograman. Selain itu, kesepakatan antarmodel penilai tidak selalu menunjukkan kesesuaian dengan penilaian manusia \autocite{Thakur2025,Gu2026}. Oleh karena itu, kemampuan dan konsistensi panel penilai diuji sebagaimana ditunjukkan pada Gambar~\ref{fig:validasi-judge}.
+Kemampuan model penilai pada penelitian terdahulu tidak secara langsung menjamin kemampuan yang sama pada tugas deteksi halusinasi dalam domain pemrograman. Selain itu, kesepakatan antarmodel penilai tidak selalu menunjukkan kesesuaian dengan penilaian manusia \autocite{Thakur2025,Gu2026}. Oleh karena itu, kemampuan dan konsistensi panel penilai diuji sebagaimana ditunjukkan pada Gambar~\ref{fig:validasi-judge-fig}.
 
 Pengujian menggunakan 100 pertanyaan validasi dari SORD yang terpisah dari himpunan uji dan himpunan pengembangan. Untuk setiap pertanyaan disusun empat variasi jawaban, yaitu jawaban faktual (V1), variasi jawaban faktual (V2), jawaban dengan halusinasi sebagian pada detail pendukung (V3), dan jawaban dengan halusinasi penuh pada solusi utama (V4). Dengan demikian, diperoleh 400 variasi jawaban, terdiri atas 200 jawaban faktual dan 200 jawaban berhalusinasi, dengan label acuan yang diketahui dari cara penyusunannya.
 
@@ -1049,7 +1048,7 @@ Efektivitas terhadap halusinasi & NF1 & H1 (RQ3) & \emph{Hallucination rate} (HR
 \hline
 Kontribusi pembobotan & F4, F5 & RQ4 & Selisih HR B-Acc terhadap B-Vec, C-Acc terhadap B-Acc, dan C-Acc terhadap B-Vec, pada panel dan per \emph{judge} & Besar dan arah selisih dilaporkan secara deskriptif\\
 \hline
-Pengaruh skor suara & F5 & RQ5 & Selisih HR C-Acc+Vote terhadap C-Acc, pada panel dan per \emph{judge} & Besar, arah, dan konsistensi selisih antar-\emph{judge} dilaporkan secara deskriptif \\
+Pengaruh skor suara & F5 & RQ5 & Selisih HR C-Acc+Vote terhadap C-Acc pada panel, dengan hasil per \emph{judge} sebagai pelengkap & Besar dan arah selisih dilaporkan secara deskriptif \\
 \hline
 Keterlacakan kutipan & NF2 & -- & \emph{Valid citation rate} & Seluruh jawaban bukan \texttt{ABSTAIN} memuat sedikitnya satu kutipan yang labelnya terdapat dalam konteks \\
 \hline
@@ -1111,4 +1110,4 @@ NF6 & Perbandingan antarkondisi & Subbab~\ref{subsec:pengendalian-variabel} & Va
 \end{tabular}
 \end{table}
 
-Bab ini berfokus pada perancangan mekanisme dan protokol evaluasi. Implementasi, nilai parameter yang dipilih pada \emph{development set}, serta hasil evaluasi dijelaskan pada bab-bab berikutnya.
+Bab ini berfokus pada perancangan mekanisme dan protokol evaluasi. Implementasi, nilai parameter yang dipilih pada himpunan pengembangan, serta hasil evaluasi dijelaskan pada bab-bab berikutnya.
