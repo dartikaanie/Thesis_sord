@@ -80,13 +80,18 @@ LLM digunakan untuk dua peran, yaitu sebagai \emph{generator} jawaban dan sebaga
 \caption{Konfigurasi LLM untuk \emph{generator} dan \emph{judge}.}
 \label{tab:konfigurasi-llm}
 \renewcommand{\arraystretch}{1.2}
-\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{2.8cm}|>{\raggedright\arraybackslash}p{4.6cm}|>{\raggedright\arraybackslash}X|}
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{2.6cm}|>{\raggedright\arraybackslash}p{4.8cm}|>{\raggedright\arraybackslash}X|}
 \hline
 \textbf{Peran} & \textbf{Model dan penyedia} & \textbf{Pengaturan} \\
 \hline
 \emph{Generator} (seluruh konfigurasi) & \texttt{gpt-4o-mini}, API OpenAI & Satu panggilan per pertanyaan. Parameter \emph{temperature} dan batas token keluaran tidak dikirim sehingga nilai bawaan penyedia berlaku. \\
 \hline
-\emph{Judge} panel (halusinasi, relevansi konteks, relevansi jawaban, \emph{faithfulness}, dan \emph{citation support}) & \texttt{meta-llama/Llama-3.3-70B-Instruct-Turbo}, \texttt{deepseek-ai/DeepSeek-V3.2}, dan \texttt{Qwen/Qwen3-235B-A22B-Instruct-2507}, melalui DeepInfra & \emph{Temperature} 0, batas keluaran 2.000 token, format keluaran JSON; label akhir ditentukan dengan suara dua dari tiga \emph{judge} \\
+\emph{Judge} panel (halusinasi, relevansi konteks, relevansi jawaban, \emph{faithfulness}, dan \emph{citation support}) &
+\texttt{meta-llama/\allowbreak Llama-3.3-\allowbreak 70B-Instruct-\allowbreak Turbo} \newline
+\texttt{deepseek-ai/\allowbreak DeepSeek-V3.2} \newline
+\texttt{Qwen/\allowbreak Qwen3-235B-\allowbreak A22B-Instruct-\allowbreak 2507} \newline
+melalui DeepInfra &
+\emph{Temperature} 0, batas keluaran 2.000 token, format keluaran JSON; label akhir ditentukan dengan agregasi panel (Subbab~\ref{subsec:agregasi-hasil-penilaian}). \\
 \hline
 \end{tabularx}
 \end{table}
@@ -103,16 +108,26 @@ Dataset SORD \autocite{Fatima2026} diperoleh dalam dua belas berkas CSV. Delapan
 
 Penggabungan kedua sumber pertanyaan menghasilkan 2.811.534 baris, dan deduplikasi berdasarkan identitas \emph{question} membuang 125.720 baris sehingga tersisa 2.685.814 pertanyaan unik. Jawaban berjumlah 3.655.888 baris dengan identitas yang seluruhnya unik, sehingga deduplikasi tidak membuang satu pun. Namun, hanya 725.795 jawaban yang pertanyaan induknya terdapat dalam populasi pertanyaan SORD, dan hanya jawaban inilah yang dimasukkan ke KG. Sisanya, 2.930.093 jawaban, memiliki pertanyaan induk di luar SORD sehingga tidak dapat dihubungkan ke simpul \texttt{Question}. Deduplikasi dilakukan satu kali pada tahap ini agar seluruh skrip berikutnya bekerja pada data yang sama. Tabel~\ref{tab:populasi-data} merangkum jumlah data yang digunakan.
 
-\begin{table}[!htbp]
-\centering
+\begingroup
 \small
-\caption{Jumlah data SORD yang digunakan setelah validasi dan deduplikasi.}
-\label{tab:populasi-data}
 \renewcommand{\arraystretch}{1.2}
-\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{6.0cm}|r|>{\raggedright\arraybackslash}X|}
+\begin{xltabular}{\textwidth}{|>{\raggedright\arraybackslash}p{5.2cm}|r|>{\raggedright\arraybackslash}X|}
+\caption{Jumlah data SORD yang digunakan setelah validasi dan deduplikasi.}
+\label{tab:populasi-data}\\
 \hline
 \textbf{Data} & \textbf{Jumlah} & \textbf{Keterangan} \\
 \hline
+\endfirsthead
+
+\caption[]{Jumlah data SORD yang digunakan setelah validasi dan deduplikasi (lanjutan).}\\
+\hline
+\textbf{Data} & \textbf{Jumlah} & \textbf{Keterangan} \\
+\hline
+\endhead
+
+\hline
+\endfoot
+
 Pertanyaan, baris mentah & 2.811.534 & Gabungan sumber \emph{Contain} dan \emph{LikeMinusContain} \\
 Pertanyaan unik (\emph{question}) & 2.685.814 & Setelah deduplikasi identitas \emph{post} \\
 \quad dengan sedikitnya satu jawaban & 602.900 & 22,4\% dari pertanyaan; median 1, rata-rata 1,20, maksimum 54 jawaban \\
@@ -125,9 +140,8 @@ Jawaban dalam KG (\emph{answer}) & 725.795 & Pertanyaan induknya di SORD (19,9\%
 Tag & 56.435 & Rata-rata 3,17 dan median 3 tag per pertanyaan (rentang 1--6) \\
 Relasi pertanyaan--tag & 8.525.257 & Tidak ada pertanyaan tanpa tag \\
 Tautan antar-\emph{thread} (\texttt{PostLinks}) & 6.552.590 & 160.647 berada dalam cakupan SORD; dimuat sebagai 151.094 sisi \\
-\hline
-\end{tabularx}
-\end{table}
+\end{xltabular}
+\endgroup
 
 Analisis eksploratif terhadap kualitas data dan sinyal kepercayaan dilakukan sebelum KG dibangun. Dua temuan berikut relevan bagi implementasi.
 \begin{enumerate}
@@ -231,9 +245,9 @@ Median derajat keluar & 6 & $\geq 1$ & Lulus \\
 
 Gambar~\ref{fig:subgraf-implementasi} memperlihatkan contoh nyata hasil densifikasi pada satu pertanyaan. Pertanyaan \texttt{17239006} (\emph{seed}, di tengah) memiliki satu \emph{accepted answer} yang dicapai satu \emph{hop}, serta tetangga antarpertanyaan yang dihubungkan oleh sisi \texttt{IS\_RELATED\_TO}, \texttt{TAG\_COOCCUR}, dan \texttt{EMBED\_SIM}.
 
-\begin{figure}[!htbp]
+\begin{figure}[!t]
 \centering
-\includegraphics[width=\textwidth]{images/bab4_hasil_densifikasi.png}
+\includegraphics[width=\textwidth,trim=0 0 0 0,clip]{images/bab4_hasil_densifikasi.png}
 \caption{Contoh subgraf pada \emph{knowledge graph} hasil konstruksi.}
 \label{fig:subgraf-implementasi}
 \end{figure}
@@ -268,7 +282,7 @@ Sisi \texttt{EMBED\_SIM} & 10.141.497 & Densifikasi; bobot 0,4 \\
 \subsection{Implementasi Bobot Jawaban}
 \label{subsec:implementasi-bobot-jawaban}
 
-Bobot jawaban $w_{\mathrm{ans}}$ (Persamaan~\eqref{eq:w-ans}) dihitung saat kueri diproses berdasarkan dua informasi, yaitu status \emph{accepted answer} dan skor suara. Status \emph{accepted} diperoleh dari tipe sisi yang menuju simpul \texttt{Answer} (\texttt{HAS\_ACCEPTED\_ANSWER} atau \texttt{HAS\_ANSWER}), sedangkan skor suara diperoleh dari atribut \texttt{score} pada simpul tersebut. Skor suara dinormalisasi menjadi $\mathrm{trust}_A$ dengan Persamaan~\eqref{eq:trust-answer} dan \eqref{eq:normlog}, menggunakan $P_{99}^{A}=46$ yang dihitung dari seluruh 725.795 simpul \texttt{Answer}. Karena $w_{\mathrm{ans}}$ tidak disimpan di dalam graf, definisinya dapat diganti antarkonfigurasi tanpa membangun ulang graf.
+Bobot jawaban $w_{\mathrm{ans}}$ (Persamaan~\eqref{eq:w-ans}) dihitung saat kueri diproses berdasarkan dua informasi, yaitu status \emph{accepted answer} dan skor suara. Status \emph{accepted} diperoleh dari tipe sisi yang menuju simpul \texttt{Answer} (\texttt{HAS\_ACCEPTED\_ANSWER} atau \texttt{HAS\_ANSWER}), sedangkan skor suara diperoleh dari atribut \texttt{score} pada simpul tersebut. Skor suara dinormalisasi menjadi $s_A$ dengan Persamaan~\eqref{eq:trust-answer} dan \eqref{eq:normlog}, menggunakan $P_{99}^{A}=46$ yang dihitung dari seluruh 725.795 simpul \texttt{Answer}. Karena $w_{\mathrm{ans}}$ tidak disimpan di dalam graf, definisinya dapat diganti antarkonfigurasi tanpa membangun ulang graf.
 
 Konfigurasi B-Acc dan C-Acc menggunakan definisi bobot yang sama, C-Acc+Vote menambahkan komponen skor suara, sedangkan B-Vec tidak menggunakan bobot jawaban. Tabel~\ref{tab:bobot-jawaban} menunjukkan bobot jawaban pada beberapa nilai skor suara. Pada B-Acc dan C-Acc, bobot hanya bergantung pada status \emph{accepted}. Pada C-Acc+Vote, skor suara ikut menentukan bobot, tetapi jawaban \emph{accepted} selalu berbobot lebih tinggi daripada jawaban non-\emph{accepted}, karena bobot terendah jawaban \emph{accepted} (0,7) masih lebih besar daripada bobot tertinggi jawaban non-\emph{accepted} (0,3).
 
@@ -765,7 +779,7 @@ Jawaban acuan & Jawaban \emph{accepted} \texttt{29902000} (dikecualikan dari \em
 {Seed \texttt{Q24527323} $\xrightarrow{\text{HAS\_ACCEPTED\_ANSWER}}$ \texttt{A24555502} (\emph{graph traversal}, 1 \emph{hop})}
 {UNEXPECTED TOP-LEVEL EXCEPTION: Multiple dex files define}
 {\emph{This can be caused by both your app project and the library project bringing the android-support-v4 jar. If the library project is already bringing this jar as dependency then you'll need to exclude it from your app project classpath.} (242 karakter, utuh)}
-{\emph{Accepted}; skor suara 6; $\mathrm{trust}_A=0{,}505$}
+{\emph{Accepted}; skor suara 6; $=0{,}505$}
 {$w_{qq'}=1$; $w_{\mathrm{ans}}=0{,}7+0{,}3\times 0{,}505=0{,}8516$; $w_{\mathrm{path}}=0{,}8516$}
 {$\mathrm{sim}=0{,}7776$; $\mathrm{sim}_{\mathrm{norm}}=0{,}9958$}
 {$0{,}75\times 0{,}9958+0{,}25\times 0{,}8516=\mathbf{0{,}9598}$}

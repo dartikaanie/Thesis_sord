@@ -5,55 +5,21 @@
 \chapter{PENUTUP}
 \label{chap:penutup}
 
-Bab ini merangkum hasil perancangan, implementasi, dan evaluasi mekanisme pembobotan graf pengetahuan berbasis penilaian pengguna yang telah diuraikan pada Bab~\ref{chap:analisis-desain}, Bab~\ref{chap:implementasi}, dan Bab~\ref{chap:evaluasi}. Pembahasan terdiri atas dua bagian. Bagian kesimpulan memuat jawaban atas pertanyaan penelitian dan rumusan masalah, temuan pendukung, kontribusi, prinsip desain, serta keterbatasan penelitian. Bagian saran memuat arah pengembangan untuk penelitian selanjutnya.
+Bab ini merangkum hasil perancangan, implementasi, dan evaluasi mekanisme pembobotan graf pengetahuan berbasis penilaian pengguna yang telah diuraikan pada Bab~\ref{chap:analisis-desain}, Bab~\ref{chap:implementasi}, dan Bab~\ref{chap:evaluasi}. Pembahasan terdiri atas dua bagian. Bagian kesimpulan memuat capaian penelitian, kontribusi, prinsip desain, serta keterbatasan penelitian. Bagian saran memuat arah pengembangan untuk penelitian selanjutnya.
 
 \section{Kesimpulan}
 \label{sec:kesimpulan}
 
-Penelitian ini mengembangkan mekanisme pembobotan graf pengetahuan pada GraphRAG yang memodelkan penilaian pengguna, yaitu status \emph{accepted answer} dan skor suara, sebagai bobot keandalan, dan menguji pengaruhnya terhadap halusinasi LLM dengan data Stack Overflow (SORD) sebagai studi kasus. Kesimpulan berikut berlaku pada sampel uji 384 pertanyaan, satu model generatif, satu \emph{run} per konfigurasi, dan label dari panel tiga \emph{judge}. Selisih yang dilaporkan bersifat deskriptif karena tidak diuji secara statistik. Dengan \texttt{ABSTAIN} dikeluarkan dari penyebut, \emph{hallucination rate} (HR) adalah 25,8\% (A), 24,8\% (B-Vec), 19,4\% (B-Acc), 18,8\% (C-Acc), dan 17,0\% (C-Acc+Vote).
+Penelitian ini telah berhasil mengembangkan mekanisme pembobotan graf pengetahuan berbasis penilaian pengguna, yaitu status \emph{accepted answer} dan skor suara, serta mengintegrasikannya ke dalam pengambilan konteks GraphRAG. Hasilnya, pada 384 pertanyaan uji, \emph{hallucination rate} (HR) GraphRAG berbobot, yaitu 18,8\% (C-Acc) dan 17,0\% (C-Acc+Vote), lebih rendah daripada LLM murni (25,8\%) dan RAG konvensional (24,8\%). Dengan demikian, tujuan penelitian untuk mengembangkan mekanisme tersebut dan mengukur pengaruhnya terhadap halusinasi tercapai. H1 didukung secara deskriptif terhadap RAG konvensional pada HR maupun \emph{failure rate} (FR), sedangkan terhadap LLM murni hanya pada HR.
 
-\subsection{Jawaban atas Pertanyaan Penelitian}
-\label{subsec:jawaban-rq}
-
-\subsubsection*{RQ1. Bagaimana merepresentasikan penilaian pengguna, berupa skor suara dan penanda jawaban yang diterima, sebagai bobot keandalan pada graf pengetahuan?}
-
-Penilaian pengguna disimpan pada graf sebagai atribut skor suara dan status \emph{accepted} pada simpul \texttt{Answer}, dan status \emph{accepted} juga menjadi tipe sisi tersendiri. Bobot jawaban $w_{\mathrm{ans}}$ diturunkan dari kedua sinyal tersebut saat kueri diproses tanpa disimpan pada graf, sehingga definisinya dapat diganti tanpa membangun ulang graf. Skor suara dinormalisasi secara logaritmik terhadap persentil ke-99 skor jawaban agar jawaban dengan suara sangat tinggi tidak mendominasi. Bobot dibentuk dalam dua skema, yaitu hanya \emph{accepted} (Acc) dan \emph{accepted} ditambah skor suara (Acc+Vote). Graf dibangun dari seluruh populasi SORD dan didensifikasi dengan sisi turunan (\texttt{TAG\_COOCCUR} dan \texttt{EMBED\_SIM}) karena graf struktural sangat jarang. Dengan demikian, RQ1 terjawab melalui rancangan dan implementasi, sedangkan pengaruh bobot tersebut dibahas pada RQ3 sampai RQ5.
-
-\subsubsection*{RQ2. Bagaimana bobot keandalan tersebut diintegrasikan ke dalam proses pengambilan konteks GraphRAG sehingga konteks yang diberikan kepada LLM mempertimbangkan keandalan sumber?}
-
-Bobot diintegrasikan melalui mekanisme pengambilan konteks tiga tahap, yaitu \emph{entity anchoring} tingkat jawaban, penelusuran graf hingga dua \emph{hop}, dan \emph{semantic expansion}. Setiap kandidat memperoleh bobot jalur $w_{\mathrm{path}}$, kemudian diurutkan dengan skor akhir $(1-\alpha)\,\mathrm{sim}_{\mathrm{norm}}+\alpha\,w_{\mathrm{path}}$, dan lima konteks teratas diberikan kepada LLM. Nilai $\alpha=0{,}25$ dipilih pada himpunan pengembangan. Bobot terbukti mengubah pemilihan konteks. Pada $\alpha=0$, lima konteks teratas C-Acc dan C-Acc+Vote identik dengan B-Vec pada seluruh 384 pertanyaan, sedangkan pada $\alpha=0{,}25$ konteks berubah pada 354 pertanyaan (C-Acc) dan 364 pertanyaan (C-Acc+Vote). Proporsi item \emph{accepted} pada konteks juga naik dari 38,1\% (B-Vec) menjadi 77,9\% (C-Acc) dan 74,3\% (C-Acc+Vote). Konfigurasi B-Acc ditambahkan sebagai kontrol yang menerapkan bobot \emph{accepted} yang sama pada pemeringkatan vektor tanpa graf.
-
-Seluruh konfigurasi berkonteks menggunakan struktur \emph{prompt}, instruksi \emph{grounding}, kewajiban kutipan, dan validasi kutipan yang sama. Tidak ditemukan konteks atau kutipan dari \emph{thread} uji pada keempat konfigurasi tersebut (NF5), dan variabel kontrol antarkonfigurasi identik (NF6). Namun, kebutuhan NF2 tidak terpenuhi karena hanya 81,2\% (C-Acc) dan 82,7\% (C-Acc+Vote) jawaban bukan \texttt{ABSTAIN} yang memuat kutipan valid. Jadi integrasi berhasil pada sisi pengambilan konteks, tetapi kepatuhan \emph{generator} terhadap kewajiban kutipan belum memadai.
-
-\subsubsection*{RQ3. Seberapa besar perbedaan laju halusinasi antara LLM murni, RAG konvensional, dan GraphRAG berbobot penilaian pengguna?}
-
-Terhadap RAG konvensional (B-Vec, 24,8\%), HR C-Acc lebih rendah 5,9\% dan HR C-Acc+Vote lebih rendah 7,8\%. Terhadap LLM murni (A, 25,8\%), HR C-Acc lebih rendah 7,0\% dan HR C-Acc+Vote lebih rendah 8,8\%. Arah HR terhadap A dan B-Vec tetap sama pada ketiga kali penilaian. Perbandingan terhadap B-Vec juga searah pada \emph{failure rate} (FR) Jika \texttt{ABSTAIN} dihitung sebagai kegagalan, FR kedua konfigurasi C (32,6\% dan 31,3\%) lebih tinggi daripada A (25,8\%) karena A tidak pernah menolak menjawab. Pada himpunan bersama $\mathcal{S}$ ($n{=}273$), selisih HR terhadap A mengecil menjadi $-1{,}8\%$ dan $-4{,}0\%$.
-
-RAG vektor biasa hampir tidak menurunkan HR dibandingkan LLM murni (24,8\% terhadap 25,8\%), dan pada $\mathcal{S}$ justru lebih tinggi (25,3\% terhadap 22,0\%). Nilai tambahnya terletak pada konteks yang dapat dikutip dan kemampuan menolak menjawab (\texttt{ABSTAIN} pada 20,1\% pertanyaan). Dengan demikian, H1 didukung secara deskriptif terhadap B-Vec pada HR maupun FR, dan terhadap A hanya pada HR.
-
-\subsubsection*{RQ4. Seberapa besar kontribusi pembobotan penilaian pengguna terhadap perbedaan laju halusinasi dibandingkan RAG konvensional?}
-
-Pada pengujian utama, pembobotan \emph{accepted answer} pada pemeringkatan ulang vektor (B-Acc terhadap B-Vec) memberikan HR 5,4\% lebih rendah (4,4\% pada $\mathcal{S}$), tanpa disertai kenaikan penolakan menjawab. C-Acc lebih rendah 5,9\% daripada B-Vec. Penambahan mekanisme berbasis graf (C-Acc terhadap B-Acc) hanya berselisih 0,6\% (0,7\% pada $\mathcal{S}$), sehingga sebagian besar selisih C-Acc terhadap B-Vec sudah tercapai oleh B-Acc. Pada tiga kali penilaian, arah selisih B-Acc dan C-Acc terhadap B-Vec tetap sama, tetapi besarnya berkisar 0,9--5,4\% (B-Acc) dan 1,4--5,9\% (C-Acc). Ketiga \emph{judge} searah dengan panel untuk B-Acc terhadap B-Vec.
-
-Selisih C-Acc terhadap B-Acc mencerminkan seluruh mekanisme pengambilan konteks berbasis graf, yaitu penelusuran graf, \emph{semantic expansion}, dan \emph{pool} kandidat yang lebih luas, bukan struktur graf saja. Dari item konteks C-Acc yang berbeda dari B-Vec, 88,6\% merupakan jawaban \emph{accepted} dari pertanyaan \emph{seed} melalui satu \emph{hop}. Jawaban jenis ini secara prinsip juga dapat diperoleh melalui penggabungan tabel, tetapi konfigurasi eksploratif Join (HR 21,7\%) tidak menghasilkan HR yang sama dengan C-Acc (18,8\%), sehingga kesetaraan keduanya tidak ditunjukkan.
-
-Dari B-Vec ke B-Acc dan C-Acc, HR yang lebih rendah berjalan bersama proporsi item \emph{accepted} yang lebih tinggi pada konteks (38,1\%, 56,6\%, dan 77,9\%), dan selisihnya terutama berasal dari halusinasi penuh. Namun, pola ini tidak berlaku pada C-Acc+Vote, yang memiliki item \emph{accepted} lebih sedikit daripada C-Acc (74,3\%) tetapi HR lebih rendah. Peran jawaban \emph{accepted} juga belum dapat dipisahkan dari perubahan isi dan urutan konteks. Dengan demikian, kontribusi pembobotan terlihat sebagai pola deskriptif, sedangkan manfaat tambahan mekanisme berbasis graf di atas pemeringkatan vektor berbobot belum terbukti pada data ini.
-
-\subsubsection*{RQ5. Apakah penambahan sinyal penilaian kedua pada bobot memberikan perbedaan laju halusinasi dibandingkan bobot dengan satu sinyal penilaian?}
-
-Pada label panel, HR C-Acc+Vote lebih rendah 1,8\% daripada C-Acc (2,2\% pada $\mathcal{S}$). Dengan demikian, pengaruh penambahan skor suara terhadap halusinasi tidak terlalu signifikan.
-
-\subsubsection*{Jawaban atas Rumusan Masalah Utama}
-
-Mekanisme pembobotan graf pengetahuan berbasis penilaian pengguna dikembangkan dengan menurunkan bobot jawaban dari status \emph{accepted} dan skor suara, menggabungkannya dengan bobot sisi antarpertanyaan menjadi bobot jalur, serta memadukan bobot jalur dengan kemiripan semantik dalam pemeringkatan konteks. Pada studi kasus ini, konfigurasi GraphRAG berbobot memiliki HR yang lebih rendah daripada LLM murni dan RAG konvensional. Hasil terhadap LLM murni bergantung pada perlakuan \texttt{ABSTAIN}, dan sebagian besar selisih terhadap RAG konvensional sudah muncul pada pembobotan tanpa graf.
-
-\subsection{Kesimpulan Pendukung}
-\label{subsec:kesimpulan-pendukung}
-
+Capaian tersebut disertai beberapa catatan berikut.
 \begin{enumerate}
-    \item \textbf{Metrik pendukung.} Relevansi konteks konfigurasi berbobot (0,317 sampai 0,336) lebih rendah daripada B-Vec (0,342), sehingga HR yang lebih rendah tidak disertai konteks yang lebih relevan terhadap pertanyaan. \emph{Faithfulness} pada label panel juga lebih rendah (57,2 sampai 59,5\% terhadap 61,3\%).
-    \item \textbf{Kebutuhan nonfungsional.} NF3, NF5, dan NF6 terpenuhi. NF4 terpenuhi pada B-Acc dan C-Acc, tetapi tidak pada C-Acc+Vote. NF2 tidak terpenuhi pada kedua konfigurasi C. NF1 terpenuhi secara numerik, dengan catatan bahwa perbandingan terhadap A bergantung pada perlakuan \texttt{ABSTAIN}.
+    \item Pembobotan \emph{accepted answer} tanpa graf (B-Acc, HR 19,4\%) sudah menghasilkan HR 5,4\% lebih rendah daripada RAG konvensional. Mekanisme berbasis graf hanya menambah selisih 0,6\%, sehingga manfaat tambahannya belum terbukti.
+    \item Penambahan skor suara menghasilkan HR 1,8\% lebih rendah, sehingga pengaruhnya tidak terlalu signifikan secara deskriptif.
+    \item NF3, NF5, dan NF6 terpenuhi. NF4 terpenuhi pada B-Acc dan C-Acc, tetapi tidak pada C-Acc+Vote. NF2 tidak terpenuhi pada keempat konfigurasi berkonteks (81,2--83,7\%). NF1 terpenuhi secara numerik, dengan perbandingan terhadap LLM murni bergantung pada perlakuan \texttt{ABSTAIN}.
 \end{enumerate}
+
+Kesimpulan ini berlaku pada satu studi kasus, satu model generatif, satu kali pembangkitan jawaban per konfigurasi, dan penilaian panel \emph{LLM-as-a-Judge}. Selisih yang dilaporkan bersifat deskriptif karena tidak diuji secara statistik.
 
 \subsection{Kontribusi}
 \label{subsec:kontribusi}
@@ -115,7 +81,7 @@ Saran untuk penelitian selanjutnya adalah sebagai berikut.
     \item Menguji sensitivitas $\alpha$, $w_{\mathrm{acc}}$, dan $w_{\mathrm{vote}}$ pada lebih banyak nilai, serta menjalankan pemeringkatan ulang vektor dengan skor suara tanpa graf untuk menilai pengaruh sinyal kedua (RQ5).
     \item Memisahkan komponen mekanisme berbasis graf, yaitu penelusuran graf, \emph{semantic expansion}, dan \emph{pool} kandidat, satu per satu agar kontribusi struktur graf dapat dinilai terpisah (RQ4).
     \item Menambahkan pembanding LLM murni dengan instruksi penolakan menjawab yang setara, agar pengaruh konteks dapat dipisahkan dari pengaruh instruksi.
-    \item Memperbaiki kepatuhan \emph{generator} terhadap instruksi mengutip, misalnya dengan format keluaran terstruktur atau verifikasi kutipan setelah generasi, karena NF2 tidak terpenuhi pada kedua konfigurasi C.
+    \item Memperbaiki kepatuhan \emph{generator} terhadap instruksi mengutip, misalnya dengan format keluaran terstruktur atau verifikasi kutipan setelah generasi, karena NF2 tidak terpenuhi pada keempat konfigurasi berkonteks.
     \item Memperkaya relasi antarpertanyaan agar penelusuran multi-\emph{hop} berkontribusi, mengingat sebagian besar konteks C-Acc berasal dari pencarian awal atau satu \emph{hop}.
     \item Mempertimbangkan bobot yang memperhitungkan kemiripan pertanyaan asal dengan pertanyaan uji, karena status \emph{accepted} menandai jawaban yang diterima untuk pertanyaan asalnya dan relevansi konteks konfigurasi berbobot lebih rendah daripada B-Vec.
     \item Menguji mekanisme pembobotan pada pertanyaan tanpa jawaban \emph{accepted}, serta pada sumber pengetahuan dan model generatif lain yang memenuhi syarat penerapan pada Subbab~\ref{sec:ruang-lingkup}.

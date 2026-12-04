@@ -31,7 +31,7 @@ Gambar~\ref{fig:arsitektur-decoder-only} menunjukkan arsitektur \emph{decoder-on
 \begin{figure}[!htbp]
     \centering
     \includegraphics[width=\linewidth]{images/arsitektur-decoder-only.png}
-    \caption[Arsitektur decoder-only Transformer]{Arsitektur \emph{decoder-only Transformer}. Diadaptasi dari \textcite{Park2026}, Gambar~2.}
+    \caption[Arsitektur decoder-only Transformer]{Arsitektur \emph{decoder-only Transformer}. Diadaptasi dari \textcite{Park2026}.}
     \label{fig:arsitektur-decoder-only}
 \end{figure}
 
@@ -43,7 +43,7 @@ Proses pembangkitan jawaban pada LLM terdiri atas dua tahap, yaitu \emph{prefill
 \begin{figure}[!htbp]
     \centering
     \includegraphics[width=\linewidth]{images/alur-inferensi-llm.png}
-    \caption[Alur inferensi LLM]{Alur inferensi LLM melalui tahap \emph{prefill} dan \emph{decode}. Diadaptasi dari \textcite{Park2026}, Gambar~4.}
+    \caption[Alur inferensi LLM]{Alur inferensi LLM melalui tahap \emph{prefill} dan \emph{decode}. Diadaptasi dari \textcite{Park2026}.}
     \label{fig:alur-inferensi-llm}
 \end{figure}
 
@@ -63,9 +63,9 @@ Dengan demikian, keterbatasan pengetahuan parametrik dan mekanisme pembangkitan 
 Halusinasi merupakan fenomena ketika LLM menghasilkan informasi yang tidak sesuai dengan fakta atau menyimpang dari konteks masukan \autocite{Ji2023,Huang2025}. \textcite{Huang2025} membedakan halusinasi menjadi dua jenis, yaitu:
 
 \begin{enumerate}
-    \item \textbf{Halusinasi faktualitas} (\emph{factuality hallucination}), yaitu keluaran yang tidak sesuai dengan fakta yang dapat diverifikasi. 
+    \item Halusinasi faktualitas (\emph{factuality hallucination}), yaitu keluaran yang tidak sesuai dengan fakta yang dapat diverifikasi. 
 
-    \item \textbf{Halusinasi kesetiaan} (\emph{faithfulness hallucination}), yaitu keluaran yang tidak sesuai dengan instruksi, konteks masukan, atau bagian jawaban sebelumnya. 
+    \item Halusinasi kesetiaan (\emph{faithfulness hallucination}), yaitu keluaran yang tidak sesuai dengan instruksi, konteks masukan, atau bagian jawaban sebelumnya. 
 \end{enumerate}
 
 Kedua jenis halusinasi tersebut memiliki fokus yang berbeda. Jawaban yang sesuai dengan sumber informasi dapat dinilai setia terhadap konteks, tetapi salah secara faktual. Pembedaan ini digunakan kembali pada Subbab~\ref{sec:evaluasi}.
@@ -75,18 +75,18 @@ Kedua jenis halusinasi tersebut memiliki fokus yang berbeda. Jawaban yang sesuai
 Menurut \textcite{Huang2025}, halusinasi dapat dipengaruhi oleh tiga aspek utama, yaitu:
 
 \begin{enumerate}
-    \item \textbf{Data latih.} Keterbatasan cakupan, kualitas, dan kebaruan data latih dapat menyebabkan pengetahuan parametrik yang tidak lengkap atau keliru \autocite{Huang2025,Kandpal2023}.
+    \item Data latih. Keterbatasan cakupan, kualitas, dan kebaruan data latih dapat menyebabkan pengetahuan parametrik yang tidak lengkap atau keliru \autocite{Huang2025,Kandpal2023}.
 
-    \item \textbf{Pelatihan.} Tujuan pelatihan awal berfokus pada prediksi token berikutnya, bukan secara langsung pada verifikasi kebenaran fakta. Selain itu, skema evaluasi yang lebih menghargai jawaban benar daripada pengakuan ketidaktahuan dapat mendorong model untuk menebak \autocite{Huang2025,Kalai2025}.
+    \item Pelatihan. Tujuan pelatihan awal berfokus pada prediksi token berikutnya, bukan secara langsung pada verifikasi kebenaran fakta. Selain itu, skema evaluasi yang lebih menghargai jawaban benar daripada pengakuan ketidaktahuan dapat mendorong model untuk menebak \autocite{Huang2025,Kalai2025}.
 
-    \item \textbf{Inferensi.} Token yang telah dihasilkan menjadi bagian dari konteks untuk memprediksi token berikutnya. Akibatnya, kesalahan pada awal pembangkitan jawaban dapat memengaruhi dan memperluas kesalahan pada bagian berikutnya \autocite{Huang2025}.
+    \item Inferensi. Token yang telah dihasilkan menjadi bagian dari konteks untuk memprediksi token berikutnya. Akibatnya, kesalahan pada awal pembangkitan jawaban dapat memengaruhi dan memperluas kesalahan pada bagian berikutnya \autocite{Huang2025}.
 \end{enumerate}
 
 Dari perspektif arsitektur, \textcite{YuMechanistic2024} mengidentifikasi dua mekanisme terjadinya halusinasi faktual pada model Llama-2, Pythia, dan GPT-J. Kedua mekanisme tersebut berkaitan dengan peran MLP dan \emph{attention heads} dalam memanfaatkan pengetahuan parametrik.
 \begin{enumerate}
-    \item \textbf{Kegagalan pengayaan pengetahuan} (\emph{knowledge enrichment hallucination}), yaitu kegagalan MLP pada lapisan awal hingga menengah dalam membentuk representasi pengetahuan yang memadai mengenai subjek yang ditanyakan. Akibatnya, informasi yang dibutuhkan untuk menghasilkan jawaban faktual tidak terwakili secara memadai.
+    \item Kegagalan pengayaan pengetahuan (\emph{knowledge enrichment hallucination}), yaitu kegagalan MLP pada lapisan awal hingga menengah dalam membentuk representasi pengetahuan yang memadai mengenai subjek yang ditanyakan. Akibatnya, informasi yang dibutuhkan untuk menghasilkan jawaban faktual tidak terwakili secara memadai.
 
-    \item \textbf{Kegagalan ekstraksi jawaban} (\emph{answer extraction hallucination}), yaitu kegagalan \emph{attention heads} pada lapisan menengah hingga akhir dalam memilih informasi yang sesuai, meskipun representasi pengetahuan yang relevan tersedia.
+    \item Kegagalan ekstraksi jawaban (\emph{answer extraction hallucination}), yaitu kegagalan \emph{attention heads} pada lapisan menengah hingga akhir dalam memilih informasi yang sesuai, meskipun representasi pengetahuan yang relevan tersedia.
 \end{enumerate}
 
 Temuan tersebut menunjukkan bahwa halusinasi tidak hanya disebabkan oleh keterbatasan pengetahuan parametrik, tetapi juga dapat terjadi ketika model gagal memanfaatkan pengetahuan yang telah dimilikinya. Selain itu, mekanisme pembangkitan jawaban berdasarkan probabilitas token tidak secara langsung memverifikasi kebenaran informasi yang dihasilkan. Berbagai pendekatan untuk mengurangi halusinasi dibahas pada Subbab~\ref{sec:mitigasi}.
@@ -158,9 +158,9 @@ Bergantung pada mutu indikator keandalan \\
 
 RAG menggabungkan pencarian dokumen dengan pembangkitan jawaban oleh LLM \autocite{Lewis2020}. Alur dasarnya terdiri atas tiga tahap \autocite{Vizniuk2024, Kamalipour2026}.
 \begin{enumerate}
-  \item \textbf{Pengindeksan.} Dokumen dipecah menjadi potongan teks, diubah menjadi vektor (\emph{embedding}), lalu disimpan.
-  \item \textbf{Pengambilan (\emph{retrieval}).} Pertanyaan diubah menjadi vektor dengan cara yang sama, lalu potongan teks yang paling mirip diambil.
-  \item \textbf{Generasi.} Potongan teks yang diambil dimasukkan ke dalam \emph{prompt} bersama pertanyaan, kemudian LLM menjawab berdasarkan konteks tersebut.
+  \item Pengindeksan. Dokumen dipecah menjadi potongan teks, diubah menjadi vektor (\emph{embedding}), lalu disimpan.
+  \item Pengambilan (\emph{retrieval}). Pertanyaan diubah menjadi vektor dengan cara yang sama, lalu potongan teks yang paling mirip diambil.
+  \item Generasi. Potongan teks yang diambil dimasukkan ke dalam \emph{prompt} bersama pertanyaan, kemudian LLM menjawab berdasarkan konteks tersebut.
 \end{enumerate}
 \textcite{Kamalipour2026} merinci alur ini menjadi empat tahap, yaitu pengindeksan, pengambilan, fusi, dan generasi, sebagaimana ditunjukkan pada Gambar~\ref{fig:taksonomi-rag}. Tahap fusi mengolah hasil pengambilan sebelum diberikan kepada LLM, misalnya melalui penyaringan dan pemeringkatan ulang.
 
@@ -179,9 +179,9 @@ Pencarian vektor mengukur kemiripan makna antara pertanyaan dan dokumen, umumnya
 
 RAG dapat mengurangi halusinasi, tetapi memiliki beberapa keterbatasan berikut.
 \begin{itemize}
-  \item \textbf{Kemiripan tidak sama dengan kebenaran.} Potongan teks yang mirip secara makna belum tentu benar atau sesuai dengan konteks pertanyaan \autocite{Kamalipour2026}.
-  \item \textbf{Hubungan antardokumen tidak dimanfaatkan.} Potongan teks diperlakukan sebagai unit yang berdiri sendiri, sehingga informasi yang tersebar di beberapa dokumen sulit dikumpulkan \autocite{YizhengHuang2026, Zhu2026}.
-  \item \textbf{Keandalan sumber tidak dibedakan.} Mutu, kemutakhiran, dan cakupan sumber eksternal berbeda-beda \autocite{WangXL2026}, dan informasi yang keliru atau usang dapat meningkatkan risiko halusinasi \autocite{Huang2025}. Keandalan dan keberlanjutan data juga masih menjadi tantangan \autocite{Yang2025}.
+  \item Kemiripan tidak sama dengan kebenaran. Potongan teks yang mirip secara makna belum tentu benar atau sesuai dengan konteks pertanyaan \autocite{Kamalipour2026}.
+  \item Hubungan antardokumen tidak dimanfaatkan. Potongan teks diperlakukan sebagai unit yang berdiri sendiri, sehingga informasi yang tersebar di beberapa dokumen sulit dikumpulkan \autocite{YizhengHuang2026, Zhu2026}.
+  \item Keandalan sumber tidak dibedakan. Mutu, kemutakhiran, dan cakupan sumber eksternal berbeda-beda \autocite{WangXL2026}, dan informasi yang keliru atau usang dapat meningkatkan risiko halusinasi \autocite{Huang2025}. Keandalan dan keberlanjutan data juga masih menjadi tantangan \autocite{Yang2025}.
 \end{itemize}
 Keterbatasan kedua ditangani oleh \emph{GraphRAG} (Subbab~\ref{sec:graphrag}), sedangkan keterbatasan ketiga menjadi fokus penelitian ini.
 
@@ -317,9 +317,9 @@ Stack Overflow \\
 
 Stack Overflow adalah platform tanya jawab pemrograman. Pengetahuan disusun dalam utas: satu pertanyaan, satu atau lebih jawaban, komentar, \emph{tag}, dan tautan ke posting lain \autocite{Kleybolte2026}. Komunitas memberi dua penilaian atas jawaban:
 \begin{itemize}
-  \item \textbf{skor jawaban}, yaitu selisih \emph{upvote} dan \emph{downvote}
+  \item skor jawaban, yaitu selisih \emph{upvote} dan \emph{downvote}
 dari pengguna lain;
-  \item \textbf{jawaban yang diterima} (\emph{accepted answer}), yaitu jawaban
+  \item jawaban yang diterima (\emph{accepted answer}), yaitu jawaban
 yang ditandai oleh penanya sebagai solusi.
 \end{itemize}
 Kedua sinyal ini tersedia secara alami di platform dan tidak perlu dibuat atau disimulasikan.
@@ -415,13 +415,13 @@ Cara yang disarankan adalah menggunakan beberapa penilai dari keluarga model yan
 Dalam evaluasi halusinasi, \emph{LLM-as-a-Judge} digunakan sebagai instrumen untuk mengidentifikasi kesalahan faktual pada jawaban LLM. Namun, instrumen ini memiliki keterbatasan berupa kesalahan klasifikasi, inkonsistensi penilaian, serta perbedaan kemampuan dan bias antarmodel \autocite{HaldarHockenmaier2025,KumarRathoreMoitra2026,Zhang2026JudgeBias}. Oleh karena itu, diperlukan pemeriksaan terhadap validitas, reliabilitas, dan ketahanan hasil evaluasi terhadap pemilihan model penilai. Beberapa pendekatan yang dapat digunakan adalah sebagai berikut.
 
 \begin{enumerate}
-    \item \textbf{\emph{Controlled Hallucination Injection} (Injeksi Halusinasi Terkontrol).}
+    \item \emph{Controlled Hallucination Injection} (Injeksi Halusinasi Terkontrol).
 
     Pendekatan ini menguji kemampuan penilai dalam mendeteksi kesalahan faktual melalui penyisipan informasi yang sengaja dibuat keliru. \textcite{SelvamGhosh2026} mengembangkan \emph{Eval-Pair Matrix} dengan menyisipkan kontradiksi terkontrol ke dalam sumber pengetahuan RAG. Jawaban yang dihasilkan berdasarkan sumber yang telah dimodifikasi kemudian dievaluasi menggunakan sumber asli sebagai acuan.
 
     Apabila label acuan dapat diverifikasi secara independen, ketepatan penilai dapat diukur menggunakan sensitivitas, spesifisitas, akurasi, presisi, dan \emph{F1-score}. Sensitivitas mengukur kemampuan mendeteksi jawaban yang mengandung halusinasi, sedangkan spesifisitas mengukur kemampuan mengenali jawaban yang tidak mengandung halusinasi. Namun, hasil pengujian terbatas pada karakteristik kesalahan yang disisipkan dan belum tentu merepresentasikan halusinasi yang muncul secara alami.
 
-    \item \textbf{\emph{Inter-Judge Agreement} (Kesepakatan Antarpenilai).}
+    \item \emph{Inter-Judge Agreement} (Kesepakatan Antarpenilai).
 
     Pendekatan ini mengukur reliabilitas antarpenilai (\emph{inter-rater reliability}), yaitu tingkat kesepakatan beberapa model dalam mengevaluasi objek yang sama. Pengukuran dapat dilakukan menggunakan persentase kesepakatan (\emph{percentage agreement}), kappa Cohen \autocite{Cohen1960}, kappa Fleiss \autocite{Fleiss1971}, alfa Krippendorff \autocite{Krippendorff2011}, atau AC1 Gwet \autocite{Gwet2008}. Berbeda dengan persentase kesepakatan, koefisien tersebut mempertimbangkan kesepakatan yang dapat terjadi secara kebetulan. \textcite{BadshahSajjad2025} menggunakan persentase kesepakatan, kappa Cohen, dan kappa Fleiss untuk mengukur reliabilitas LLM sebagai penilai pada tugas tanya jawab terbuka. Sementara itu, \textcite{Williams2026} menggunakan kappa Cohen dan alfa Krippendorff untuk mengukur kesepakatan antarmodel LLM maupun antara LLM dan penilai manusia.
 
@@ -447,13 +447,13 @@ Dalam evaluasi halusinasi, \emph{LLM-as-a-Judge} digunakan sebagai instrumen unt
 
     Dalam evaluasi berbasis panel LLM, kappa Cohen digunakan untuk mengukur kesepakatan setiap pasangan penilai, sedangkan alfa Krippendorff digunakan untuk mengukur kesepakatan seluruh penilai secara kolektif. Kedua koefisien mengukur reliabilitas penilaian, bukan ketepatan penilaian terhadap label acuan.
 
-    \item \textbf{\emph{Test-Retest Consistency} (Konsistensi Penilaian Berulang).}
+    \item \emph{Test-Retest Consistency} (Konsistensi Penilaian Berulang).
 
     Pendekatan ini mengukur reliabilitas suatu penilai (\emph{intra-rater reliability}) dalam mengevaluasi objek yang sama secara berulang. Pemeriksaan diperlukan karena LLM dapat menghasilkan keputusan yang berbeda meskipun menggunakan masukan dan konfigurasi yang sama, termasuk ketika parameter \emph{temperature} ditetapkan pada nol \autocite{HaldarHockenmaier2025,KumarRathoreMoitra2026}. Konsistensi penilaian juga dikaji oleh \textcite{Feng2025SAGE} melalui pendekatan SAGE pada evaluasi berpasangan.
 
     Konsistensi dapat diukur menggunakan persentase kesepakatan antarulangan, koefisien kesepakatan, proporsi perubahan label (\emph{label flip rate}), dan variasi hasil evaluasi agregat. Konsistensi yang tinggi menunjukkan keterulangan penilaian yang baik, tetapi tidak menjamin ketepatan hasil penilaian.
 
-    \item \textbf{\emph{Judge Sensitivity Analysis} (Analisis Sensitivitas terhadap Penilai).}
+    \item \emph{Judge Sensitivity Analysis} (Analisis Sensitivitas terhadap Penilai).
 
     Pendekatan ini menguji ketahanan (\emph{robustness}) hasil evaluasi terhadap perubahan model penilai atau komposisi panel. \textcite{Verga2024PoLL} memperkenalkan \emph{Panel of LLM Evaluators} (PoLL) untuk mengurangi ketergantungan hasil evaluasi pada satu model penilai. Sementara itu, \textcite{Zhang2026JudgeBias} mengusulkan agregasi berbobot untuk mengurangi pengaruh bias antarmodel.
 
@@ -462,24 +462,25 @@ Dalam evaluasi halusinasi, \emph{LLM-as-a-Judge} digunakan sebagai instrumen unt
 
 Tabel~\ref{tab:validasi-llm-judge} merangkum aspek dan mekanisme pengujian dari keempat pendekatan tersebut.
 
-\begin{table}[htbp]
-    \centering
-    \small
-    \caption{Pendekatan Pemeriksaan \emph{LLM-as-a-Judge}}
-    \label{tab:validasi-llm-judge}
-    \begin{tabular}{@{}p{0.24\linewidth}p{0.23\linewidth}p{0.45\linewidth}@{}}
-        \hline
-        \textbf{Pendekatan} & \textbf{Aspek yang Diperiksa} & \textbf{Mekanisme Pengujian} \\
-        \hline
-        Injeksi halusinasi terkontrol & Validitas penilai & Membandingkan hasil penilaian dengan label acuan independen \autocite{SelvamGhosh2026}. \\
-        \addlinespace[2pt]
-        Kesepakatan antarpenilai & Reliabilitas antarpenilai & Mengukur kesepakatan beberapa penilai terhadap objek yang sama \autocite{BadshahSajjad2025,Williams2026}. \\
-        \addlinespace[2pt]
-        Konsistensi penilaian berulang & Reliabilitas penilaian berulang & Mengukur konsistensi hasil penilaian pada beberapa pengulangan \autocite{HaldarHockenmaier2025,KumarRathoreMoitra2026}. \\
-        \addlinespace[2pt]
-        Analisis sensitivitas terhadap penilai & Ketahanan hasil evaluasi & Memeriksa perubahan hasil evaluasi terhadap variasi model penilai atau komposisi panel \autocite{Verga2024PoLL,Zhang2026JudgeBias}. \\
-        \hline
-    \end{tabular}
+\begin{table}[!htbp]
+\centering
+\small
+\caption{Pendekatan pemeriksaan \emph{LLM-as-a-Judge}}
+\label{tab:validasi-llm-judge}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{3.2cm}|>{\raggedright\arraybackslash}p{3.0cm}|>{\raggedright\arraybackslash}X|}
+\hline
+\textbf{Pendekatan} & \textbf{Aspek yang diperiksa} & \textbf{Mekanisme pengujian} \\
+\hline
+Injeksi halusinasi terkontrol & Validitas penilai & Membandingkan hasil penilaian dengan label acuan independen \autocite{SelvamGhosh2026}. \\
+\hline
+Kesepakatan antarpenilai & Reliabilitas antarpenilai & Mengukur kesepakatan beberapa penilai terhadap objek yang sama \autocite{BadshahSajjad2025,Williams2026}. \\
+\hline
+Konsistensi penilaian berulang & Reliabilitas penilaian berulang & Mengukur konsistensi hasil penilaian pada beberapa pengulangan \autocite{HaldarHockenmaier2025,KumarRathoreMoitra2026}. \\
+\hline
+Analisis sensitivitas terhadap penilai & Ketahanan hasil evaluasi & Memeriksa perubahan hasil evaluasi terhadap variasi model penilai atau komposisi panel \autocite{Verga2024PoLL,Zhang2026JudgeBias}. \\
+\hline
+\end{tabularx}
 \end{table}
 
 Keempat pendekatan tersebut saling melengkapi dalam pemeriksaan \emph{LLM-as-a-Judge}. Injeksi halusinasi terkontrol menguji ketepatan penilaian, kesepakatan antarpenilai dan konsistensi penilaian berulang menguji reliabilitas, sedangkan analisis sensitivitas menguji ketahanan kesimpulan evaluasi terhadap pemilihan penilai.
