@@ -130,7 +130,7 @@ Ruang lingkup penelitian ini mencakup: (1) representasi penilaian pengguna sebag
 
     \item Pengukuran halusinasi dibatasi pada laju halusinasi (\emph{hallucination rate}) dan tidak mencakup dimensi bias, toksisitas, atau kesesuaian gaya bahasa. Penilaian halusinasi dilakukan oleh panel tiga LLM penilai.
 
-    \item Penelitian ini tidak mencakup aspek skalabilitas infrastruktur dan penerapan ke lingkungan produksi. Seluruh eksperimen dilakukan dalam lingkungan penelitian yang terkontrol menggunakan subset data SORD dengan 384 pasang tanya jawab sebagai sampel \emph{benchmark} evaluasi.
+    \item Penelitian ini tidak mencakup aspek skalabilitas infrastruktur dan penerapan ke lingkungan produksi. Seluruh eksperimen dilakukan dalam lingkungan penelitian yang terkontrol. Graf pengetahuan dibangun dari seluruh populasi SORD, sedangkan evaluasi menggunakan 384 pasang tanya jawab sebagai sampel uji.
 
     \item Setiap kondisi dijalankan satu kali dengan parameter bawaan API untuk model generatif, sehingga hasil memuat variasi pengambilan sampel oleh model dan selisih kecil antarkondisi tidak dapat dibedakan dari variasi tersebut.
 
@@ -169,8 +169,7 @@ Penelitian ini menggunakan kerangka \emph{Design Science Research Methodology} (
 
 \begin{enumerate}
     \item \textbf{Identifikasi Masalah dan Motivasi.}
-    
-    Tahap ini dilakukan melalui telaah literatur yang dilengkapi telaah awal terhadap penelitian terkait. Telaah dilakukan untuk mengidentifikasi permasalahan halusinasi LLM, mengkaji pendekatan RAG dan GraphRAG, serta menemukan kesenjangan dalam pemanfaatan penilaian pengguna sebagai dasar pembobotan graf pengetahuan. Literatur yang dikaji mencakup publikasi jurnal dan konferensi di bidang \emph{Natural Language Processing}, \emph{Information Retrieval}, dan graf pengetahuan. Luaran tahap ini adalah rumusan masalah, kesenjangan penelitian, dan hipotesis.
+    Tahap ini dilakukan melalui telaah literatur untuk mengidentifikasi permasalahan halusinasi LLM, mengkaji pendekatan RAG dan GraphRAG, serta menemukan kesenjangan dalam pemanfaatan penilaian pengguna sebagai dasar pembobotan graf pengetahuan.Literatur yang dikaji mencakup publikasi jurnal dan konferensi di bidang \emph{Natural Language Processing}, \emph{Information Retrieval}, dan graf pengetahuan. Luaran tahap ini adalah rumusan masalah, kesenjangan penelitian, dan hipotesis.
 
     \item \textbf{Pendefinisian Tujuan Solusi.}
 
@@ -236,11 +235,10 @@ Bagian ini menjelaskan gambaran umum isi dari setiap bab dalam laporan tesis. Ad
 
 
     \item \textbf{Bab IV - Implementasi}\\
-     Bab ini memaparkan proses implementasi mekanisme pembobotan, mencakup: implementasi konstruksi graf pengetahuan berbobot, implementasi integrasi bobot ke dalam pengambilan konteks, teknologi dan pustaka yang digunakan beserta alasan pemilihannya, serta hasil implementasi per komponen.
+    Bab ini memaparkan proses implementasi mekanisme pembobotan, mencakup lingkungan implementasi, persiapan data, konstruksi graf pengetahuan berbobot, integrasi bobot ke dalam pengambilan konteks, realisasi kondisi eksperimen, penetapan parameter, validasi instrumen evaluasi, serta pemenuhan kebutuhan sistem.
 
     \item \textbf{Bab V - Evaluasi}\\
-      Bab ini menyajikan hasil pengujian dan evaluasi, mencakup hasil pengujian kuantitatif tiga kondisi dalam lima konfigurasi, analisis untuk pengujian hipotesis H1, pemisahan kontribusi pembobotan penilaian pengguna, analisis pengaruh komponen, analisis kasus, serta pembahasan temuan terhadap hipotesis dan pertanyaan penelitian, posisi terhadap penelitian terdahulu, dan ancaman terhadap validitas.
-
+    Bab ini menyajikan hasil evaluasi tiga kondisi dalam lima konfigurasi, mencakup pengujian hipotesis H1, konsistensi penilaian berulang, metrik pendukung, latensi, analisis pengaruh komponen, analisis kasus, pembahasan temuan terhadap pertanyaan penelitian,dan ancaman terhadap validitas.
     \item \textbf{Bab VI - Penutup}\\
     Bab ini menyajikan kesimpulan yang ditarik dari hasil evaluasi terhadap hipotesis dan pertanyaan penelitian, kontribusi, prinsip desain, keterbatasan penelitian, serta saran untuk pengembangan penelitian selanjutnya.
 
@@ -248,5 +246,5 @@ Bagian ini menjelaskan gambaran umum isi dari setiap bab dalam laporan tesis. Ad
     Memuat seluruh referensi ilmiah yang dikutip dalam laporan tesis, disusun menggunakan gaya sitasi yang konsisten.
 
     \item \textbf{Lampiran}\\
-    Memuat dokumen pendukung, yaitu \emph{prompt judge} dan aturan penurunan label, hasil evaluasi lengkap (selisih antarkonfigurasi, latensi, serta hasil panel per \emph{judge}), parameter konstruksi dan densifikasi graf pengetahuan, parameter \emph{run} beserta \emph{query} dan pembobot yang digunakan untuk reproduksi, verifikasi kebocoran data, serta detail kasus berhasil dan kasus gagal.
+    Memuat dokumen pendukung, yaitu \emph{prompt judge} dan aturan penurunan label, hasil validasi instrumen \emph{LLM-as-a-Judge}, hasil evaluasi lengkap, konstruksi graf pengetahuan, \emph{query} dan parameter untuk reproduksi, contoh penelusuran \emph{provenance}, verifikasi kebocoran data, serta detail kasus berhasil dan kasus gagal.
 \end{enumerate}

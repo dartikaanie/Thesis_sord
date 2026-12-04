@@ -97,19 +97,19 @@ Temuan tersebut menunjukkan bahwa halusinasi tidak hanya disebabkan oleh keterba
 
 Mitigasi halusinasi dapat disesuaikan dengan sumber penyebabnya \autocite{Huang2025}. Pertama, halusinasi yang berkaitan dengan data latih yang keliru atau kurang lengkap dapat dikurangi melalui kurasi data dan penyediaan pengetahuan eksternal saat model menjawab. Kedua, halusinasi yang berkaitan dengan proses pelatihan dapat ditangani dengan menyesuaikan perilaku model, misalnya melalui \emph{fine-tuning} agar model lebih mampu mengikuti instruksi atau menggunakan bukti yang diberikan. Ketiga, halusinasi pada tahap inferensi dapat dikurangi dengan memberikan konteks yang relevan, mengarahkan pemilihan token saat pembangkitan jawaban, atau memeriksa klaim setelah jawaban dihasilkan. Satu pendekatan dapat membantu menangani lebih dari satu penyebab. Tabel~\ref{tab:kelompok-mitigasi} merangkum cara kerja, kelebihan, dan keterbatasan pendekatan yang dibahas.
 
-\subsection{Pelatihan lanjutan (\emph{fine-tuning}).}
+\subsection{Pelatihan lanjutan (\emph{fine-tuning})}
 Kurasi data bertujuan mengurangi informasi yang keliru dalam data latih, sedangkan \emph{fine-tuning} menggunakan data tambahan untuk menyesuaikan parameter dan perilaku model dengan kebutuhan suatu tugas atau domain \autocite{Patil2024, Hendawi2026}. Pendekatan ini memerlukan data yang sesuai dan biaya komputasi yang dapat menjadi tinggi, terutama ketika sebagian besar parameter model diperbarui. Jika pengetahuan domain berubah, pembaruan yang mengandalkan parameter model dapat memerlukan pelatihan tambahan \autocite{WangXL2026}.
 
-\subsection{Pemberian konteks melalui \emph{prompt}.}
+\subsection{Pemberian konteks melalui \emph{prompt}}
 Instruksi, contoh, dan informasi pendukung dapat disertakan dalam \emph{prompt} untuk mengarahkan jawaban tanpa memperbarui parameter model. Contoh dapat diberikan melalui \emph{few-shot prompting} atau digunakan untuk memperagakan langkah penalaran melalui \emph{chain-of-thought prompting} \autocite{Brown2020, Wei2022}. Instruksi juga dapat meminta model untuk menolak menjawab ketika tidak yakin. Sebagai contoh, \textcite{Abedu2026} meminta model memberikan respons ``I don't know'' ketika tidak yakin dan mencatat respons tersebut secara terpisah dari jawaban yang salah. Jika jawaban memerlukan informasi pendukung, konteks yang relevan perlu disertakan pada setiap permintaan yang membutuhkannya. Contoh dan instruksi dapat mengarahkan cara model menjawab, tetapi model tetap dapat menghasilkan klaim yang keliru apabila bukti yang diperlukan tidak tersedia. Mitigasi pada tahap inferensi juga dapat dilakukan dengan mengarahkan pemilihan token berdasarkan bukti yang tersedia atau dengan memverifikasi klaim setelah jawaban dihasilkan. Verifikasi menambah waktu pemrosesan karena jawaban perlu diperiksa kembali \autocite{Huang2025}.
 
-\subsection{\emph{Retrieval-Augmented Generation} (RAG).}
+\subsection{\emph{Retrieval-Augmented Generation} (RAG)}
 RAG mengotomatiskan penyediaan konteks dengan mengambil informasi dari basis pengetahuan eksternal berdasarkan pertanyaan, lalu menyertakannya dalam \emph{prompt} sebelum model membangkitkan jawaban \autocite{Lewis2020}. Basis pengetahuan dapat diperbarui tanpa melatih ulang model, dan sumber yang diambil dapat dirujuk untuk membantu penelusuran klaim \autocite{YizhengHuang2026, WangXL2026}. Pada RAG berbasis vektor, kandidat konteks dipilih berdasarkan kemiripan semantik dengan pertanyaan. Pemeringkatan tersebut menilai kandidat secara individual, sehingga hubungan antarsumber yang dapat membantu menemukan bukti tambahan belum dimanfaatkan. Mekanisme RAG dibahas lebih lanjut pada Subbab~\ref{sec:rag}.
 
-\subsection{\emph{Graph-based Retrieval-Augmented Generation} (GraphRAG).}
+\subsection{\emph{Graph-based Retrieval-Augmented Generation} (GraphRAG)}
 GraphRAG memanfaatkan struktur graf untuk merepresentasikan entitas dan relasinya. Setelah menemukan simpul awal yang relevan dengan pertanyaan, sistem dapat menelusuri relasi untuk memperoleh informasi terkait, termasuk bukti yang tersebar pada beberapa simpul \autocite{Shi2026, Zhu2026}. Penelusuran ini memperluas kandidat konteks yang dapat ditemukan. Namun, pada RAG dan GraphRAG yang menggunakan relevansi semantik dan keterhubungan sebagai dasar pengambilan konteks, keandalan isi sumber belum dinilai secara eksplisit. Sumber yang relevan atau terhubung dengan sumber lain masih dapat memuat informasi yang keliru atau sudah usang.
 
-\subsection{RAG dan GraphRAG dengan pembobotan keandalan.}
+\subsection{RAG dan GraphRAG dengan pembobotan keandalan}
 Keandalan sumber dapat dipertimbangkan bersama relevansi semantik dalam pemilihan konteks. Pada RAG berbasis graf, bobot juga dapat digunakan untuk menentukan jalur bukti yang diprioritaskan. Tabel~\ref{tab:penelitian-bobot} merangkum penelitian terkait berdasarkan sumber bobot dan tahap penggunaannya. Dari sisi mekanisme, \textcite{Shi2026} menggunakan otoritas dokumen, versi, dan kondisi sebagai dasar pembobotan pada tahap ekstraksi, penggabungan graf, dan pengambilan konteks. Pendekatan lain menggunakan kontradiksi antarbukti \autocite{Asghari2026} atau skor keyakinan tripel \autocite{Yu2026DoG} untuk memilih jalur bukti. Studi-studi tersebut menunjukkan bahwa pemilihan konteks berbasis graf dapat mempertimbangkan karakteristik sumber maupun mutu bukti yang dilalui.
 \begin{table}[!htbp]
 \centering
@@ -325,7 +325,7 @@ yang ditandai oleh penanya sebagai solusi.
 Kedua sinyal ini tersedia secara alami di platform dan tidak perlu dibuat atau disimulasikan.
 
 
-Kedua sinyal punya kelemahan yang perlu diingat. Jawaban yang diterima dipilih oleh satu orang, dan ada jawaban lain yang skornya lebih tinggi daripada jawaban yang diterima \autocite{Kleybolte2026}. Skor suara muncul dari penilaian banyak orang, tetapi dapat dipengaruhi oleh waktu posting dan popularitas. Karena itu penelitian ini memperlakukan kedua sinyal sebagai indikator kepercayaan, bukan jaminan kebenaran, dan menguji efeknya secara terpisah (Bab~III dan V).
+Kedua sinyal punya kelemahan yang perlu diingat. Jawaban yang diterima dipilih oleh satu orang, dan ada jawaban lain yang skornya lebih tinggi daripada jawaban yang diterima \autocite{Kleybolte2026}. Skor suara muncul dari penilaian banyak orang, tetapi dapat dipengaruhi oleh waktu posting dan popularitas. Karena itu penelitian ini memperlakukan kedua sinyal sebagai indikator kepercayaan, bukan jaminan kebenaran, dan menguji pengaruh bobot \emph{accepted} serta tambahan skor suara.
 
 \subsection{Pemanfaatan Stack Overflow untuk LLM}
 
@@ -333,7 +333,7 @@ Sejumlah penelitian menggunakan Stack Overflow untuk membantu LLM. \textcite{Nas
 
 \subsection{Dataset SORD}
 
-Penelitian ini menggunakan \emph{Stack Overflow Recommendations Dataset} (SORD) \autocite{Fatima2026}. Dataset ini memuat pertanyaan, jawaban, dan komentar Stack Overflow, sehingga skor jawaban dan penanda jawaban yang diterima tersedia untuk membangun bobot. Rincian pengolahan dataset dibahas pada Bab~III.
+Penelitian ini menggunakan \emph{Stack Overflow Recommendations Dataset} (SORD) \autocite{Fatima2026}. Dataset ini memuat pertanyaan, jawaban, dan komentar Stack Overflow, sehingga skor jawaban dan penanda jawaban yang diterima tersedia untuk membangun bobot. 
 
 % =========================================================
 \section{Evaluasi Halusinasi pada RAG dan GraphRAG}
@@ -342,7 +342,7 @@ Penelitian ini menggunakan \emph{Stack Overflow Recommendations Dataset} (SORD) 
 
 \subsection{Laju Halusinasi dan Metrik Pendukung}
 
-Ukuran utama evaluasi adalah laju halusinasi (\emph{hallucination rate}), yaitu proporsi jawaban yang tidak sesuai fakta atau tidak didukung informasi yang tersedia \autocite{Syeda2026}. Selain itu dipakai metrik pendukung untuk sistem RAG, yaitu \emph{faithfulness}, relevansi jawaban, dan relevansi konteks \autocite{Kamalipour2026}. Tabel~\ref{tab:metrik-literatur} menjelaskan metrik yang dipakai. Definisi rumus lengkap ada pada Bab~III.
+Ukuran utama evaluasi adalah laju halusinasi (\emph{hallucination rate}), yaitu proporsi jawaban yang tidak sesuai fakta atau tidak didukung informasi yang tersedia \autocite{Syeda2026}. Selain itu dipakai metrik pendukung untuk sistem RAG, yaitu \emph{faithfulness}, relevansi jawaban, dan relevansi konteks \autocite{Kamalipour2026}. Tabel~\ref{tab:metrik-literatur} menjelaskan metrik yang digunakan. 
 
 \begin{table}[!htbp]
 \centering
@@ -351,12 +351,12 @@ Ukuran utama evaluasi adalah laju halusinasi (\emph{hallucination rate}), yaitu 
 \small
 \begin{tabular}{|p{3.2cm}|p{10.2cm}|}
 \hline
-\textbf{Metrik} & \textbf{Arti} \\
+\textbf{Metrik} & \textbf{Keterangan} \\
 \hline
-\emph{Hallucination Rate}(a) &
-Laju halusinasi di antara jawaban yang benar-benar diberikan (tidak termasuk penolakan menjawab) \\
+\emph{Hallucination rate} (HR) &
+Laju halusinasi di antara jawaban yang diberikan (tidak termasuk penolakan menjawab) \\
 \hline
-\emph{Hallucination Rate}(b) &
+\emph{Failure rate} (FR) &
 Laju kegagalan yang juga menghitung penolakan menjawab sebagai kegagalan \\
 \hline
 Laju \emph{ABSTAIN} &
@@ -365,11 +365,20 @@ Proporsi pertanyaan yang ditolak dijawab oleh model \\
 \emph{Faithfulness} &
 Seberapa jauh jawaban didukung oleh konteks yang diberikan \\
 \hline
+\emph{Citation support} &
+Seberapa jauh sumber yang dikutip mendukung klaim terkait \\
+\hline
+Keterlacakan kutipan &
+Keberadaan kutipan yang merujuk pada sumber di dalam konteks \\
+\hline
 Relevansi jawaban &
 Seberapa sesuai jawaban dengan pertanyaan \\
 \hline
 Relevansi konteks &
 Seberapa relevan konteks yang diambil terhadap pertanyaan \\
+\hline
+Latensi &
+Waktu pemrosesan per pertanyaan \\
 \hline
 \end{tabular}
 \end{table}
@@ -377,8 +386,7 @@ Seberapa relevan konteks yang diambil terhadap pertanyaan \\
 \subsection{Pelaporan Penolakan Menjawab (\emph{Abstain})}
 \label{sec:abstain}
 
-Jika model boleh menolak menjawab, satu angka akurasi atau laju halusinasi tidak cukup. \textcite{Cetinkaya2026} menguji sepuluh LLM dengan izin menjawab ``tidak tahu''. Model dengan akurasi mentah tertinggi ternyata hampir tidak pernah menolak dan salah pada sekitar seperempat soal, sedangkan model yang paling andal menolak sekitar setengah soal tetapi jarang salah. Korelasi peringkat antara akurasi mentah dan keandalan hampir nol. Kesimpulannya, akurasi, akurasi pada jawaban yang diberikan, laju penolakan, dan laju kesalahan perlu dilaporkan bersama. Prinsip ini sejalan dengan \emph{Hallucination Rate}(a), \emph{Hallucination Rate}(b), dan laju \emph{ABSTAIN} yang dilaporkan pada Bab~V. Penolakan menjawab juga dapat berarti model sadar tidak tahu atau terlalu berhati-hati \autocite{Cetinkaya2026}, sehingga banyaknya penolakan tidak otomatis berarti lebih baik.
-
+Jika model boleh menolak menjawab, satu angka akurasi atau laju halusinasi tidak cukup. \textcite{Cetinkaya2026} menguji sepuluh LLM dengan izin menjawab ``tidak tahu''. Model dengan akurasi mentah tertinggi ternyata hampir tidak pernah menolak dan salah pada sekitar seperempat soal, sedangkan model yang paling andal menolak sekitar setengah soal tetapi jarang salah. Korelasi peringkat antara akurasi mentah dan keandalan hampir nol. Kesimpulannya, akurasi, akurasi pada jawaban yang diberikan, laju penolakan, dan laju kesalahan perlu dilaporkan bersama. Prinsip ini sejalan dengan pelaporan HR, FR, dan laju \emph{ABSTAIN} pada Bab~\ref{chap:evaluasi}. Penolakan menjawab juga dapat berarti model sadar tidak tahu atau terlalu berhati-hati \autocite{Cetinkaya2026}, sehingga banyaknya penolakan tidak otomatis berarti lebih baik.
 
 \subsection{\emph{LLM-as-a-Judge}}
 
@@ -500,7 +508,7 @@ yang alami, tetapi penelitian yang ditelaah hanya menyimpannya sebagai atribut a
 
 \subsection{Kesenjangan Penelitian}
 
-Dalam telaah kami, penelitian yang ditinjau belum memanfaatkan penilaian pengguna yang tersedia pada platform sebagai dasar pembobotan graf pengetahuan dalam proses pengambilan konteks GraphRAG. Penelitian sebelumnya menggunakan karakteristik dokumen atau tingkat keyakinan informasi sebagai dasar bobot \autocite{Shi2026, Asghari2026, TAMRplus2026, Yu2026DoG}. Umpan balik manusia pada \textcite{LiTrustProp2026} disimulasikan, sehingga tidak berasal dari penilaian pengguna pada platform. Penilaian pengguna pada graf pengetahuan telah disimpan sebagai atribut, tetapi belum dipakai sebagai bobot dalam pengambilan konteks \autocite{Kleybolte2026, Banerjee2024}.
+Berdasarkan telaah literatur, penelitian yang ditinjau belum memanfaatkan penilaian pengguna yang tersedia pada platform sebagai dasar pembobotan graf pengetahuan dalam proses pengambilan konteks GraphRAG. Penelitian sebelumnya menggunakan karakteristik dokumen atau tingkat keyakinan informasi sebagai dasar bobot \autocite{Shi2026, Asghari2026, TAMRplus2026, Yu2026DoG}. Umpan balik manusia pada \textcite{LiTrustProp2026} disimulasikan, sehingga tidak berasal dari penilaian pengguna pada platform. Penilaian pengguna pada graf pengetahuan telah disimpan sebagai atribut, tetapi belum dipakai sebagai bobot dalam pengambilan konteks \autocite{Kleybolte2026, Banerjee2024}.
 
 \subsection{Posisi dan Kerangka Konseptual Penelitian}
 \label{subsec:kerangka-konseptual}

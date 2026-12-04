@@ -199,7 +199,7 @@ Tabel \texttt{PostLinks} dari Stack Exchange Data Dump memuat 6.552.590 tautan a
 Sistem memakai dua indeks vektor, yaitu indeks pertanyaan dan indeks jawaban. Teks diubah menjadi vektor 384 dimensi dengan model \texttt{all-MiniLM-L6-v2}. Kedua indeks hanya menyimpan vektor, sedangkan teks, atribut, dan relasi tetap berada di Neo4j.
 
 Indeks pertanyaan dibangun dari teks judul ditambah satu spasi dan 1.000 karakter pertama isi pertanyaan, untuk seluruh 2.685.814 pertanyaan. Vektor diindeks menggunakan FAISS \texttt{IndexIVFFlat} dengan 3.276 klaster dan $n_{\mathrm{probe}} = 32$. Indeks ini digunakan untuk \emph{semantic expansion} pada Kondisi C dan untuk pembentukan sisi \texttt{EMBED\_SIM} saat konstruksi graf.
-Indeks jawaban dibangun dari teks judul pertanyaan induk dan isi jawaban, untuk 725.795 jawaban, menggunakan FAISS \texttt{IndexFlatIP} dengan pencarian eksak. Indeks ini digunakan oleh Kondisi B (B-Vec dan B-Acc) untuk memperoleh konteks, dan oleh Kondisi C untuk \emph{anchoring} serta kandidat awal.
+Indeks jawaban dibangun dari teks judul pertanyaan induk dan isi jawaban, untuk 725.795 jawaban, menggunakan FAISS \texttt{IndexFlatIP} dengan pencarian eksak. Indeks ini digunakan oleh Kondisi B (B-Vec dan B-Acc) untuk memperoleh konteks, dan oleh Kondisi C untuk \emph{entity anchoring} serta kandidat awal.
 
 \subsection{Densifikasi Graf}
 \label{subsec:implementasi-densifikasi}
@@ -446,7 +446,7 @@ Pada C-Acc+Vote, bobot jawaban menggabungkan status \emph{accepted} dengan skor 
     \item Bobot jalur pada skor akhir (Persamaan~\eqref{eq:final-score}) untuk seluruh kandidat \emph{pool}. Pada kandidat \emph{semantic expansion}, bobot jalurnya $\min(w_{\mathrm{ans}},1)\cdot w_{\mathrm{exp}}$.
 \end{enumerate}
 
-Pemilihan pertanyaan asal \emph{semantic expansion} tidak dipengaruhi oleh bobot jawaban, karena ketiga pertanyaan asalnya adalah \emph{seed node}. \emph{Anchoring}, $K_B$, batas pemindaian, perhitungan kemiripan, dan pemilihan konteks identik pada kedua konfigurasi. C-Acc+Vote menggunakan KG, indeks, dan parameter yang sama dengan C-Acc, sehingga satu-satunya perbedaan adalah ekspresi bobot jawaban.
+Pemilihan pertanyaan asal \emph{semantic expansion} tidak dipengaruhi oleh bobot jawaban, karena ketiga pertanyaan asalnya adalah \emph{seed node}. \emph{Entity anchoring}, $K_B$, batas pemindaian, perhitungan kemiripan, dan pemilihan konteks identik pada kedua konfigurasi. C-Acc+Vote menggunakan KG, indeks, dan parameter yang sama dengan C-Acc, sehingga satu-satunya perbedaan adalah ekspresi bobot jawaban.
 
 
 \subsection{Daftar Pengujian yang Dianalisis}
@@ -983,8 +983,8 @@ Beberapa batasan implementasi perlu dicatat karena memengaruhi interpretasi hasi
 
 Artefak akhir terdiri atas dua bagian.
 \begin{enumerate}
-    \item \textbf{Graf pengetahuan berbobot.} Simpul pertanyaan, jawaban, dan tag; sisi struktural dan sisi densifikasi; bobot jawaban dari status \emph{accepted} dan skor suara; serta indeks vektor yang dipakai untuk \emph{anchoring} dan \emph{semantic expansion}.
-    \item \textbf{Mekanisme pengambilan konteks berbobot.} Tiga tahap (\emph{anchoring}, penelusuran graf, dan \emph{semantic expansion}). Kandidat diurutkan dengan skor akhir $(1-\alpha)\,\mathrm{sim}_{\mathrm{norm}}+\alpha\,w_{\mathrm{path}}$ dengan $\alpha=0{,}25$, dan lima konteks teratas diberikan kepada LLM.
+    \item \textbf{Graf pengetahuan berbobot.} Simpul pertanyaan, jawaban, dan tag; sisi struktural dan sisi densifikasi; bobot jawaban dari status \emph{accepted} dan skor suara; serta indeks vektor yang dipakai untuk \emph{entity anchoring} dan \emph{semantic expansion}.
+    \item \textbf{Mekanisme pengambilan konteks berbobot.} Tiga tahap (\emph{entity anchoring}, penelusuran graf, dan \emph{semantic expansion}). Kandidat diurutkan dengan skor akhir $(1-\alpha)\,\mathrm{sim}_{\mathrm{norm}}+\alpha\,w_{\mathrm{path}}$ dengan $\alpha=0{,}25$, dan lima konteks teratas diberikan kepada LLM.
 \end{enumerate}
 
 Dua skema bobot tersedia, yaitu C-Acc dan C-Acc+Vote, dengan B-Acc sebagai kontrol tanpa graf.

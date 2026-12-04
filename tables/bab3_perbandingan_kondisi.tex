@@ -9,7 +9,7 @@
 \textbf{Aspek} & \textbf{A} & \textbf{B} & \textbf{C-Acc} & \textbf{C-Acc+Vote} \\
 \hline
 \emph{Retrieval} & -- & \emph{Dense} & \emph{Hybrid} & \emph{Hybrid} \\
-\emph{Anchoring} & -- & -- & jawaban (indeks jawaban B), dipetakan ke pertanyaan induk & jawaban (indeks jawaban B), dipetakan ke pertanyaan induk \\
+\emph{Entity anchoring} & -- & -- & jawaban (indeks jawaban B), dipetakan ke pertanyaan induk & jawaban (indeks jawaban B), dipetakan ke pertanyaan induk \\
 Kandidat awal & -- & $k$ jawaban teratas & $K_B$ jawaban teratas, traversal, dan ekspansi & $K_B$ jawaban teratas, traversal, dan ekspansi \\
 Sinyal kepercayaan & -- & tidak & ya (\emph{accepted answer}) & ya (\emph{accepted answer} dan \emph{upvote}) \\
 Bobot jawaban $w_{\mathrm{ans}}$ & -- & -- & $\mathbf{1}[\mathrm{acc}]$ & $w_{\mathrm{acc}}\mathbf{1}[\mathrm{acc}]+w_{\mathrm{vote}}\mathrm{trust}_A$ \\
