@@ -36,9 +36,10 @@ $\mathrm{score}_a$ & Skor suara bersih jawaban $a$ (selisih \emph{upvote} dan \e
 $\mathbf{1}[\mathrm{acc}_a]$ & Fungsi indikator: 1 bila jawaban $a$ berstatus \emph{accepted answer}, 0 bila tidak & ? \\
 $P_{99}$, $P_{99}^{A}$ & Persentil ke-99 skor suara; $P_{99}^{A}=46$ dihitung dari seluruh simpul \texttt{Answer} & ? \\
 $\mathrm{normlog}(x;P_{99})$ & Normalisasi logaritmik $x$ terhadap $P_{99}$, dibatasi pada $[0,1]$ & ? \\
-$\mathrm{trust}_A(a)$ & Skor kepercayaan jawaban $a$ dari skor suara, $\mathrm{normlog}(\mathrm{score}_a;P_{99}^{A})\in[0,1]$ & ? \\
+$s_A(a)$ & Skor suara ternormalisasi jawaban $a$, $\mathrm{normlog}(\mathrm{score}_a;P_{99}^{A})\in[0,1]$ & ? \\
 $w_{\mathrm{ans}}(a)$ & Bobot jawaban $a$ dari penilaian pengguna, $\in[0,1]$ & ? \\
 $w_{\mathrm{acc}}$, $w_{\mathrm{vote}}$ & Porsi status \emph{accepted} dan skor suara pada bobot jawaban C-Acc+Vote ($0{,}7$ dan $0{,}3$; jumlahnya 1) & ? \\
+$\mathbf{e}_q$ & Vektor \emph{embedding} pertanyaan $q$ & ? \\
 $w$ & Bobot sisi pada graf pengetahuan, $w\in[0,1]$ & ? \\
 $w_{qq'}$ & Bobot sisi antarpertanyaan $q$ ke $q'$; bernilai 1 pada jawaban pencarian awal dan satu \emph{hop} & ? \\
 $w_{\mathrm{exp}}$ & Bobot antarpertanyaan untuk kandidat \emph{semantic expansion} ($0{,}4$) & ? \\
@@ -73,10 +74,15 @@ $n_{\mathrm{probe}}$ & Jumlah klaster yang diperiksa pada indeks FAISS \texttt{I
 $n$ & Jumlah pertanyaan pada sampel uji ($n=384$) atau pada himpunan yang disebut & ? \\
 $N$ & Jumlah seluruh jawaban yang dinilai (rumus \emph{Hallucination Rate} dan FR); pada tabel hasil per strata (Bab V), jumlah pertanyaan pada strata & ? \\
 $H$ & Jumlah jawaban berhalusinasi & ? \\
-$A$ & Jumlah jawaban berlabel \texttt{ABSTAIN} (berbeda dari subskrip $A$ pada $\mathrm{trust}_A$ dan $P_{99}^{A}$, yang berarti \emph{answer}) & ? \\
+$N_{\mathrm{abs}}$ & Jumlah jawaban berlabel \texttt{ABSTAIN} & ? \\
 $U$ & Jumlah jawaban yang tidak dapat dinilai (\texttt{UNRESOLVED}) & ? \\
-$\mathrm{HR}$ & \emph{Hallucination rate}, $H/(N-A-U)\times 100\%$ & ? \\
-$\mathrm{FR}$ & \emph{Failure rate}, $(H+A)/(N-U)\times 100\%$ & ? \\
+$\mathrm{HR}$ & \emph{Hallucination rate}, $H/(N-N_{\mathrm{abs}}-U)\times 100\%$ & ? \\
+$\mathrm{FR}$ & \emph{Failure rate}, $(H+N_{\mathrm{abs}})/(N-U)\times 100\%$ & ? \\
 M, S, T & Label relevansi jawaban: \texttt{MENJAWAB}, \texttt{MENJAWAB\_SEBAGIAN}, \texttt{TIDAK\_MENJAWAB} (S di sini bukan himpunan $\mathcal{S}$) & ? \\
+
+$\kappa$ & \emph{Cohen's kappa} & ? \\
+$P_o$, $P_e$ & Proporsi kesepakatan yang diamati dan yang diharapkan secara kebetulan & ? \\
+$\alpha$ (Krippendorff) & Koefisien reliabilitas antarpenilai; berbeda dari $\alpha$ pada skor akhir & ? \\
+$D_o$, $D_e$ & Ketidaksepakatan yang diamati dan yang diharapkan secara kebetulan & ? \\
 
 \end{longtable}
