@@ -144,17 +144,11 @@ Berdasarkan kebutuhan pengguna di atas, kebutuhan fungsional dirumuskan untuk su
 \subsection{Kebutuhan Nonfungsional}
 \label{subsec:kebutuhan-nonfungsional}
 
-Kebutuhan nonfungsional menetapkan syarat mutu hasil dan keabsahan evaluasi. Tabel~\ref{tab:kebutuhan-nonfungsional} merangkum keenam kebutuhan berikut beserta kriteria suksesnya.
-\begin{enumerate}[label=\textbf{NF\arabic*.}]
-    \item Laju halusinasi. Konfigurasi GraphRAG berbobot  menghasilkan \emph{hallucination rate} yang lebih rendah dibandingkan LLM murni dan RAG konvensional tanpa pembobotan.
-    \item Keterlacakan. Setiap jawaban yang tidak menolak menjawab menyertakan kutipan yang valid ke \emph{thread} sumber.
-    \item Latensi. Waktu respons rata-rata dapat diterima untuk penggunaan interaktif.
-    \item Keandalan kutipan. Kutipan pada jawaban benar-benar mendukung klaim yang dikaitkan dengannya.
-    \item Integritas evaluasi. Konteks yang diberikan kepada LLM tidak boleh berasal dari \emph{thread} pertanyaan uji, termasuk jawaban acuan (\emph{reference answer}).
-    \item Perbandingan antarkondisi. Seluruh kondisi menggunakan sampel pertanyaan, model generatif, konfigurasi generasi, dan struktur dasar \emph{prompt} yang sama. Kondisi eksperimen berbasis \emph{retrieval} menggunakan model \emph{embedding}, jumlah konteks ($k=5$), serta instruksi \emph{grounding} dan pengutipan sumber yang identik.
-\end{enumerate}
+\subsection{Kebutuhan Nonfungsional}
+\label{subsec:kebutuhan-nonfungsional}
 
-Kriteria sukses pada Tabel~\ref{tab:kebutuhan-nonfungsional} adalah ambang yang diuji pada bab evaluasi, sehingga hasilnya dapat memenuhi maupun tidak memenuhi kriteria tersebut.
+Kebutuhan nonfungsional menetapkan syarat mutu hasil dan keabsahan evaluasi. Tabel~\ref{tab:kebutuhan-nonfungsional} merangkum keenam kebutuhan beserta kriteria keberhasilannya. Kriteria tersebut adalah ambang yang diuji pada bab evaluasi, sehingga hasilnya dapat memenuhi maupun tidak memenuhi kriteria.
+
 \input{tables/bab3_kebutuhan_nonfungsional.tex}
 
 %============================================================
@@ -175,12 +169,13 @@ Mekanisme yang diusulkan digambarkan pada Gambar~\ref{fig:arsitektur-framework} 
 
     \item Mekanisme pengambilan konteks berbobot.
     Saat pengguna mengajukan pertanyaan, sistem menjalankan tiga fase \emph{retrieval-augmented generation}.
-    \begin{enumerate}
+    \begin{enumerate}[topsep=6pt]
         \item \emph{Retrieval}. Pengambilan konteks berbobot terdiri atas tiga tahap, lalu pemeringkatan. Pertama, \emph{entity anchoring}, yaitu mencari jawaban berdasarkan kemiripan semantik dan memetakan pertanyaan induknya sebagai \emph{seed nodes}. Kedua, penelusuran graf berbobot hingga dua \emph{hop} untuk mengumpulkan kandidat jawaban beserta bobot jalurnya. Ketiga, \emph{semantic expansion}, yaitu memperluas kandidat melalui pencarian vektor. Hasil ketiga tahap digabungkan, diperingkat berdasarkan relevansi dan bobot jalur, dan lima konteks teratas dipilih (Subbab~\ref{subsec:pengambilan-konteks} dan Subbab~\ref{subsec:penyaringan-konteks}).
         \item \emph{Augmentation}. Konteks terpilih disusun bersama pertanyaan menjadi \emph{prompt} dengan instruksi \emph{grounding} dan kewajiban kutipan.
         \item \emph{Generation}. LLM menghasilkan jawaban dari \emph{prompt} tersebut.
     \end{enumerate}
-
+    
+    \par\vspace{16pt}
     Pembagian tiga tahap pada fase \emph{retrieval} mengikuti alur umum GraphRAG yang dijelaskan oleh \textcite{Kamalipour2026}, yaitu pemetaan kueri ke simpul awal, penelusuran graf multi-\emph{hop}, dan penggabungan hasilnya dengan pencarian vektor.
 \end{enumerate}
 
@@ -577,19 +572,26 @@ Keterangan:
 Parameter $\alpha$ digunakan untuk mengatur keseimbangan antara relevansi semantik dan bobot jalur. Apabila $\alpha=0$, pemeringkatan sepenuhnya ditentukan oleh kemiripan semantik. Sebaliknya, apabila $\alpha=1$, pemeringkatan sepenuhnya ditentukan oleh bobot jalur. Nilai di antara kedua batas tersebut memungkinkan kedua komponen berkontribusi terhadap pemeringkatan kandidat.
 
 Pemilihan nilai $\alpha$ dilakukan menggunakan himpunan pengembangan (\emph{development set}) yang terpisah dari himpunan uji untuk menjaga integritas evaluasi. Dua nilai, yaitu $0{,}10$ dan $0{,}25$, dibandingkan pada konfigurasi C-Acc berdasarkan \emph{hallucination rate}, \emph{failure rate}, dan jumlah \texttt{ABSTAIN}. Nilai yang terpilih digunakan juga pada B-Acc dan C-Acc+Vote. Mekanisme pembentukan himpunan data dijelaskan pada Subbab~\ref{subsec:dataset-sampling}, sedangkan hasil pemilihannya dilaporkan pada Subbab~\ref{subsec:pemilihan-alpha}.
+
 \subsubsection{Parameter Pengambilan dan Pemeringkatan Konteks.}
 
 Parameter yang digunakan dalam mekanisme pengambilan dan pemeringkatan konteks dirangkum pada Tabel~\ref{tab:parameter-pengambilan}. Parameter tersebut mengatur jumlah kandidat, cakupan penelusuran graf, cakupan ekspansi semantik, kontribusi indikator penilaian pengguna, serta keseimbangan antara bobot jalur dan kemiripan semantik. Nilai parameter ditetapkan sesuai dengan rancangan eksperimen dan digunakan secara konsisten pada konfigurasi eksperimen yang menggunakan parameter tersebut.
 
-\begin{table}[!htbp]
-\centering
-\caption{Parameter pengambilan dan pemeringkatan konteks.}
-\label{tab:parameter-pengambilan}
+\begingroup
 \small
-\begin{tabular}{|c|p{0.75\textwidth}|}
+\renewcommand{\arraystretch}{1.1}
+\begin{longtable}{|c|p{0.75\textwidth}|}
+\caption{Parameter pengambilan dan pemeringkatan konteks.}
+\label{tab:parameter-pengambilan}\\
 \hline
 \textbf{Simbol} & \textbf{Keterangan} \\
 \hline
+\endfirsthead
+\caption[]{Parameter pengambilan dan pemeringkatan konteks (lanjutan).}\\
+\hline
+\textbf{Simbol} & \textbf{Keterangan} \\
+\hline
+\endhead
 $K_B$ & Jumlah jawaban teratas hasil pencarian vektor yang dipertahankan sebagai kandidat awal. \\
 \hline
 $N_{\mathrm{anchor}}$ & Jumlah maksimum simpul pertanyaan yang dipilih sebagai titik awal penelusuran graf (\emph{seed nodes}). \\
@@ -612,15 +614,15 @@ $w_{\mathrm{vote}}$ & Koefisien pembobotan skor suara ternormalisasi dalam perhi
 \hline
 $k$ & Jumlah kandidat teratas yang dipilih dan disusun menjadi konteks bagi LLM. \\
 \hline
-\end{tabular}
-\end{table}
+\end{longtable}
+\endgroup
 
 \subsubsection{Ilustrasi Pengambilan dan Pemeringkatan Konteks.}
 
 \begin{figure}[!htbp]
 \centering
-\includegraphics[width=\textwidth]{images/bab3_hybrid_retrieval.png}
-\caption{Ilustrasi mekanisme pengambilan dan pemeringkatan konteks pada skema \emph{Accepted} yang meliputi \emph{entity anchoring}, \emph{graph traversal}, \emph{semantic expansion}, serta fusi dan pemeringkatan kandidat. Nilai kemiripan kosinus, kemiripan ternormalisasi, dan skor akhir bersifat ilustratif dengan $\alpha=0{,}25$.}
+\includegraphics[width=\textwidth,height=\textheight,keepaspectratio]{images/bab3_hybrid_retrieval.png}
+\caption{Contoh pengambilan dan pemeringkatan konteks pada skema \emph{Accepted} ($\alpha=0{,}25$; nilai skor bersifat ilustratif).}
 \label{fig:bab3_hybrid_retrieval}
 \end{figure}
 
@@ -774,9 +776,9 @@ Pada Kondisi B dan C, instruksi tambahan diterapkan pada pesan sistem dan gilira
 Evaluasi dirancang untuk menilai apakah GraphRAG dengan pembobotan graf pengetahuan berbasis penilaian pengguna menghasilkan laju halusinasi yang lebih rendah daripada LLM murni dan RAG konvensional berbasis vektor. Lima konfigurasi digunakan untuk membandingkan kinerja sistem secara keseluruhan serta mengamati kontribusi pembobotan berdasarkan status \emph{accepted answer}, mekanisme pengambilan konteks berbasis graf, dan penambahan skor suara. Seluruh konfigurasi menggunakan himpunan pertanyaan, model generatif, dan kriteria penilaian yang sama. Variabel eksperimen dikendalikan sesuai Subbab~\ref{subsec:pengendalian-variabel}.
 Alur evaluasi secara keseluruhan ditunjukkan pada Gambar~\ref{fig:alur-evaluasi}.
 
-\begin{figure}[!htbp]
+\begin{figure}[!tbp]
 \centering
-\includegraphics[width=\textwidth]{images/bab3_alur_evaluasi.png}
+\includegraphics[width=\textwidth,height=0.9\textheight,keepaspectratio]{images/bab3_alur_evaluasi.png}
 \caption{Alur evaluasi dari pemilihan sampel hingga perhitungan metrik.}
 \label{fig:alur-evaluasi}
 \end{figure}
@@ -853,9 +855,9 @@ Pengujian menggunakan 100 pertanyaan validasi dari SORD yang terpisah dari himpu
 
 Setiap variasi dinilai secara independen oleh ketiga model penilai sebanyak tiga kali pengulangan sehingga diperoleh 3.600 penilaian individual. Pada setiap pengulangan, penilaian ketiga model diagregasi mengikuti aturan pada Subbab~\ref{subsec:agregasi-hasil-penilaian} sehingga diperoleh 1.200 label panel.
 
-\begin{figure}[!htbp]
+\begin{figure}[!tbp]
 \centering
-\includegraphics[width=0.85\textwidth]{images/bab3_validasi_judge.png}
+\includegraphics[width=\textwidth,height=0.9\textheight,keepaspectratio]{images/bab3_validasi_judge.png}
 \caption{Alur pengujian kemampuan dan konsistensi panel penilai.}
 \label{fig:validasi-judge-fig}
 \end{figure}

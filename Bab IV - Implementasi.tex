@@ -535,7 +535,7 @@ Pada Kondisi C, sebagian besar item konteks berasal dari pencarian awal atau pen
 
 \begin{figure}[!htbp]
 \centering
-\includegraphics[width=0.95\textwidth]{images/bab4_status_jawaban.png}
+\includegraphics[width=\textwidth]{images/bab4_status_jawaban.png}
 \caption{Status jawaban pada konteks akhir sampel uji ($n{=}384$ pertanyaan, 1.920 item per konfigurasi).}
 \label{fig:status-jawaban}
 \end{figure}
@@ -577,16 +577,22 @@ Kondisi A menggunakan keempat giliran tanpa tambahan teks apa pun. Pada Kondisi 
 
 Teknik \emph{prompting} yang digunakan dirangkum pada Tabel~\ref{tab:teknik-prompt}. Seluruh konfigurasi menggunakan \emph{prompt} yang bersifat \emph{zero-shot}, yaitu tidak ada contoh pasangan masukan-keluaran, dan \emph{persona prompting} yang sama pada Kondisi A sampai C. Dua teknik lain ditambahkan secara berlapis dan hanya dipakai pada Kondisi B dan C, yaitu \emph{retrieval-augmented prompting} dan \emph{constraint prompting}. Dengan susunan ini, perbedaan \emph{prompt} antarkonfigurasi terbatas pada konteks dan aturan pengendaliannya. Posisi tiap teknik pada teks \emph{prompt} ditandai (T1)--(T4) pada Listing~\ref{lst:prompt-grounded}, yang memuat teks lengkap \emph{prompt} Kondisi B dan C.
 
-\begin{table}[!htbp]
-\centering
+\begingroup
 \small
+\renewcommand{\arraystretch}{1.1}
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{|c|>{\raggedright\arraybackslash}p{0.19\textwidth}|>{\raggedright\arraybackslash}p{0.23\textwidth}|>{\raggedright\arraybackslash}p{0.42\textwidth}|}
 \caption{Teknik \emph{prompting} yang digunakan.}
-\label{tab:teknik-prompt}
-\renewcommand{\arraystretch}{1.2}
-\begin{tabularx}{\textwidth}{|c|>{\raggedright\arraybackslash}p{3.2cm}|>{\raggedright\arraybackslash}p{3.6cm}|>{\raggedright\arraybackslash}X|}
+\label{tab:teknik-prompt}\\
 \hline
 \textbf{Kode} & \textbf{Teknik} & \textbf{Bagian pada \emph{prompt}} & \textbf{Alasan} \\
 \hline
+\endfirsthead
+\caption[]{Teknik \emph{prompting} yang digunakan (lanjutan).}\\
+\hline
+\textbf{Kode} & \textbf{Teknik} & \textbf{Bagian pada \emph{prompt}} & \textbf{Alasan} \\
+\hline
+\endhead
 T1 & \emph{Zero-shot} & Seluruh \emph{prompt}; tidak ada contoh pasangan masukan-keluaran & Contoh sitasi berisiko disalin model sebagai kutipan, sehingga tidak disertakan. Tanpa contoh, \emph{prompt} seluruh konfigurasi berkonteks identik kecuali pada isi konteksnya. \\
 \hline
 T2 & \emph{Persona / role prompting} & Giliran 1 (kalimat pertama), giliran 2 dan 3 & Mereplikasi struktur \textcite{DaSilva2025} dan dipakai sama pada Kondisi A sampai C, sehingga persona tidak menjadi pembeda antarkonfigurasi. \\
@@ -595,8 +601,8 @@ T3 & \emph{Retrieval-augmented prompting} (\emph{context injection}) & Giliran 4
 \hline
 T4 & \emph{Constraint prompting} (\emph{grounding} dan sitasi) & Giliran 1 (kalimat tambahan), giliran 4 (tiga aturan), dan pengingat di akhir & Membatasi jawaban pada konteks dan mewajibkan kutipan label, sehingga halusinasi dan ketiadaan dukungan sumber dapat diukur pada evaluasi. Aturan diulang di tiga tempat agar tidak terlupakan pada jawaban yang panjang. \\
 \hline
-\end{tabularx}
-\end{table}
+\end{longtable}
+\endgroup
 
 \begin{lstlisting}[caption={Teks \emph{prompt} Kondisi B dan C.}, label={lst:prompt-grounded}, frame=single, captionpos=t, language={}, basicstyle=\ttfamily\scriptsize]
 # (T1) Seluruh prompt: zero-shot, tanpa contoh jawaban
@@ -725,7 +731,7 @@ sim, sim\_norm, final\_score, alpha & Komponen skor akhir Kondisi C (Subbab~\ref
 Sebagai contoh, pertanyaan uji \texttt{29901703} (\emph{``Multiple dex files define error in android studio''}) dipilih karena konteks akhir C-Acc+Vote-nya memuat seluruh tipe pengambilan, yaitu jawaban satu \emph{hop}, dua \emph{hop}, dan \emph{semantic expansion}, serta campuran jawaban \emph{accepted} dan non-\emph{accepted}. Pertanyaan ini satu-satunya dari 384 pertanyaan uji yang memenuhi keempat ciri itu. Tabel~\ref{tab:contoh-provenance-pertanyaan} memuat pertanyaan tersebut. Penelusuran \emph{provenance}, mulai dari jalur pengambilan, bobot, sampai skor akhir, ditunjukkan untuk item peringkat 1 (satu \emph{hop}) pada Tabel~\ref{tab:contoh-provenance-item1}. Jalur dibaca dari \emph{seed} menuju jawaban. Item peringkat 2 sampai 5 disajikan pada Lampiran~\ref{lamp:provenance}, termasuk contoh dua \emph{hop} (peringkat 3) dan \emph{semantic expansion} (peringkat 5).
 
 \newcommand{\kartuitem}[9]{%
-\begin{table}[!htbp]
+\begin{table}[H]
 \centering
 \small
 \caption{Item konteks peringkat #1 pada pertanyaan uji \texttt{29901703}.}
@@ -753,7 +759,7 @@ Skor akhir & #9 \\
 \end{table}}
 
 % ---------------- Kartu pertanyaan uji ----------------
-\begin{table}[!htbp]
+\begin{table}[H]
 \centering
 \small
 \caption{Pertanyaan uji yang digunakan sebagai contoh penelusuran \emph{provenance}.}
@@ -928,7 +934,7 @@ F5 & Tiga kondisi dalam lima konfigurasi dan instrumen evaluasi (Subbab~\ref{sec
 
 Tabel~\ref{tab:pemenuhan-nonfungsional} memetakan kebutuhan nonfungsional pada Tabel~\ref{tab:kebutuhan-nonfungsional} ke mekanisme implementasinya. Pembuktian kriteria sukses NF1 sampai NF6 dilakukan pada bab evaluasi karena bergantung pada hasil pengujian.
 
-\begin{table}[!htbp]
+\begin{table}[H]
 \centering
 \small
 \caption{Mekanisme implementasi untuk kebutuhan nonfungsional.}

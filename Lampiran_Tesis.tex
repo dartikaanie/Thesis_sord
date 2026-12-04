@@ -181,9 +181,9 @@ Panel & 25,8\% & 26,8\% & 25,8\% & 26,1\% \\
 
 Gambar~\ref{fig:matriks-konfusi-panel} menyajikan matriks konfusi panel \emph{LLM-as-a-Judge} berdasarkan 1.200 hasil penilaian terhadap 400 variasi jawaban dalam tiga pengulangan.
 
-\begin{figure}[!htbp]
+\begin{figure}[H]
     \centering
-    \includegraphics[width=0.8\textwidth]{images/lampiran_matriks_konfusi_panel.png}
+    \includegraphics[width=0.65\textwidth]{images/lampiran_matriks_konfusi_panel.png}
     \caption{Matriks konfusi panel penilai pada himpunan validasi.}
     \label{fig:matriks-konfusi-panel}
 \end{figure}
@@ -275,6 +275,31 @@ C-Acc+Vote & 17,0 ($-7{,}8$) & 21,7 ($-2{,}0$) & 21,2 ($-1{,}5$) \\
 \hline
 \end{tabular}
 \end{table}
+\section{HR menurut Jumlah Item \emph{Accepted}}
+\label{sec:lamp-b-accepted}
+
+Tabel~\ref{tab:hr-accepted} melengkapi Subbab~\ref{subsec:hasil-retrieval} dengan HR tiap konfigurasi berkonteks menurut jumlah item \emph{accepted} pada konteks. Strata dengan kurang dari 20 pertanyaan tidak stabil dan tidak ditafsirkan.
+
+\begin{table}[H]
+\centering
+\small
+\caption{HR (\%) menurut jumlah item \emph{accepted} di lima konteks teratas; $N$ adalah jumlah pertanyaan pada strata tersebut, sedangkan penyebut HR tidak memuat jawaban \texttt{ABSTAIN}.}
+\label{tab:hr-accepted}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\textwidth}{|c|*{4}{>{\centering\arraybackslash}X|}}
+\hline
+\textbf{Item \emph{accepted}} & \textbf{B-Vec} & \textbf{B-Acc} & \textbf{C-Acc} & \textbf{C-Acc+Vote} \\
+\hline
+0 & 25,0 ($N{=}34$) & 20,0 ($N{=}7$) & 0 ($N{=}2$) & 0 ($N{=}3$) \\
+1 & 26,4 ($N{=}109$) & 22,2 ($N{=}41$) & 18,2 ($N{=}12$) & 31,3 ($N{=}17$) \\
+2 & 25,0 ($N{=}131$) & 15,9 ($N{=}107$) & 18,2 ($N{=}37$) & 11,6 ($N{=}50$) \\
+3 & 24,6 ($N{=}82$) & 23,3 ($N{=}110$) & 18,5 ($N{=}74$) & 14,3 ($N{=}76$) \\
+4 & 19,0 ($N{=}25$) & 20,0 ($N{=}94$) & 16,3 ($N{=}107$) & 16,5 ($N{=}109$) \\
+5 & 0 ($N{=}3$) & 9,5 ($N{=}25$) & 21,3 ($N{=}152$) & 19,4 ($N{=}129$) \\
+\hline
+\end{tabularx}
+\end{table}
+
 \section{Latensi Lengkap}
 \label{sec:lamp-b-latensi}
 

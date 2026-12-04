@@ -179,9 +179,10 @@ Dari A ke B-Vec, 37 pertanyaan tidak lagi berhalusinasi dan 46 mulai berhalusina
 \subsection{Pengujian Hipotesis dan Pertanyaan Penelitian}
 \label{subsec:hasil-h1}
 
+
 Tabel~\ref{tab:rq-selisih} merangkum perbandingan yang dirancang pada Tabel~\ref{tab:matriks-aspek}. Selisih dihitung sebagai konfigurasi pertama dikurangi kedua, sehingga selisih negatif berarti konfigurasi pertama lebih rendah. Gambar~\ref{fig:selisih-bvec} menampilkan selisih antarkonfigurasi dalam bentuk matriks, pada seluruh pertanyaan dan pada himpunan $\mathcal{S}$.
 
-\begin{table}[!htbp]
+\begin{table}[H]
 \centering
 \footnotesize
 \caption{Selisih HR antarkonfigurasi pada pengujian utama (\%).}
@@ -212,8 +213,8 @@ RQ5 & C-Acc+Vote terhadap C-Acc & $-1{,}8$ & $-2{,}2$ \\
 
 \begin{figure}[!htbp]
 \centering
-\includegraphics[width=\textwidth]{images/bab5_selisih_bvec.png}
-\caption{Matriks selisih HR antarkonfigurasi (selisih, \%): (a) seluruh 384 pertanyaan, (b) himpunan bersama $\mathcal{S}$.}
+\includegraphics[width=0.92\textwidth]{images/bab5_selisih_bvec.png}
+\caption{Matriks selisih HR antarkonfigurasi (\%): (a) seluruh 384 pertanyaan, (b) himpunan bersama $\mathcal{S}$.}
 \label{fig:selisih-bvec}
 \end{figure}
 
@@ -224,42 +225,6 @@ RQ5 & C-Acc+Vote terhadap C-Acc & $-1{,}8$ & $-2{,}2$ \\
 
     \item[RQ5] Pada label panel pengujian utama, C-Acc+Vote (17,0\%) lebih rendah daripada C-Acc (18,8\%) sebesar 1,8\%, dan pada $\mathcal{S}$ sebesar 2,2\%.
 \end{description}
-
-\begin{table}[!htbp]
-\centering
-\footnotesize
-\caption{Selisih HR antarkonfigurasi pada pengujian utama (\%).}
-\label{tab:rq-selisih}
-\renewcommand{\arraystretch}{1.2}
-\begin{tabularx}{\textwidth}{|l|>{\raggedright\arraybackslash}X|>{\centering\arraybackslash}p{3.0cm}|>{\centering\arraybackslash}p{3.0cm}|}
-\hline
-\textbf{RQ} & \textbf{Perbandingan} & \textbf{Seluruh 384 pertanyaan} & \textbf{Himpunan $\mathcal{S}$ ($n{=}273$)} \\
-\hline
-RQ3 (H1) & C-Acc terhadap A & $-7{,}0$ & $-1{,}8$ \\
-\hline
-RQ3 (H1) & C-Acc terhadap B-Vec & $-5{,}9$ & $-5{,}1$ \\
-\hline
-RQ3 (H1) & C-Acc+Vote terhadap A & $-8{,}8$ & $-4{,}0$ \\
-\hline
-RQ3 (H1) & C-Acc+Vote terhadap B-Vec & $-7{,}8$ & $-7{,}3$ \\
-\hline
-RQ4 & B-Acc terhadap B-Vec & $-5{,}4$ & $-4{,}4$ \\
-\hline
-RQ4 & C-Acc terhadap B-Vec & $-5{,}9$ & $-5{,}1$ \\
-\hline
-RQ4 & C-Acc terhadap B-Acc & $-0{,}6$ & $-0{,}7$ \\
-\hline
-RQ5 & C-Acc+Vote terhadap C-Acc & $-1{,}8$ & $-2{,}2$ \\
-\hline
-\end{tabularx}
-\end{table}
-
-\begin{figure}[!htbp]
-\centering
-\includegraphics[width=\textwidth]{images/bab5_selisih_bvec.png}
-\caption{Matriks selisih HR antarkonfigurasi (\%): (a) seluruh 384 pertanyaan, (b) himpunan bersama $\mathcal{S}$.}
-\label{fig:selisih-bvec}
-\end{figure}
 
 \begin{table}[!htbp]
 \centering
@@ -302,10 +267,11 @@ Metrik pendukung terdiri atas evaluasi \emph{faithfulness}, \emph{citation suppo
 \emph{Citation support} adalah proporsi klaim berkutipan yang didukung item konteks yang dikutip. Nilainya 90,2\% (B-Vec), 91,7\% (B-Acc), 90,9\% (C-Acc), dan 89,6\% (C-Acc+Vote). Selisih antarkonfigurasi paling besar 2,1\%. \emph{Faithfulness} dan \emph{citation support} dibaca dari klaim yang dikeluarkan \emph{prompt} halusinasi (Lampiran~\ref{lamp:prompt-judge}).
 
 Penurunan \emph{faithfulness} menunjukkan bahwa proporsi klaim yang didukung konteks lebih kecil pada konfigurasi berbobot. Relevansi konteks juga lebih rendah (Subbab~\ref{subsec:hasil-retrieval}). Klaim yang tidak didukung konteks tidak selalu salah secara faktual, karena halusinasi ditentukan dari label \texttt{CONTRADICTED} atau \texttt{FABRICATED}. Sementara itu, \emph{citation support} tetap sekitar 90\% karena metrik tersebut hanya menilai dukungan terhadap klaim yang menyertakan kutipan.
+
 \subsection{\emph{Valid Citation Rate} (NF2)}
 \label{subsec:hasil-nf2}
 
-Kutipan valid adalah penanda \texttt{[SO-\textless id\textgreater]} yang \emph{id}-nya terdapat dalam konteks yang diberikan. Kriteria NF2 menuntut seluruh jawaban C-Acc dan C-Acc+Vote yang bukan \texttt{ABSTAIN} memuat sedikitnya satu kutipan valid. A tidak diinstruksikan mengutip dan tidak dinilai.
+Kutipan valid adalah penanda \texttt{[SO-\textless id\textgreater]} yang \emph{id}-nya terdapat dalam konteks yang diberikan. Kriteria NF2 menuntut seluruh jawaban B-Vec, B-Acc, C-Acc, dan C-Acc+Vote yang bukan \texttt{ABSTAIN} memuat sedikitnya satu kutipan valid. A tidak diinstruksikan mengutip dan tidak dinilai.
 
 \begin{table}[!htbp]
 \centering
@@ -325,7 +291,7 @@ C-Acc+Vote & 75,3\% (289) & 318 & 55 & 82,7\% (263) & 610 & 4 & 0,9934 \\
 \end{tabularx}
 \end{table}
 
-Di antara jawaban yang bukan \texttt{ABSTAIN}, kutipan valid ditemukan pada 83,7\% jawaban B-Vec, 82,8\% B-Acc, 81,2\% C-Acc, dan 82,7\% C-Acc+Vote. Karena target NF2 adalah 100\%, kedua konfigurasi C belum memenuhi kriteria ini. Seluruh kegagalan pada kelompok tersebut terjadi karena jawaban tidak mencantumkan kutipan, bukan karena menggunakan identitas sumber yang salah.
+Di antara jawaban yang bukan \texttt{ABSTAIN}, kutipan valid ditemukan pada 83,7\% jawaban B-Vec, 82,8\% B-Acc, 81,2\% C-Acc, dan 82,7\% C-Acc+Vote. Karena target NF2 adalah 100\%, keempat konfigurasi belum memenuhi kriteria ini.
 
 Pada seluruh 384 jawaban, \emph{valid citation rate} tertinggi pada C-Acc+Vote (75,3\%) dan 4,9\% di atas C-Acc (70,3\%). Selisih antara ukuran ini dan ukuran pada jawaban bukan \texttt{ABSTAIN} berasal dari jawaban \texttt{ABSTAIN} yang tetap memuat kutipan valid, yaitu 21 (B-Vec), 16 (B-Acc), 11 (C-Acc), dan 26 (C-Acc+Vote) jawaban (diturunkan dari selisih kedua ukuran). Jadi keunggulan C-Acc+Vote pada seluruh jawaban sebagian besar berasal dari jawaban \texttt{ABSTAIN} yang berkutipan, sedangkan pada jawaban bukan \texttt{ABSTAIN} selisihnya hanya 1,5\% terhadap C-Acc.
 
@@ -367,28 +333,10 @@ Konteks berbobot tidak lebih relevan terhadap pertanyaan daripada konteks vektor
 \label{fig:accepted-hr}
 \end{figure}
 
-Pada B-Vec, B-Acc, dan C-Acc, lebih banyak item \emph{accepted} berjalan bersama HR yang lebih rendah (Gambar~\ref{fig:accepted-hr}). C-Acc+Vote tidak mengikuti pola tersebut, karena item \emph{accepted}-nya lebih sedikit daripada C-Acc (74,3\% terhadap 77,9\%) tetapi HR-nya lebih rendah pada pengujian utama. Namun di dalam setiap konfigurasi, tidak ada tren monoton menurut jumlah item \emph{accepted} pada konteks (Tabel~\ref{tab:hr-accepted}). Strata dengan kurang dari 20 pertanyaan tidak stabil dan tidak ditafsirkan.
+Pada B-Vec, B-Acc, dan C-Acc, lebih banyak item \emph{accepted} berjalan bersama HR yang lebih rendah (Gambar~\ref{fig:accepted-hr}). C-Acc+Vote tidak mengikuti pola tersebut, karena item \emph{accepted}-nya lebih sedikit daripada C-Acc (74,3\% terhadap 77,9\%) tetapi HR-nya lebih rendah pada pengujian utama. Namun di dalam setiap konfigurasi, tidak ada tren monoton menurut jumlah item \emph{accepted} pada konteks (Tabel~\ref{tab:hr-accepted} pada Lampiran~\ref{lamp:hasil-lengkap}). Strata dengan kurang dari 20 pertanyaan tidak stabil dan tidak ditafsirkan.
 
-\begin{table}[!htbp]
-\centering
-\small
-\caption{HR (\%) menurut jumlah item \emph{accepted} di lima konteks teratas; $N$ adalah jumlah pertanyaan pada strata tersebut, sedangkan penyebut HR tidak memuat jawaban \texttt{ABSTAIN}.}
-\label{tab:hr-accepted}
-\renewcommand{\arraystretch}{1.2}
-\begin{tabularx}{\textwidth}{|c|*{4}{>{\centering\arraybackslash}X|}}
-\hline
-\textbf{Item \emph{accepted}} & \textbf{B-Vec} & \textbf{B-Acc} & \textbf{C-Acc} & \textbf{C-Acc+Vote} \\
-\hline
-0 & 25,0 ($N{=}34$) & 20,0 ($N{=}7$) & 0 ($N{=}2$) & 0 ($N{=}3$) \\
-1 & 26,4 ($N{=}109$) & 22,2 ($N{=}41$) & 18,2 ($N{=}12$) & 31,3 ($N{=}17$) \\
-2 & 25,0 ($N{=}131$) & 15,9 ($N{=}107$) & 18,2 ($N{=}37$) & 11,6 ($N{=}50$) \\
-3 & 24,6 ($N{=}82$) & 23,3 ($N{=}110$) & 18,5 ($N{=}74$) & 14,3 ($N{=}76$) \\
-4 & 19,0 ($N{=}25$) & 20,0 ($N{=}94$) & 16,3 ($N{=}107$) & 16,5 ($N{=}109$) \\
-5 & 0 ($N{=}3$) & 9,5 ($N{=}25$) & 21,3 ($N{=}152$) & 19,4 ($N{=}129$) \\
-\hline
-\end{tabularx}
-\end{table}
 Pada B-Vec, tingkat halusinasi hampir tidak berubah dari nol sampai tiga item \emph{accepted} (24,6 sampai 26,4\%). Pada C-Acc dan C-Acc+Vote, mayoritas pertanyaan berada pada strata empat dan lima item, dan tingkat halusinasinya tidak lebih rendah pada strata lima item (21,3 dan 19,4\%) dibandingkan strata di bawahnya. Jadi data ini tidak memisahkan peran jawaban \emph{accepted} dari perbedaan konteks lainnya, dan keduanya dilaporkan sebagai pola yang berjalan bersama.
+
 \subsection{Relevansi Jawaban}
 \label{subsec:hasil-answer-relevance}
 Skor relevansi jawaban (\texttt{MENJAWAB}~=~1, \texttt{MENJAWAB\_SEBAGIAN}~=~0,5, \texttt{TIDAK\_MENJAWAB}~=~0) disajikan pada Tabel~\ref{tab:ansrel} dan Gambar~\ref{fig:relevansi}(b). A memperoleh skor 0,969 dan tidak menghasilkan jawaban \texttt{ABSTAIN}. Pada seluruh 384 jawaban, skor keempat konfigurasi berkonteks hampir sama (0,650 sampai 0,664), karena jawaban \texttt{ABSTAIN} yang tidak menjawab ikut dihitung. Bila \texttt{ABSTAIN} dikeluarkan, skor B-Vec adalah 0,798, sedangkan skor B-Acc, C-Acc, dan C-Acc+Vote adalah 0,764; 0,760; dan 0,756. Hampir semua jawaban yang tersisa berlabel \texttt{MENJAWAB} atau \texttt{MENJAWAB\_SEBAGIAN} (hanya 0, 3, 0, dan 2 jawaban berlabel \texttt{TIDAK\_MENJAWAB} pada B-Vec, B-Acc, C-Acc, dan C-Acc+Vote).
@@ -492,7 +440,7 @@ C-Acc dan C-Acc+Vote memiliki konteks identik pada 240 dari 384 pertanyaan dan k
 \subsection{Analisis Eksploratif: Join dan Dua \emph{Hop} tanpa \emph{Expansion}}
 \label{subsec:analisis-eksploratif}
 
-Dua konfigurasi tambahan dijalankan untuk melihat peran struktur. \textbf{Join} adalah konfigurasi tanpa graf: \emph{pool} B (sepuluh jawaban teratas dari pencarian vektor) ditambah seluruh jawaban dari pertanyaan \emph{anchor}, yang dibaca dari tabel jawaban dan tabel pertanyaan melalui penggabungan \texttt{ParentId = Id}, lalu diurutkan ulang dengan rumus yang sama dengan C ($0{,}75\cdot\mathrm{sim}_{\mathrm{norm}} + 0{,}25\cdot w$, $w=1$ untuk jawaban \emph{accepted} dan $0$ untuk lainnya). \textbf{2-hop tanpa \emph{expansion}} adalah konfigurasi graf dengan penelusuran satu dan dua \emph{hop} tanpa \emph{semantic expansion}, dengan bobot dan pemeringkatan yang sama. Jawaban untuk pertanyaan yang konteksnya identik dengan konfigurasi lain digunakan ulang. Hanya 85 pertanyaan (Join) dan 51 pertanyaan (2-hop) yang konteksnya baru dan dijawab ulang.
+Dua konfigurasi tambahan dijalankan untuk melihat peran struktur. \textbf{Join} adalah konfigurasi tanpa graf: \emph{pool} B (sepuluh jawaban teratas dari pencarian vektor) ditambah seluruh jawaban dari pertanyaan \emph{anchor}, yang dibaca dari tabel jawaban dan tabel pertanyaan melalui penggabungan \texttt{ParentId = Id}, lalu diurutkan ulang dengan rumus yang sama dengan C ($0{,}75\cdot\mathrm{sim}_{\mathrm{norm}} + 0{,}25\cdot w$, $w=1$ untuk jawaban \emph{accepted} dan $0$ untuk lainnya). 2-hop tanpa \emph{expansion} adalah konfigurasi graf dengan penelusuran satu dan dua \emph{hop} tanpa \emph{semantic expansion}, dengan bobot dan pemeringkatan yang sama. Jawaban untuk pertanyaan yang konteksnya identik dengan konfigurasi lain digunakan ulang. Hanya 85 pertanyaan (Join) dan 51 pertanyaan (2-hop) yang konteksnya baru dan dijawab ulang.
 
 \begin{table}[!htbp]
 \centering
@@ -541,7 +489,7 @@ Pada pertanyaan 2010746, jawaban C-Acc+Vote faktual dan jawaban B-Vec berhalusin
 \hline
 \end{tabularx}
 \end{table}
-Konteks B-Vec untuk pertanyaan yang sama memuat himpunan item yang hampir sama (4 dari 5 identik) dengan urutan berbeda. Jadi perbedaan label pada pertanyaan ini sulit dijelaskan oleh perbedaan konteks.
+Konteks B-Vec untuk pertanyaan yang sama memuat himpunan item yang hampir sama (4 dari 5 identik) dengan urutan berbeda. 
 \subsection{Kasus Gagal}
 \label{subsec:kasus-gagal}
 Pada pertanyaan 5917610, jawaban C-Acc+Vote berhalusinasi dan jawaban B-Vec faktual. Konteks C-Acc+Vote terdiri atas lima jawaban satu \emph{hop} dari \emph{pool} B (Tabel~\ref{tab:kasus-y}), dan hanya peringkat pertama yang \emph{accepted}. Peringkat kedua dan ketiga berasal dari pertanyaan yang sama (Q15214762).
@@ -655,11 +603,10 @@ Tabel~\ref{tab:tradeoff} merangkum seluruh metrik per konfigurasi. Tanda -- pada
 
 \begin{table}[!htbp]
 \centering
-\footnotesize
 \caption{Ringkasan hasil seluruh metrik antarkonfigurasi (\%, kecuali dinyatakan lain).}
 \label{tab:tradeoff}
-\renewcommand{\arraystretch}{1.2}
-\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.3}
+\setlength{\tabcolsep}{4pt}
 \begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}X|*{5}{>{\centering\arraybackslash}p{1.35cm}|}}
 \hline
 \textbf{Metrik} & \textbf{A} & \textbf{B-Vec} & \textbf{B-Acc} & \textbf{C-Acc} & \textbf{\shortstack{C-Acc+\\Vote}} \\
