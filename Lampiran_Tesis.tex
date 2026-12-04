@@ -222,7 +222,7 @@ C-Acc+Vote & 3,6 ($-1{,}8$) & 29,4 ($-9{,}2$) & 32,7 ($-3{,}0$) & 17,0 ($-7{,}8$
 
 Untuk ketiga konfigurasi berbobot, ketiga \emph{judge} searah dengan panel, yaitu lebih rendah daripada B-Vec. Pada A, DeepSeek berlawanan arah dengan panel, Llama, dan Qwen. Kesepakatan arah juga tidak berlaku antarkonfigurasi berbobot. Untuk C-Acc terhadap B-Acc, DeepSeek menilai $+1{,}7$\%, Llama $-0{,}6$\%, dan Qwen $-2{,}1$\%. Untuk C-Acc+Vote terhadap C-Acc, Llama menilai $+0{,}6$\%, Qwen $+2{,}0$\%, dan DeepSeek $-2{,}3$\%.
 
-Gambar~\ref{fig:lamp-hr-per-judge} menampilkan angka yang sama. Ketiga konfigurasi berbobot lebih rendah daripada B-Vec pada ketiga \emph{judge}. Tingkat HR Llama (3,0--6,0\%) jauh di bawah DeepSeek dan Qwen (29,4--38,6\%), dan urutan antar-konfigurasi berbobot tidak konsisten. Tidak ada validasi anotator manusia pada data uji, sehingga angka yang dilaporkan adalah keluaran \emph{judge}.
+Tingkat HR Llama (3,0--6,0\%) jauh di bawah DeepSeek dan Qwen (29,4--38,6\%). Tidak ada validasi anotator manusia pada data uji, sehingga angka yang dilaporkan adalah keluaran \emph{judge}. Gambar~\ref{fig:lamp-hr-per-judge} menampilkan angka yang sama.
 
 \begin{figure}[!htbp]
     \centering
@@ -599,25 +599,43 @@ Temperatur \emph{generator} & bawaan API (\texttt{temperature=\allowbreak{}None}
 \chapter{CONTOH PENELUSURAN \textit{PROVENANCE}}
 \label{lamp:provenance}
 
-Lampiran ini melengkapi contoh pada Subbab~\ref{subsec:implementasi-provenance}, yaitu item konteks peringkat 2 dan 4 pada pertanyaan uji \texttt{29901703} (C-Acc+Vote). Teks dikutip dari Stack Overflow (CC BY-SA), dengan tag HTML dihapus dan teks dipotong.
+Lampiran ini melengkapi contoh pada Subbab~\ref{subsec:implementasi-provenance}, yaitu item konteks peringkat 2 sampai 5 pada pertanyaan uji \texttt{29901703} (C-Acc+Vote). Teks dikutip dari Stack Overflow (CC BY-SA), dengan tag HTML dihapus dan teks dipotong.
 
 \kartuitem{2}{46381168}
 {Seed \texttt{Q46378280} $\xrightarrow{\text{HAS\_ACCEPTED\_ANSWER}}$ \texttt{A46381168} (\emph{graph traversal}, 1 \emph{hop})}
 {Android Studio: Error converting bytecode to dex}
 {\emph{Check for duplicate libraries which are referring to the same jar, similar to what happened in this SO post. You can also read from this post:\ldots} (dipotong; total 876 karakter)}
-{\emph{Accepted}; skor suara 4; $\mathrm{trust}_A=0{,}418$}
+{\emph{Accepted}; skor suara 4; $s_A=0{,}418$}
 {$w_{qq'}=1$; $w_{\mathrm{ans}}=0{,}7+0{,}3\times 0{,}418=0{,}8254$; $w_{\mathrm{path}}=0{,}8254$}
 {$\mathrm{sim}=0{,}7752$; $\mathrm{sim}_{\mathrm{norm}}=0{,}9862$}
 {$0{,}75\times 0{,}9862+0{,}25\times 0{,}8254=\mathbf{0{,}9460}$}
+
+\kartuitem{3}{18301856}
+{Seed \texttt{Q24527323} $\xrightarrow{\text{EMBED\_SIM},\ \cos=0{,}8691}$ \texttt{Q18301764} $\xrightarrow{\text{HAS\_ACCEPTED\_ANSWER}}$ \texttt{A18301856} (\emph{graph traversal}, 2 \emph{hop})}
+{Android Studio build error - Multiple dex files define Landroid/support/v4/}
+{\emph{For anyone who is interested, I solved my own problem. My mistake was that I had pasted android-support-v4.jar and google-play-services.jar in all of my project's module lib folders (my project consists of 3 modules). What I had to do instead was to paste these jars only into my main module's lib folder, and t\ldots} (dipotong; total 407 karakter)}
+{\emph{Accepted}; skor suara 44; $s_A=0{,}989$}
+{$w_{qq'}=0{,}4$ (sisi \texttt{EMBED\_SIM}); $w_{\mathrm{ans}}=0{,}7+0{,}3\times 0{,}989=0{,}9966$; $w_{\mathrm{path}}=0{,}4\times 0{,}9966=0{,}3986$}
+{$\mathrm{sim}=0{,}7501$; $\mathrm{sim}_{\mathrm{norm}}=0{,}8863$}
+{$0{,}75\times 0{,}8863+0{,}25\times 0{,}3986=\mathbf{0{,}7644}$}
 
 \kartuitem{4}{35634562}
 {Seed \texttt{Q27787747} $\xrightarrow{\text{HAS\_ANSWER}}$ \texttt{A35634562} (\emph{graph traversal}, 1 \emph{hop})}
 {Android Studio: Error:Execution failed for task ':app:dexDebug'}
 {\emph{I had the below code on gradle file and same error.} \texttt{dependencies \{ compile fileTree(dir: 'libs', include: ['*.jar']) compile 'com.android.support:appcompat-v7:23.0.0' compile 'com.google.android.gms:play-services-ads:8.3.0' \}} \ldots (dipotong; total 524 karakter)}
-{Non-\emph{accepted}; skor suara 0; $\mathrm{trust}_A=0$}
+{Non-\emph{accepted}; skor suara 0; $s_A=0$}
 {$w_{qq'}=1$; $w_{\mathrm{ans}}=0$; $w_{\mathrm{path}}=0$}
 {$\mathrm{sim}=0{,}7787$; $\mathrm{sim}_{\mathrm{norm}}=1{,}0000$ (kemiripan tertinggi pada \emph{pool})}
 {$0{,}75\times 1{,}0000+0{,}25\times 0=\mathbf{0{,}7500}$}
+
+\kartuitem{5}{29366307}
+{\emph{Semantic expansion}: judul seed \texttt{Q27787747} dipakai sebagai kueri (kosinus 0,8542) $\rightarrow$ \texttt{Q29362983} $\xrightarrow{\text{HAS\_ACCEPTED\_ANSWER}}$ \texttt{A29366307}}
+{Android Studio Build failed with an exception Execution failed for task ':app:dexDebug'}
+{\emph{I found solution, just change} \texttt{compile 'com.android.support:support-v4:19.1.+'} \emph{to} \texttt{compile 'com.android.support:support-v4:22.0.0'} \emph{also change} \texttt{compile 'com.android.support:appcompat-v7:21.0.3'} \emph{to}\ldots (dipotong; total 662 karakter)}
+{\emph{Accepted}; skor suara 6; $s_A=0{,}505$}
+{$w_{\mathrm{exp}}=0{,}4$; $w_{\mathrm{ans}}=0{,}8516$; $w_{\mathrm{path}}=0{,}4\times 0{,}8516=0{,}3406$}
+{$\mathrm{sim}=0{,}7456$; $\mathrm{sim}_{\mathrm{norm}}=0{,}8684$}
+{$0{,}75\times 0{,}8684+0{,}25\times 0{,}3406=\mathbf{0{,}7365}$}
 
 \FloatBarrier
 

@@ -71,8 +71,7 @@ C-Acc dan C-Acc+Vote & 240 \\
 \label{subsec:hasil-halusinasi}
 
 Tabel~\ref{tab:hasil-halusinasi} melaporkan \emph{hallucination rate} (HR) serta laju kegagalan (\emph{failure rate}, FR) sebagaimana didefinisikan pada Subbab~\ref{subsec:metrik-evaluasi}. HR mengeluarkan \texttt{ABSTAIN} dari penyebut dan menjadi metrik utama, sedangkan FR menghitung \texttt{ABSTAIN} sebagai kegagalan. Tidak ada jawaban berlabel \texttt{UNRESOLVED} pada kelima konfigurasi (0 dari 384).
-
-\begin{table}[!htbp]
+\begin{table}[H]
 \centering
 \small
 \caption{\emph{Hallucination rate} pada sampel uji ($n{=}384$, label panel).}
@@ -82,11 +81,15 @@ Tabel~\ref{tab:hasil-halusinasi} melaporkan \emph{hallucination rate} (HR) serta
 \hline
 \textbf{Konfigurasi} & \textbf{Berhalusinasi ($H$)} & \textbf{HR} & \textbf{\texttt{ABSTAIN}} & \textbf{FR} \\
 \hline
-A & 99 & 25,8\% (99/384) & 0\% (0) & 25,8\% (99/384) \\
-B-Vec & 76 & 24,8\% (76/307) & 20,1\% (77) & 39,8\% (153/384) \\
-B-Acc & 62 & 19,4\% (62/320) & 16,7\% (64) & 32,8\% (126/384) \\
-C-Acc & 60 & 18,8\% (60/319) & 16,9\% (65) & 32,6\% (125/384) \\
-C-Acc+Vote & 54 & 17,0\% (54/318) & 17,2\% (66) & 31,3\% (120/384) \\
+A & 99 & \makecell{25,8\%\\(99/384)} & \makecell{0\%\\(0)} & \makecell{25,8\%\\(99/384)} \\
+\hline
+B-Vec & 76 & \makecell{24,8\%\\(76/307)} & \makecell{20,1\%\\(77)} & \makecell{39,8\%\\(153/384)} \\
+\hline
+B-Acc & 62 & \makecell{19,4\%\\(62/320)} & \makecell{16,7\%\\(64)} & \makecell{32,8\%\\(126/384)} \\
+\hline
+C-Acc & 60 & \makecell{18,8\%\\(60/319)} & \makecell{16,9\%\\(65)} & \makecell{32,6\%\\(125/384)} \\
+\hline
+C-Acc+Vote & 54 & \makecell{17,0\%\\(54/318)} & \makecell{17,2\%\\(66)} & \makecell{31,3\%\\(120/384)} \\
 \hline
 \end{tabularx}
 \end{table}
@@ -214,13 +217,49 @@ RQ5 & C-Acc+Vote terhadap C-Acc & $-1{,}8$ & $-2{,}2$ \\
 \label{fig:selisih-bvec}
 \end{figure}
 
-\begin{enumerate}
-    \item[\textbf{H1 (RQ3).}] Hipotesis H1 menyatakan bahwa kedua konfigurasi C menghasilkan \emph{hallucination rate} lebih rendah daripada A dan B-Vec. Pada seluruh 384 pertanyaan, keempat selisih negatif: $-7{,}0\%$ dan $-8{,}8\%$ terhadap A, serta $-5{,}9\%$ dan $-7{,}8\%$ terhadap B-Vec. Pada $\mathcal{S}$, keempat selisih tetap negatif, tetapi terhadap A mengecil menjadi $-1{,}8\%$ dan $-4{,}0\%$, sedangkan terhadap B-Vec $-5{,}1\%$ dan $-7{,}3\%$. Pada FR, kedua konfigurasi C lebih tinggi daripada A (32,6\% dan 31,3\% terhadap 25,8\%, selisih $+6{,}8\%$ dan $+5{,}5\%$), dan lebih rendah daripada B-Vec ($-7{,}3\%$ dan $-8{,}6\%$). Jadi arah H1 terpenuhi terhadap B-Vec pada HR maupun FR, dan terhadap A hanya pada HR. Terhadap A, hasilnya bergantung pada perlakuan \texttt{ABSTAIN}. Arah HR terhadap A dan B-Vec pada seluruh pertanyaan sama pada ketiga pengujian (Subbab~\ref{subsec:hasil-konsistensi}).
+\begin{description}[style=nextline, leftmargin=1.5em]
+    \item[H1 (RQ3)] Hipotesis H1 menyatakan bahwa kedua konfigurasi C menghasilkan \emph{hallucination rate} lebih rendah daripada A dan B-Vec. Pada seluruh 384 pertanyaan, keempat selisih negatif: $-7{,}0\%$ dan $-8{,}8\%$ terhadap A, serta $-5{,}9\%$ dan $-7{,}8\%$ terhadap B-Vec. Pada $\mathcal{S}$, keempat selisih tetap negatif, tetapi terhadap A mengecil menjadi $-1{,}8\%$ dan $-4{,}0\%$, sedangkan terhadap B-Vec $-5{,}1\%$ dan $-7{,}3\%$. Pada FR, kedua konfigurasi C lebih tinggi daripada A (32,6\% dan 31,3\% terhadap 25,8\%, selisih $+6{,}8\%$ dan $+5{,}5\%$), dan lebih rendah daripada B-Vec ($-7{,}3\%$ dan $-8{,}6\%$). Jadi arah H1 terpenuhi terhadap B-Vec pada HR maupun FR, dan terhadap A hanya pada HR. Terhadap A, hasilnya bergantung pada perlakuan \texttt{ABSTAIN}. Arah HR terhadap A dan B-Vec pada seluruh pertanyaan sama pada ketiga kali pengujian (Subbab~\ref{subsec:hasil-konsistensi}).
 
-    \item[\textbf{RQ4.}] Kontribusi pembobotan diukur dari selisih B-Acc terhadap B-Vec, C-Acc terhadap B-Acc, dan C-Acc terhadap B-Vec, pada panel dan per \emph{judge} (Tabel~\ref{tab:rq4-judge}). B-Acc menerapkan pembobotan \emph{accepted answer} pada pemeringkatan ulang sepuluh kandidat teratas pencarian vektor, sedangkan B-Vec langsung memakai lima kandidat teratas. Selisih keduanya ($-5{,}4\%$; $-4{,}4\%$ pada $\mathcal{S}$) karena itu mencerminkan pengaruh pemeringkatan ulang berbobot tanpa graf. Selisih C-Acc terhadap B-Vec adalah $-5{,}9\%$ ($-5{,}1\%$ pada $\mathcal{S}$). Selisih C-Acc terhadap B-Acc ($-0{,}6\%$) mencerminkan seluruh mekanisme berbasis graf, yaitu penelusuran graf, \emph{semantic expansion}, dan \emph{pool} kandidat yang lebih luas, sehingga tidak dapat dikaitkan dengan struktur graf saja (Subbab~\ref{subsec:batasan-implementasi}).
+    \item[RQ4] Kontribusi pembobotan diukur dari selisih B-Acc terhadap B-Vec, C-Acc terhadap B-Acc, dan C-Acc terhadap B-Vec, pada panel dan per \emph{judge} (Tabel~\ref{tab:rq4-judge}). B-Acc menerapkan pembobotan \emph{accepted answer} pada pemeringkatan ulang sepuluh kandidat teratas pencarian vektor, sedangkan B-Vec langsung memakai lima kandidat teratas. Karena itu, selisih keduanya ($-5{,}4\%$; $-4{,}4\%$ pada $\mathcal{S}$) mencerminkan pengaruh pemeringkatan ulang berbobot tanpa graf. Selisih C-Acc terhadap B-Vec adalah $-5{,}9\%$ ($-5{,}1\%$ pada $\mathcal{S}$). Selisih C-Acc terhadap B-Acc ($-0{,}6\%$) mencerminkan seluruh mekanisme berbasis graf, yaitu penelusuran graf, \emph{semantic expansion}, dan \emph{pool} kandidat yang lebih luas, sehingga tidak dapat dikaitkan dengan struktur graf saja (Subbab~\ref{subsec:batasan-implementasi}).
 
-    \item[\textbf{RQ5.}] Pada label panel pengujian utama, C-Acc+Vote (17,0\%) lebih rendah daripada C-Acc (18,8\%) sebesar 1,8\%, dan pada $\mathcal{S}$ sebesar 2,2\%.
-\end{enumerate}
+    \item[RQ5] Pada label panel pengujian utama, C-Acc+Vote (17,0\%) lebih rendah daripada C-Acc (18,8\%) sebesar 1,8\%, dan pada $\mathcal{S}$ sebesar 2,2\%.
+\end{description}
+
+\begin{table}[!htbp]
+\centering
+\footnotesize
+\caption{Selisih HR antarkonfigurasi pada pengujian utama (\%).}
+\label{tab:rq-selisih}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\textwidth}{|l|>{\raggedright\arraybackslash}X|>{\centering\arraybackslash}p{3.0cm}|>{\centering\arraybackslash}p{3.0cm}|}
+\hline
+\textbf{RQ} & \textbf{Perbandingan} & \textbf{Seluruh 384 pertanyaan} & \textbf{Himpunan $\mathcal{S}$ ($n{=}273$)} \\
+\hline
+RQ3 (H1) & C-Acc terhadap A & $-7{,}0$ & $-1{,}8$ \\
+\hline
+RQ3 (H1) & C-Acc terhadap B-Vec & $-5{,}9$ & $-5{,}1$ \\
+\hline
+RQ3 (H1) & C-Acc+Vote terhadap A & $-8{,}8$ & $-4{,}0$ \\
+\hline
+RQ3 (H1) & C-Acc+Vote terhadap B-Vec & $-7{,}8$ & $-7{,}3$ \\
+\hline
+RQ4 & B-Acc terhadap B-Vec & $-5{,}4$ & $-4{,}4$ \\
+\hline
+RQ4 & C-Acc terhadap B-Vec & $-5{,}9$ & $-5{,}1$ \\
+\hline
+RQ4 & C-Acc terhadap B-Acc & $-0{,}6$ & $-0{,}7$ \\
+\hline
+RQ5 & C-Acc+Vote terhadap C-Acc & $-1{,}8$ & $-2{,}2$ \\
+\hline
+\end{tabularx}
+\end{table}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{images/bab5_selisih_bvec.png}
+\caption{Matriks selisih HR antarkonfigurasi (\%): (a) seluruh 384 pertanyaan, (b) himpunan bersama $\mathcal{S}$.}
+\label{fig:selisih-bvec}
+\end{figure}
 
 \begin{table}[!htbp]
 \centering
@@ -233,7 +272,9 @@ RQ5 & C-Acc+Vote terhadap C-Acc & $-1{,}8$ & $-2{,}2$ \\
 \textbf{Perbandingan} & \textbf{Panel} & \textbf{Llama-3.3-70B} & \textbf{DeepSeek-V3.2} & \textbf{Qwen3-235B} \\
 \hline
 B-Acc terhadap B-Vec & $-5{,}4$ & $-1{,}7$ & $-8{,}6$ & $-2{,}9$ \\
+\hline
 C-Acc terhadap B-Acc & $-0{,}6$ & $-0{,}6$ & $+1{,}7$ & $-2{,}1$ \\
+\hline
 C-Acc terhadap B-Vec & $-5{,}9$ & $-2{,}3$ & $-6{,}9$ & $-5{,}1$ \\
 \hline
 \end{tabular}
@@ -540,7 +581,7 @@ Secara agregat, himpunan konteks C-Acc+Vote identik dengan B-Vec hanya pada 4 da
 
 Tabel~\ref{tab:status-nf} merangkum status kriteria sukses pada Tabel~\ref{tab:kebutuhan-nonfungsional} untuk C-Acc dan C-Acc+Vote; NF4 juga mencakup B-Acc.
 
-\begin{table}[!htbp]
+\begin{table}[H]
 \centering
 \small
 \caption{Status kriteria sukses kebutuhan nonfungsional.}
@@ -581,41 +622,29 @@ Subbab ini mengikuti pemetaan RQ3 sampai RQ5 pada Tabel~\ref{tab:matriks-aspek}.
 
 Tabel~\ref{tab:matriks-tujuan} menautkan tiap tujuan penelitian (Subbab~\ref{sec:tujuan}) dengan pertanyaan penelitian, metrik, hasil, dan kesimpulan. Kriteria keberhasilan setiap tujuan ditetapkan pada Tabel~\ref{tab:matriks-aspek}, dan status kebutuhan nonfungsional pada Tabel~\ref{tab:status-nf}. 
 
-\begingroup
-\small
-\renewcommand{\arraystretch}{1.2}
-\begin{longtable}{|>{\raggedright\arraybackslash}p{0.14\textwidth}
-                  |>{\centering\arraybackslash}p{0.06\textwidth}
-                  |>{\raggedright\arraybackslash}p{0.15\textwidth}
-                  |>{\raggedright\arraybackslash}p{0.30\textwidth}
-                  |>{\raggedright\arraybackslash}p{0.17\textwidth}|}
+\begin{table}[!htbp]
+\centering
+\footnotesize
 \caption{Matriks tujuan, pertanyaan penelitian, metrik, hasil, dan kesimpulan.}
-\label{tab:matriks-tujuan}\\
+\label{tab:matriks-tujuan}
+\renewcommand{\arraystretch}{1.2}
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{2.4cm}|>{\raggedright\arraybackslash}p{1.3cm}|>{\raggedright\arraybackslash}p{2.6cm}|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}p{2.4cm}|}
 \hline
 \textbf{Tujuan} & \textbf{RQ} & \textbf{Metrik} & \textbf{Hasil} & \textbf{Kesimpulan} \\
 \hline
-\endfirsthead
-\caption[]{Matriks tujuan, pertanyaan penelitian, metrik, hasil, dan kesimpulan (lanjutan).}\\
-\hline
-\textbf{Tujuan} & \textbf{RQ} & \textbf{Metrik} & \textbf{Hasil} & \textbf{Kesimpulan} \\
-\hline
-\endhead
-\hline
-\endfoot
-
 1. Representasi bobot & RQ1 & Graf terbentuk; validasi densifikasi & Graf berbobot terbangun dari seluruh SORD; pertanyaan tanpa sisi keluar turun dari 94,88\% menjadi 23,10\% & Tercapai (artefak) \\
 \hline
 2. Integrasi bobot & RQ2 & NF2, NF3, NF5, NF6 & NF3, NF5, NF6 terpenuhi; NF2 tidak terpenuhi (81,2\% dan 82,7\%) & Tercapai sebagian: kepatuhan kutipan belum memadai \\
 \hline
 3. Selisih HR A, B-Vec, GraphRAG berbobot & RQ3 (H1) & HR dan FR & C-Acc 18,8\% dan C-Acc+Vote 17,0\% terhadap A 25,8\% dan B-Vec 24,8\% & Lebih rendah terhadap B-Vec; terhadap A bergantung pada \texttt{ABSTAIN} \\
 \hline
-4. Kontribusi pembobotan & RQ4 & Selisih HR B-Acc--B-Vec, C-Acc--B-Acc, C-Acc--B-Vec, panel dan per \emph{judge} & $-5{,}4\%$; $-0{,}6\%$; $-5{,}9\%$ (pengujian utama) & Pembobotan berperan; tambahan mekanisme graf kecil \\
+4. Kontribusi pembobotan & RQ4 & Selisih HR B-Acc--B-Vec, C-Acc--B-Acc, C-Acc--B-Vec, panel dan per \emph{judge} & $-5{,}4\%$; $-0{,}6\%$; $-5{,}9\%$ (pengujian utama) & HR lebih rendah dengan pembobotan; tambahan mekanisme graf kecil \\
 \hline
-5. Satu sinyal vs dua sinyal & RQ5 (eksploratif) & Selisih HR C-Acc+Vote--C-Acc, panel dan per \emph{judge} & $-1{,}8\%$ pada panel (pengujian utama) & Tambahan skor suara kecil \\
+5. Satu sinyal vs dua sinyal & RQ5 (eks\-plo\-ratif) & Selisih HR C-Acc+Vote--C-Acc, panel dan per \emph{judge} & $-1{,}8\%$ pada panel (pengujian utama) & Tambahan skor suara kecil \\
 \hline
-\hline
-
-\end{longtable}
+\end{tabularx}
+\end{table}
 
 
 %============================================================
@@ -626,13 +655,14 @@ Tabel~\ref{tab:tradeoff} merangkum seluruh metrik per konfigurasi. Tanda -- pada
 
 \begin{table}[!htbp]
 \centering
-\small
+\footnotesize
 \caption{Ringkasan hasil seluruh metrik antarkonfigurasi (\%, kecuali dinyatakan lain).}
 \label{tab:tradeoff}
 \renewcommand{\arraystretch}{1.2}
-\begin{tabularx}{\textwidth}{|l|*{5}{>{\centering\arraybackslash}X|}}
+\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}X|*{5}{>{\centering\arraybackslash}p{1.35cm}|}}
 \hline
-\textbf{Metrik} & \textbf{A} & \textbf{B-Vec} & \textbf{B-Acc} & \textbf{C-Acc} & \textbf{C-Acc+Vote} \\
+\textbf{Metrik} & \textbf{A} & \textbf{B-Vec} & \textbf{B-Acc} & \textbf{C-Acc} & \textbf{\shortstack{C-Acc+\\Vote}} \\
 \hline
 HR & 25,8 & 24,8 & 19,4 & 18,8 & 17,0 \\
 \hline
