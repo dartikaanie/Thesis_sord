@@ -98,9 +98,9 @@ C-Acc+Vote & 54 & 17,0\% (54/318) & 17,2\% (66) & 31,3\% (120/384) \\
 \label{fig:hasil-halusinasi}
 \end{figure}
 
-Pada metrik utama, \emph{hallucination rate} turun dari 25,8\% pada A dan 24,8\% pada B-Vec menjadi 19,4\% pada B-Acc, 18,8\% pada C-Acc, dan 17,0\% pada C-Acc+Vote. Ketiga konfigurasi berbobot memiliki nilai lebih rendah daripada A dan B-Vec.
+Pada metrik utama, \emph{hallucination rate} turun dari 25,8\% pada A dan 24,8\% pada B-Vec menjadi 19,4\% pada B-Acc, 18,8\% pada C-Acc, dan 17,0\% pada C-Acc+Vote (Gambar~\ref{fig:hasil-halusinasi}a). Ketiga konfigurasi berbobot memiliki nilai lebih rendah daripada A dan B-Vec.
 
-Pada FR, A memiliki nilai terendah (25,8\%) karena tidak pernah menolak menjawab. Di antara konfigurasi berkonteks, C-Acc+Vote terendah (31,3\%) dan B-Vec tertinggi (39,8\%). Proporsi \texttt{ABSTAIN} pada konfigurasi berbobot (16,7--17,2\%) juga lebih rendah daripada B-Vec (20,1\%). Dengan demikian, terhadap B-Vec, penurunan halusinasi pada metrik utama tidak disebabkan oleh lebih banyaknya jawaban yang menolak menjawab. Hal ini tidak berlaku terhadap A, karena pada himpunan pertanyaan bersama (Subbab~\ref{subsec:hasil-himpunan-s}) selisih C-Acc terhadap A mengecil dari $-7{,}0\%$ menjadi $-1{,}8\%$.
+Pada FR, A memiliki nilai terendah (25,8\%) karena tidak pernah menolak menjawab (Gambar~\ref{fig:hasil-halusinasi}b). Di antara konfigurasi berkonteks, C-Acc+Vote terendah (31,3\%) dan B-Vec tertinggi (39,8\%). Proporsi \texttt{ABSTAIN} pada konfigurasi berbobot (16,7--17,2\%) juga lebih rendah daripada B-Vec (20,1\%). Dengan demikian, terhadap B-Vec, penurunan halusinasi pada metrik utama tidak disebabkan oleh lebih banyaknya jawaban yang menolak menjawab. Hal ini tidak berlaku terhadap A, karena pada himpunan pertanyaan bersama (Subbab~\ref{subsec:hasil-himpunan-s}) selisih C-Acc terhadap A mengecil dari $-7{,}0\%$ menjadi $-1{,}8\%$.
 
 Gambar~\ref{fig:komposisi-label} memperlihatkan komposisi 384 jawaban per konfigurasi. Jawaban faktual naik dari 231 (B-Vec) menjadi 258 (B-Acc), 259 (C-Acc), dan 264 (C-Acc+Vote), yaitu 27 sampai 33 jawaban. Kenaikan ini berasal dari dua perubahan sekaligus, yaitu jumlah \texttt{ABSTAIN} turun 11 sampai 13 jawaban (dari 77 menjadi 64 sampai 66), dan jumlah jawaban berhalusinasi turun 14 sampai 22 jawaban (dari 76 menjadi 54 sampai 62). Jadi konteks berbobot diikuti oleh lebih sedikit kesalahan dan lebih sedikit penolakan sekaligus. A memiliki 285 jawaban faktual, lebih banyak daripada konfigurasi berkonteks, karena A tidak pernah menolak menjawab (0 \texttt{ABSTAIN}). Karena itu jumlah jawaban faktual tidak dibandingkan langsung antara A dan konfigurasi berkonteks.
 
@@ -177,7 +177,7 @@ Dari A ke B-Vec, 37 pertanyaan tidak lagi berhalusinasi dan 46 mulai berhalusina
 \subsection{Pengujian Hipotesis dan Pertanyaan Penelitian}
 \label{subsec:hasil-h1}
 
-Tabel~\ref{tab:rq-selisih} merangkum perbandingan yang dirancang pada Tabel~\ref{tab:matriks-aspek}. Selisih dihitung sebagai konfigurasi pertama dikurangi kedua, sehingga selisih negatif berarti konfigurasi pertama lebih rendah.
+Tabel~\ref{tab:rq-selisih} merangkum perbandingan yang dirancang pada Tabel~\ref{tab:matriks-aspek}. Selisih dihitung sebagai konfigurasi pertama dikurangi kedua, sehingga selisih negatif berarti konfigurasi pertama lebih rendah. Gambar~\ref{fig:selisih-bvec} menampilkan selisih antarkonfigurasi dalam bentuk matriks, pada seluruh pertanyaan dan pada himpunan $\mathcal{S}$.
 
 \begin{table}[!htbp]
 \centering
@@ -212,7 +212,6 @@ RQ5 & C-Acc+Vote terhadap C-Acc & $-1{,}8$ & $-2{,}2$ \\
 \centering
 \includegraphics[width=\textwidth]{images/bab5_selisih_bvec.png}
 \caption{Matriks selisih HR antarkonfigurasi (selisih, \%): (a) seluruh 384 pertanyaan, (b) himpunan bersama $\mathcal{S}$.}
-
 \label{fig:selisih-bvec}
 \end{figure}
 
@@ -328,7 +327,7 @@ Konteks berbobot tidak lebih relevan terhadap pertanyaan daripada konteks vektor
 \label{fig:accepted-hr}
 \end{figure}
 
-Pada B-Vec, B-Acc, dan C-Acc, lebih banyak item \emph{accepted} berjalan bersama HR yang lebih rendah. C-Acc+Vote tidak mengikuti pola tersebut, karena item \emph{accepted}-nya lebih sedikit daripada C-Acc (74,3\% terhadap 77,9\%) tetapi HR-nya lebih rendah pada pengujian utama. Namun di dalam setiap konfigurasi, tidak ada tren monoton menurut jumlah item \emph{accepted} pada konteks (Tabel~\ref{tab:hr-accepted}). Strata dengan kurang dari 20 pertanyaan tidak stabil dan tidak ditafsirkan.
+Pada B-Vec, B-Acc, dan C-Acc, lebih banyak item \emph{accepted} berjalan bersama HR yang lebih rendah (Gambar~\ref{fig:accepted-hr}). C-Acc+Vote tidak mengikuti pola tersebut, karena item \emph{accepted}-nya lebih sedikit daripada C-Acc (74,3\% terhadap 77,9\%) tetapi HR-nya lebih rendah pada pengujian utama. Namun di dalam setiap konfigurasi, tidak ada tren monoton menurut jumlah item \emph{accepted} pada konteks (Tabel~\ref{tab:hr-accepted}). Strata dengan kurang dari 20 pertanyaan tidak stabil dan tidak ditafsirkan.
 
 \begin{table}[!htbp]
 \centering

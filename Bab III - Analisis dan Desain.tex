@@ -37,12 +37,12 @@ LLM murni menghasilkan jawaban dari pengetahuan parametrik (\emph{parametric kno
 \label{fig:model-konseptual-saat-ini}
 \end{figure}
 
-RAG menyediakan konteks dari dokumen eksternal pada tahap inferensi \autocite{Lewis2020, Kamalipour2026}. Sumber data diindeks dalam \emph{vector store}, dan informasi diambil melalui \emph{dense retrieval} berbasis kemiripan kosinus. Pendekatan ini mengatasi sebagian keterbatasan LLM murni, yaitu ketergantungan pada pengetahuan parametrik yang statis \autocite{Zhou2026}. Namun, konteks dipilih hanya berdasarkan kemiripan semantik, dan pengetahuan diperlakukan sebagai potongan teks yang terpisah \autocite{WangXL2026, Syeda2026}. Arsitekturnya diilustrasikan pada Gambar~\ref{fig:arsitektur-rag-konvensional}.
+RAG menyediakan konteks dari dokumen eksternal pada tahap inferensi \autocite{Lewis2020, Kamalipour2026}. Sumber data diindeks dalam \emph{vector store}, dan informasi diambil melalui \emph{dense retrieval} berbasis kemiripan kosinus. Pendekatan ini mengatasi sebagian keterbatasan LLM murni, yaitu ketergantungan pada pengetahuan parametrik yang statis \autocite{Zhou2026}. Namun, konteks dipilih hanya berdasarkan kemiripan semantik, dan pengetahuan diperlakukan sebagai potongan teks yang terpisah \autocite{WangXL2026, Syeda2026}. Arsitekturnya diilustrasikan pada Gambar~\ref{fig:arsitektur-rag-konvensional}. Gambar tersebut menyesuaikan taksonomi empat tahap \textcite{Kamalipour2026}. Tahap fusi tidak ditampilkan karena RAG konvensional tanpa pembobotan langsung menggunakan hasil pencarian teratas. Sebagai gantinya ditampilkan tahap \emph{augmentation}, yaitu penyusunan konteks terpilih ke dalam \emph{prompt}.
 
 \begin{figure}[!htbp]
 \centering
 \includegraphics[width=\textwidth]{images/bab3_arsitektur_rag_konvensional.png}
-\caption{Arsitektur RAG konvensional, diadaptasi dari taksonomi empat tahap \autocite{Kamalipour2026}.}
+\caption[Arsitektur RAG konvensional]{Arsitektur RAG konvensional dengan tahap \emph{indexing}, \emph{retrieval}, \emph{augmentation}, dan \emph{generation}. Disesuaikan dari \autocite{Kamalipour2026}.}
 \label{fig:arsitektur-rag-konvensional}
 \end{figure}
 

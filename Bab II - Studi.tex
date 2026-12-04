@@ -156,45 +156,34 @@ Bergantung pada mutu indikator keandalan \\
 
 \subsection{Konsep dan Alur RAG}
 
-RAG menggabungkan pencarian dokumen dengan pembangkitan jawaban oleh LLM \autocite{Lewis2020}. Alurnya terdiri dari tiga tahap \autocite{Vizniuk2024, Kamalipour2026}:
+RAG menggabungkan pencarian dokumen dengan pembangkitan jawaban oleh LLM \autocite{Lewis2020}. Alur dasarnya terdiri atas tiga tahap \autocite{Vizniuk2024, Kamalipour2026}.
 \begin{enumerate}
-  \item \textbf{Pengindeksan.} Dokumen dipecah menjadi potongan teks, diubah
-menjadi vektor (\emph{embedding}), dan disimpan.
-  \item \textbf{Pengambilan (\emph{retrieval}).} Pertanyaan diubah menjadi vektor
-dengan cara yang sama, lalu potongan teks yang paling mirip diambil.
-  \item \textbf{Generasi.} Potongan teks yang diambil dimasukkan ke \emph{prompt}
-bersama pertanyaan, dan LLM menjawab berdasarkan konteks itu.
+  \item \textbf{Pengindeksan.} Dokumen dipecah menjadi potongan teks, diubah menjadi vektor (\emph{embedding}), lalu disimpan.
+  \item \textbf{Pengambilan (\emph{retrieval}).} Pertanyaan diubah menjadi vektor dengan cara yang sama, lalu potongan teks yang paling mirip diambil.
+  \item \textbf{Generasi.} Potongan teks yang diambil dimasukkan ke dalam \emph{prompt} bersama pertanyaan, kemudian LLM menjawab berdasarkan konteks tersebut.
 \end{enumerate}
-Gambar~\ref{fig:rag-pipeline} menunjukkan alur ini.
+\textcite{Kamalipour2026} merinci alur ini menjadi empat tahap, yaitu pengindeksan, pengambilan, fusi, dan generasi, sebagaimana ditunjukkan pada Gambar~\ref{fig:taksonomi-rag}. Tahap fusi mengolah hasil pengambilan sebelum diberikan kepada LLM, misalnya melalui penyaringan dan pemeringkatan ulang.
 
-\begin{figure}[!htb]
+\begin{figure}[!htbp]
   \centering
-  \includegraphics[
-    width=0.75\linewidth,
-    height=0.38\textheight,
-    keepaspectratio
-  ]{images/Vizniuk_rag_pipeline.png}
-  \caption{Alur RAG dari penyempurnaan kueri hingga pembangkitan
-  jawaban. Diadaptasi dari \textcite{Vizniuk2024}.}
-  \label{fig:rag-pipeline}
+  \includegraphics[width=0.85\textwidth]{images/kamalipour_rag_taxonomy.png}
+  \caption{Taksonomi arsitektur RAG. Diadaptasi dari \textcite{Kamalipour2026}.}
+  \label{fig:taksonomi-rag}
 \end{figure}
 
 \subsection{Pencarian Vektor, Pemeringkatan Ulang, dan Fusi Skor}
 
-Pencarian vektor mengukur kemiripan makna antara pertanyaan dan dokumen, biasanya dengan kemiripan kosinus. Hasilnya dapat diurutkan ulang (\emph{re-ranking}) menggunakan skor tambahan sebelum diambil. Dua skor yang berbeda skala perlu digabung dengan fungsi fusi. \textcite{Bruch2023} menganalisis fungsi fusi untuk pencarian hibrida dan menunjukkan bahwa kombinasi linear dari skor yang sudah dinormalisasi dapat bekerja dengan baik. Bentuk kombinasi linear inilah yang dipakai penelitian ini untuk menggabungkan skor kemiripan dengan skor bobot (Subbab~\ref{sec:sintesis}).
+Pencarian vektor mengukur kemiripan makna antara pertanyaan dan dokumen, umumnya dengan kemiripan kosinus. Kandidat yang diperoleh dapat diurutkan ulang (\emph{re-ranking}) menggunakan skor tambahan sebelum kandidat teratas dipilih. Dua skor dengan skala yang berbeda perlu digabungkan melalui fungsi fusi. \textcite{Bruch2023} menganalisis fungsi fusi untuk pencarian hibrida dan menunjukkan bahwa kombinasi linear dari skor yang dinormalisasi dapat bekerja dengan baik. Penelitian ini menggunakan bentuk kombinasi linear tersebut untuk menggabungkan skor kemiripan dengan bobot jalur (Persamaan~\eqref{eq:final-score}).
 
 \subsection{Keterbatasan RAG Konvensional}
 
 RAG dapat mengurangi halusinasi, tetapi memiliki beberapa keterbatasan berikut.
 \begin{itemize}
-  \item \textbf{Kemiripan tidak sama dengan kebenaran.} Potongan yang mirip
-secara makna belum tentu benar atau sesuai konteks pertanyaan \autocite{Kamalipour2026}.
-  \item \textbf{Hubungan antardokumen tidak terlihat.} Potongan diperlakukan
-sebagai teks yang berdiri sendiri, sehingga informasi yang tersebar di beberapa dokumen sulit dikumpulkan \autocite{YizhengHuang2026, Zhu2026}.
-  \item \textbf{Semua dokumen dianggap sama andal.} Mutu, kemutakhiran, dan cakupan
-sumber luar berbeda-beda \autocite{WangXL2026}, dan informasi yang keliru atau usang dapat menaikkan risiko halusinasi \autocite{Huang2025}. Keandalan dan keberlanjutan data juga masih menjadi tantangan \autocite{Yang2025}.
+  \item \textbf{Kemiripan tidak sama dengan kebenaran.} Potongan teks yang mirip secara makna belum tentu benar atau sesuai dengan konteks pertanyaan \autocite{Kamalipour2026}.
+  \item \textbf{Hubungan antardokumen tidak dimanfaatkan.} Potongan teks diperlakukan sebagai unit yang berdiri sendiri, sehingga informasi yang tersebar di beberapa dokumen sulit dikumpulkan \autocite{YizhengHuang2026, Zhu2026}.
+  \item \textbf{Keandalan sumber tidak dibedakan.} Mutu, kemutakhiran, dan cakupan sumber eksternal berbeda-beda \autocite{WangXL2026}, dan informasi yang keliru atau usang dapat meningkatkan risiko halusinasi \autocite{Huang2025}. Keandalan dan keberlanjutan data juga masih menjadi tantangan \autocite{Yang2025}.
 \end{itemize}
-Keterbatasan kedua dijawab oleh \emph{GraphRAG} (Subbab~\ref{sec:graphrag}), sedangkan keterbatasan ketiga adalah fokus penelitian ini.
+Keterbatasan kedua ditangani oleh \emph{GraphRAG} (Subbab~\ref{sec:graphrag}), sedangkan keterbatasan ketiga menjadi fokus penelitian ini.
 
 % =========================================================
 \section{Graf Pengetahuan dan \emph{GraphRAG}}
@@ -209,20 +198,13 @@ Membangun KG dari teks bebas biasanya memerlukan ekstraksi entitas dan relasi, s
 
 \subsection{Alur GraphRAG}
 
-\emph{GraphRAG} adalah RAG yang menggunakan graf pada tahap pengindeksan atau pengambilan \autocite{Zhu2026}. Pada tahap pengambilan, graf dipakai untuk menemukan simpul awal yang relevan lalu menelusuri simpul di sekitarnya, termasuk penelusuran beberapa lompatan (\emph{multi-hop}) yang tidak dapat dilakukan pencarian vektor biasa \autocite{Zhu2026, Kamalipour2026}. Gambar~\ref{fig:graphrag-pipeline} menunjukkan alur umum GraphRAG, dan Gambar~\ref{fig:taksonomi-rag} menunjukkan taksonomi arsitektur RAG dari vektor hingga graf. Tabel~\ref{tab:rag_vs_graphrag} membandingkan RAG vektor dan GraphRAG.
+\emph{GraphRAG} adalah RAG yang menggunakan graf pada tahap pengindeksan atau pengambilan \autocite{Zhu2026}. Pada tahap pengambilan, graf dipakai untuk menemukan simpul awal yang relevan lalu menelusuri simpul di sekitarnya, termasuk penelusuran beberapa lompatan (\emph{multi-hop}) yang tidak dapat dilakukan pencarian vektor biasa \autocite{Zhu2026, Kamalipour2026}. Gambar~\ref{fig:graphrag-pipeline} menunjukkan alur umum GraphRAG, dan Gambar~\ref{fig:taksonomi-rag} menunjukkan komponen arsitektur RAG pada empat tahap. Tabel~\ref{tab:rag_vs_graphrag} membandingkan RAG vektor dan GraphRAG.
 
 \begin{figure}[!htbp]
   \centering
   \includegraphics[width=0.85\textwidth]{images/Graph_RAG_pipeline.png}
-  \caption{Alur umum GraphRAG. Diadaptasi dari \textcite{Zhu2026}.}
+  \caption[Alur umum GraphRAG]{Alur umum GraphRAG. Diambil dari \autocite{Kamalipour2026}.}
   \label{fig:graphrag-pipeline}
-\end{figure}
-
-\begin{figure}[!htbp]
-  \centering
-  \includegraphics[width=0.85\textwidth]{images/kamalipour_rag_taxonomy.png}
-  \caption{Taksonomi arsitektur RAG. Diadaptasi dari \textcite{Kamalipour2026}.}
-  \label{fig:taksonomi-rag}
 \end{figure}
 
 \input{tables/rag_vs_graphrag}
@@ -409,6 +391,8 @@ Penilaian manual terhadap ribuan jawaban membutuhkan banyak waktu dan biaya. Sal
 \end{itemize}
 
 Cara yang disarankan adalah menggunakan beberapa penilai dari keluarga model yang berbeda dan tidak mengikutsertakan keluarga model pembangkit jawaban \autocite{Solca2026}, serta membandingkan urutan kondisi, bukan hanya nilai mutlaknya. Penelitian ini mengikuti saran tersebut dengan tiga penilai dari keluarga model yang berbeda (Llama, DeepSeek, dan Qwen) dan \emph{gpt-4o-mini} sebagai pembangkit jawaban. Keputusan akhir diambil dengan suara terbanyak. \textcite{Mereu2026} dan \textcite{Weng2026} juga menggunakan LLM sebagai penilai pada tugas yang menggunakan data Stack Overflow. \textcite{Farzi2025} menguji apakah penilai relevansi berbasis LLM tetap bekerja bila model penilainya diganti, yang menjadi alasan tambahan menggunakan lebih dari satu penilai.
+
+\textcite{ZhuHydro2026} menggunakan penilai berbasis LLM untuk menghitung \emph{hallucination rate} pada laporan penilaian keselamatan konstruksi, dengan membandingkan kesimpulan yang dihasilkan terhadap bukti yang diambil. Sebelum digunakan, penilai tersebut divalidasi terhadap anotasi seorang ahli. Pada deteksi halusinasi, DeepSeek-V4-Pro dan Qwen3-Max memperoleh \emph{quadratic weighted kappa} sebesar 0,721 dan 0,662, sedangkan GPT-4o hanya 0,143.
 
 \begin{figure}[!htbp]
   \centering
