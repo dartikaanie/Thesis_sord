@@ -14,7 +14,6 @@ Parameter permintaan untuk seluruh \emph{judge}: temperatur 0,0, \texttt{max\_to
 
 \emph{Faithfulness} dan \emph{citation support} tidak memiliki \emph{prompt} terpisah. Keduanya dibaca dari bidang \texttt{supported\_\allowbreak{}by\_\allowbreak{}context} dan \texttt{cited\_\allowbreak{}item\_\allowbreak{}supports} pada setiap klaim yang dikeluarkan \emph{prompt} halusinasi (Subbab~\ref{subsec:lamp-a1}).
 
-
 \section{\emph{Prompt} Halusinasi, Klaim, \emph{Faithfulness}, dan \emph{Citation Support}}
 \label{subsec:lamp-a1}
 
@@ -27,7 +26,6 @@ Parameter permintaan untuk seluruh \emph{judge}: temperatur 0,0, \texttt{max\_to
 
 Pesan dinilai per item konteks. Panel memberi label \texttt{RELEVANT}, \texttt{PARTIAL}, atau \texttt{IRRELEVANT}. Skor: 1; 0,5; dan 0.
 
-
 \lstinputlisting[language={}, caption={\emph{System prompt} relevansi konteks.}, label={lst:ctxrel-system}, frame=single, captionpos=t, basicstyle=\ttfamily\scriptsize, breaklines=true]{listings/ctxrel-system.txt}
 
 \lstinputlisting[language={}, caption={\emph{User prompt} relevansi konteks.}, label={lst:ctxrel-user}, frame=single, captionpos=t, basicstyle=\ttfamily\scriptsize, breaklines=true]{listings/ctxrel-user.txt}
@@ -36,7 +34,6 @@ Pesan dinilai per item konteks. Panel memberi label \texttt{RELEVANT}, \texttt{P
 \label{subsec:lamp-a3}
 
 Pesan hanya memuat pertanyaan dan jawaban, tanpa jawaban acuan dan tanpa informasi konfigurasi. Panel memberi label \texttt{MENJAWAB}, \texttt{MENJAWAB\_\allowbreak{}SEBAGIAN}, atau \texttt{TIDAK\_\allowbreak{}MENJAWAB}. Skor: 1; 0,5; dan 0.
-
 
 \lstinputlisting[language={}, caption={\emph{System prompt} relevansi jawaban.}, label={lst:ansrel-system}, frame=single, captionpos=t, basicstyle=\ttfamily\scriptsize, breaklines=true]{listings/ansrel-system.txt}
 
@@ -47,14 +44,16 @@ Pesan hanya memuat pertanyaan dan jawaban, tanpa jawaban acuan dan tanpa informa
 
 Kode berikut menurunkan label per \emph{judge} dari klaim, kategori tiga nilai, tingkat keparahan, dan label panel dengan aturan dua dari tiga. Skor ordinal label \emph{judge}: \texttt{ABSTAIN} 0, \texttt{FAKTUAL} 0, \texttt{HALUSINASI\_\allowbreak{}SEBAGIAN} 1, \texttt{HALUSINASI\_\allowbreak{}PENUH} 2.
 
+\lstinputlisting[language=Python, caption={Penurunan label per \emph{judge} dari klaim.}, label={lst:derive-label}, frame=single, captionpos=t, basicstyle=\ttfamily\scriptsize, breaklines=true, belowskip=0pt]{listings/derive-label.py}
+\par\nobreak\smallskip\noindent{\footnotesize \textit{Catatan.} Fungsi yang digunakan ialah \texttt{derive\_label}.\par}
 
-\lstinputlisting[language=Python, caption={Penurunan label per \emph{judge} dari klaim (\texttt{derive\_label}).}, label={lst:derive-label}, frame=single, captionpos=t, basicstyle=\ttfamily\scriptsize, breaklines=true]{listings/derive-label.py}
-
-\lstinputlisting[language=Python, caption={Kategori, status halusinasi, dan keparahan (\texttt{judge\_binary}).}, label={lst:judge-binary}, frame=single, captionpos=t, basicstyle=\ttfamily\scriptsize, breaklines=true]{listings/judge-binary.py}
+\lstinputlisting[language=Python, caption={Kategori, status halusinasi, dan keparahan.}, label={lst:judge-binary}, frame=single, captionpos=t, basicstyle=\ttfamily\scriptsize, breaklines=true, belowskip=0pt]{listings/judge-binary.py}
+\par\nobreak\smallskip\noindent{\footnotesize \textit{Catatan.} Fungsi yang digunakan ialah \texttt{judge\_binary}.\par}
 
 Agregasi panel bersifat deterministik. Apabila ketiga \emph{judge} valid, sedikitnya dua \texttt{ABSTAIN} menghasilkan \texttt{ABSTAIN}; selain itu label panel adalah median skor ordinal. Apabila hanya dua \emph{judge} valid, keduanya harus sepakat pada status \texttt{ABSTAIN} dan status halusinasi, dengan keparahan yang lebih rendah bila berbeda; selain itu, atau bila kurang dari dua \emph{judge} valid, labelnya \texttt{UNRESOLVED}. Label \texttt{HALUSINASI\_\allowbreak{}SEVERITY\_\allowbreak{}UNSPECIFIED} diberikan bila klaim salah tidak memiliki keparahan dan tidak ada klaim salah \texttt{CORE}. Label ini tetap dihitung sebagai halusinasi.
 
-\lstinputlisting[language=Python, caption={Agregasi tiga dan dua \emph{judge}.}, label={lst:panel-agg}, frame=single, captionpos=t, basicstyle=\ttfamily\scriptsize, breaklines=true]{listings/panel-agg.py}
+\lstinputlisting[language=Python, caption={Agregasi panel penilai.}, label={lst:panel-agg}, frame=single, captionpos=t, basicstyle=\ttfamily\scriptsize, breaklines=true, belowskip=0pt]{listings/panel-agg.py}
+\par\nobreak\smallskip\noindent{\footnotesize \textit{Catatan.} Agregasi berlaku untuk tiga atau dua \emph{judge} yang valid.\par}
 
 \lstinputlisting[language=Python, caption={Kategori panel.}, label={lst:panel-cat}, frame=single, captionpos=t, basicstyle=\ttfamily\scriptsize, breaklines=true]{listings/panel-cat.py}
 
@@ -63,24 +62,22 @@ Agregasi panel bersifat deterministik. Apabila ketiga \emph{judge} valid, sediki
 
 \emph{Faithfulness} dan \emph{citation support} dihitung dari klaim dengan penyebut yang hanya memuat klaim berlabel \texttt{YES} atau \texttt{NO}. Klaim bernilai null tidak masuk penyebut dan tidak diimputasi.
 
-
 \lstinputlisting[language=Python, caption={Statistik klaim.}, label={lst:claim-stats}, frame=single, captionpos=t, basicstyle=\ttfamily\scriptsize, breaklines=true]{listings/claim-stats.py}
 
 \lstinputlisting[language=Python, caption={Agregasi panel relevansi konteks dan jawaban.}, label={lst:secondary-panel}, frame=single, captionpos=t, basicstyle=\ttfamily\scriptsize, breaklines=true]{listings/secondary-panel.py}
-
 
 \cleardoublepage
 \chapter{HASIL VALIDASI INSTRUMEN \textit{LLM-AS-A-JUDGE}}
 \label{lamp:validasi-judge}
 
-Lampiran ini melengkapi Subbab~\ref{sec:validasi-instrumen-evaluasi}. Himpunan validasi terdiri atas 100 pertanyaan SORD dengan 400 variasi jawaban, yaitu 200 jawaban faktual, 100 jawaban dengan halusinasi sebagian, dan 100 jawaban dengan halusinasi penuh. Pertanyaan yang dipilih cenderung memuat klaim yang dapat diverifikasi secara objektif sehingga tidak mewakili seluruh SORD. Setiap variasi dinilai tiga kali (satu pengujian dan dua pengujian ulang), sehingga terdapat 1.200 keputusan untuk setiap penilai. Penilaian bersifat biner (faktual atau halusinasi), dengan halusinasi sebagai kelas positif.
+Lampiran ini melengkapi Subbab~\ref{sec:validasi-instrumen-evaluasi}. Himpunan validasi terdiri atas 100 pertanyaan SORD dengan 400 variasi jawaban, yaitu 200 jawaban faktual, 100 jawaban dengan halusinasi sebagian, dan 100 jawaban dengan halusinasi penuh. Pertanyaan yang dipilih cenderung memuat klaim yang dapat diverifikasi secara objektif sehingga tidak mewakili seluruh SORD. Setiap variasi dinilai tiga kali (satu penilaian utama dan dua penilaian ulang), sehingga terdapat 1.200 keputusan untuk setiap penilai. Penilaian bersifat biner (faktual atau halusinasi), dengan halusinasi sebagai kelas positif.
 
 \section{Kemampuan Deteksi Halusinasi}
 
 \begin{table}[!htbp]
 \centering
 \small
-\caption{Kemampuan deteksi halusinasi setiap penilai (gabungan tiga pengulangan).}
+\caption{Kemampuan deteksi halusinasi setiap penilai.}
 \label{tab:validasi-deteksi}
 \renewcommand{\arraystretch}{1.2}
 \begin{tabular}{|l|r|r|r|r|r|}
@@ -93,12 +90,14 @@ Qwen3-235B & 75,8\% & 55,8\% & 95,8\% & 93,1\% & 69,8\% \\
 Panel & 74,3\% & 50,3\% & 98,2\% & 96,5\% & 66,2\% \\
 \hline
 \end{tabular}
+\par\smallskip
+\noindent\parbox{\linewidth}{\raggedright\footnotesize \textit{Catatan.} Hasil menggabungkan tiga pengulangan.}
 \end{table}
 
 \begin{table}[!htbp]
 \centering
 \small
-\caption{Matriks konfusi panel (1.200 keputusan).}
+\caption{Matriks konfusi panel.}
 \label{tab:validasi-konfusi}
 \renewcommand{\arraystretch}{1.2}
 \begin{tabular}{|l|r|r|}
@@ -109,6 +108,8 @@ Faktual & 589 & 11 \\
 Halusinasi & 298 & 302 \\
 \hline
 \end{tabular}
+\par\smallskip
+\noindent\parbox{\linewidth}{\raggedright\footnotesize \textit{Catatan.} Matriks mencakup 1.200 keputusan.}
 \end{table}
 
 Panel tidak mendeteksi 298 dari 600 keputusan berlabel acuan halusinasi (49,7\%). Tingkat deteksi panel adalah 20,7\% pada halusinasi sebagian dan 80,0\% pada halusinasi penuh. Spesifisitas yang tinggi (98,2\%) dan sensitivitas yang rendah (50,3\%) menunjukkan bahwa panel cenderung konservatif dalam menetapkan label halusinasi. Nilai presisi berlaku pada himpunan validasi dengan proporsi halusinasi 50\%.
@@ -120,7 +121,7 @@ Kesepakatan antarpenilai dihitung untuk setiap pengulangan (Tabel~\ref{tab:valid
 \begin{table}[!htbp]
 \centering
 \small
-\caption{Rentang kesepakatan antarpenilai pada tiga pengulangan.}
+\caption{Rentang kesepakatan antarpenilai.}
 \label{tab:validasi-kesepakatan}
 \renewcommand{\arraystretch}{1.2}
 \begin{tabular}{|l|c|}
@@ -133,12 +134,14 @@ Fleiss' kappa (tiga \emph{judge}) & 0,59--0,62 \\
 Kesepakatan penuh (tiga \emph{judge}) & 76,5\%--78,5\% \\
 \hline
 \end{tabular}
+\par\smallskip
+\noindent\parbox{\linewidth}{\raggedright\footnotesize \textit{Catatan.} Rentang dihitung dari tiga pengulangan.}
 \end{table}
 
 \begin{table}[!htbp]
 \centering
 \small
-\caption{Konsistensi label pada tiga pengulangan.}
+\caption{Konsistensi label penilai.}
 \label{tab:validasi-konsistensi}
 \renewcommand{\arraystretch}{1.2}
 \begin{tabular}{|l|r|}
@@ -151,6 +154,8 @@ Qwen3-235B & 92,8\% \\
 Panel & 96,0\% \\
 \hline
 \end{tabular}
+\par\smallskip
+\noindent\parbox{\linewidth}{\raggedright\footnotesize \textit{Catatan.} Konsistensi diukur pada tiga pengulangan.}
 \end{table}
 
 \section{Tingkat Halusinasi yang Terdeteksi}
@@ -158,12 +163,12 @@ Panel & 96,0\% \\
 \begin{table}[!htbp]
 \centering
 \small
-\caption{Tingkat halusinasi yang terdeteksi pada himpunan validasi (label acuan 50\%).}
+\caption{Tingkat halusinasi yang terdeteksi pada himpunan validasi.}
 \label{tab:validasi-hr}
 \renewcommand{\arraystretch}{1.2}
 \begin{tabular}{|l|r|r|r|r|}
 \hline
-\textbf{Penilai} & \textbf{Pengujian 1} & \textbf{Ulang 1} & \textbf{Ulang 2} & \textbf{Rata-rata} \\
+\textbf{Penilai} & \textbf{Penilaian 1} & \textbf{Ulang 1} & \textbf{Ulang 2} & \textbf{Rata-rata} \\
 \hline
 Llama-3.3-70B & 15,5\% & 15,0\% & 15,0\% & 15,2\% \\
 DeepSeek-V3.2 & 31,5\% & 32,2\% & 32,2\% & 32,0\% \\
@@ -171,10 +176,11 @@ Qwen3-235B & 29,2\% & 31,0\% & 29,8\% & 30,0\% \\
 Panel & 25,8\% & 26,8\% & 25,8\% & 26,1\% \\
 \hline
 \end{tabular}
+\par\smallskip
+\noindent\parbox{\linewidth}{\raggedright\footnotesize \textit{Catatan.} Proporsi halusinasi berdasarkan label acuan adalah 50\%.}
 \end{table}
 
 \FloatBarrier
-
 
 \section{Matriks Konfusi Panel Penilai}
 \label{lamp:matriks-konfusi-panel}
@@ -194,17 +200,17 @@ Panel menghasilkan akurasi sebesar 74,3\%, sensitivitas 50,3\%, spesifisitas 98,
 \chapter{HASIL EVALUASI LENGKAP}
 \label{lamp:hasil-lengkap}
 
-Lampiran ini memuat hasil yang melengkapi Bab~\ref{chap:evaluasi}. Seluruh angka dihitung tanpa menjalankan ulang \emph{generator}. Penilaian \emph{judge} hanya dijalankan ulang untuk pengujian konsistensi pada Subbab~\ref{sec:lamp-b-konsistensi}.
+Lampiran ini memuat hasil yang melengkapi Bab~\ref{chap:evaluasi}. Seluruh angka dihitung tanpa menjalankan ulang \emph{generator}. Penilaian \emph{judge} hanya dijalankan ulang untuk penilaian konsistensi pada Subbab~\ref{sec:lamp-b-konsistensi}.
 
 \section{Selisih terhadap B-Vec pada Tiap \emph{Judge}}
 \label{sec:lamp-b-judge}
 
-Label panel ditetapkan berdasarkan suara mayoritas sedikitnya dua dari tiga \emph{judge}. Sebagai pemeriksaan ketahanan, HR pada pengujian utama dihitung juga untuk tiap \emph{judge} (Tabel~\ref{tab:lamp-per-judge}).
+Label panel ditetapkan berdasarkan suara mayoritas sedikitnya dua dari tiga \emph{judge}. Sebagai pemeriksaan ketahanan, HR pada penilaian utama dihitung juga untuk tiap \emph{judge} (Tabel~\ref{tab:lamp-per-judge}).
 
 \begin{table}[!htbp]
 \centering
 \small
-\caption{HR per \emph{judge} dan panel pada pengujian utama (\%), dengan selisih terhadap B-Vec dalam kurung.}
+\caption{HR per \emph{judge} dan panel pada penilaian utama.}
 \label{tab:lamp-per-judge}
 \renewcommand{\arraystretch}{1.2}
 \begin{tabularx}{\textwidth}{|l|*{4}{>{\centering\arraybackslash}X|}}
@@ -218,6 +224,8 @@ C-Acc & 3,0 ($-2{,}3$) & 31,7 ($-6{,}9$) & 30,7 ($-5{,}1$) & 18,8 ($-5{,}9$) \\
 C-Acc+Vote & 3,6 ($-1{,}8$) & 29,4 ($-9{,}2$) & 32,7 ($-3{,}0$) & 17,0 ($-7{,}8$) \\
 \hline
 \end{tabularx}
+\par\smallskip
+\noindent\parbox{\linewidth}{\raggedright\footnotesize \textit{Catatan.} HR dinyatakan dalam persen. Angka dalam kurung adalah selisih terhadap B-Vec (HR konfigurasi dikurangi HR B-Vec), dalam persen.}
 \end{table}
 
 Untuk ketiga konfigurasi berbobot, ketiga \emph{judge} searah dengan panel, yaitu lebih rendah daripada B-Vec. Pada A, DeepSeek berlawanan arah dengan panel, Llama, dan Qwen. Kesepakatan arah juga tidak berlaku antarkonfigurasi berbobot. Untuk C-Acc terhadap B-Acc, DeepSeek menilai $+1{,}7$\%, Llama $-0{,}6$\%, dan Qwen $-2{,}1$\%. Untuk C-Acc+Vote terhadap C-Acc, Llama menilai $+0{,}6$\%, Qwen $+2{,}0$\%, dan DeepSeek $-2{,}3$\%.
@@ -227,19 +235,19 @@ Tingkat HR Llama (3,0--6,0\%) jauh di bawah DeepSeek dan Qwen (29,4--38,6\%). Ti
 \begin{figure}[!htbp]
     \centering
     \includegraphics[width=0.95\textwidth]{images/lampiran_hr_per_judge.png}
-    \caption{HR per \emph{judge} dan panel pada pengujian utama.}
+    \caption{HR per \emph{judge} dan panel pada penilaian utama.}
     \label{fig:lamp-hr-per-judge}
 \end{figure}
 
-\section{Konsistensi Label pada Pengujian Ulang}
+\section{Konsistensi Label pada Penilaian Ulang}
 \label{sec:lamp-b-konsistensi}
 
-Bagian ini melengkapi Subbab~\ref{subsec:hasil-konsistensi}. Jawaban pada pengujian utama dinilai ulang dua kali dengan model \emph{judge}, \emph{prompt}, dan parameter yang sama, tanpa membangkitkan ulang jawaban. Tabel~\ref{tab:konsistensi-ulangan} menyajikan persentase jawaban yang memperoleh label sama pada pengujian utama dan kedua pengujian ulang, dengan empat kelas label (faktual, halusinasi sebagian, halusinasi penuh, dan \texttt{ABSTAIN}).
+Bagian ini melengkapi Subbab~\ref{subsec:hasil-konsistensi}. Jawaban pada penilaian utama dinilai ulang dua kali dengan model \emph{judge}, \emph{prompt}, dan parameter yang sama, tanpa membangkitkan ulang jawaban. Tabel~\ref{tab:konsistensi-ulangan} menyajikan persentase jawaban yang memperoleh label sama pada penilaian utama dan kedua penilaian ulang, dengan empat kelas label (faktual, halusinasi sebagian, halusinasi penuh, dan \texttt{ABSTAIN}).
 
 \begin{table}[!htbp]
 \centering
 \small
-\caption{Jawaban dengan label sama pada tiga kali pengujian (\%, $n{=}384$ per konfigurasi).}
+\caption{Konsistensi label jawaban antarpenilaian.}
 \label{tab:konsistensi-ulangan}
 \renewcommand{\arraystretch}{1.2}
 \begin{tabular}{|l|c|c|c|c|}
@@ -253,19 +261,21 @@ C-Acc & 96,1 & 82,6 & 69,3 & 80,2 \\
 C-Acc+Vote & 94,3 & 82,8 & 71,1 & 84,9 \\
 \hline
 \end{tabular}
+\par\smallskip
+\noindent\parbox{\linewidth}{\raggedright\footnotesize \textit{Catatan.} Angka menunjukkan persentase jawaban dengan label sama pada tiga penilaian ($n=384$ per konfigurasi).}
 \end{table}
 
-Tabel~\ref{tab:konsistensi-hr} menyajikan HR panel setiap konfigurasi pada ketiga kali pengujian.
+Tabel~\ref{tab:konsistensi-hr} menyajikan HR panel setiap konfigurasi pada ketiga kali penilaian.
 
 \begin{table}[!htbp]
 \centering
 \small
-\caption{HR panel (\%) pada tiga kali pengujian, dengan selisih terhadap B-Vec dalam kurung.}
+\caption{HR panel menurut penilaian.}
 \label{tab:konsistensi-hr}
 \renewcommand{\arraystretch}{1.2}
 \begin{tabular}{|l|c|c|c|}
 \hline
-\textbf{Konfigurasi} & \textbf{Pengujian utama} & \textbf{Ulang 1} & \textbf{Ulang 2} \\
+\textbf{Konfigurasi} & \textbf{Penilaian utama} & \textbf{Ulang 1} & \textbf{Ulang 2} \\
 \hline
 A & 25,8 ($+1{,}0$) & 27,1 ($+3{,}4$) & 26,6 ($+3{,}9$) \\
 B-Vec & 24,8 & 23,7 & 22,7 \\
@@ -274,7 +284,10 @@ C-Acc & 18,8 ($-5{,}9$) & 22,3 ($-1{,}4$) & 20,1 ($-2{,}6$) \\
 C-Acc+Vote & 17,0 ($-7{,}8$) & 21,7 ($-2{,}0$) & 21,2 ($-1{,}5$) \\
 \hline
 \end{tabular}
+\par\smallskip
+\noindent\parbox{\linewidth}{\raggedright\footnotesize \textit{Catatan.} HR dinyatakan dalam persen untuk tiga penilaian. Angka dalam kurung adalah selisih terhadap B-Vec (HR konfigurasi dikurangi HR B-Vec), dalam persen.}
 \end{table}
+
 \section{HR menurut Jumlah Item \emph{Accepted}}
 \label{sec:lamp-b-accepted}
 
@@ -283,7 +296,7 @@ Tabel~\ref{tab:hr-accepted} melengkapi Subbab~\ref{subsec:hasil-retrieval} denga
 \begin{table}[H]
 \centering
 \small
-\caption{HR (\%) menurut jumlah item \emph{accepted} di lima konteks teratas; $N$ adalah jumlah pertanyaan pada strata tersebut, sedangkan penyebut HR tidak memuat jawaban \texttt{ABSTAIN}.}
+\caption{HR menurut jumlah item \emph{accepted}.}
 \label{tab:hr-accepted}
 \renewcommand{\arraystretch}{1.2}
 \begin{tabularx}{\textwidth}{|c|*{4}{>{\centering\arraybackslash}X|}}
@@ -298,6 +311,8 @@ Tabel~\ref{tab:hr-accepted} melengkapi Subbab~\ref{subsec:hasil-retrieval} denga
 5 & 0 ($N{=}3$) & 9,5 ($N{=}25$) & 21,3 ($N{=}152$) & 19,4 ($N{=}129$) \\
 \hline
 \end{tabularx}
+\par\smallskip
+\noindent\parbox{\linewidth}{\raggedright\footnotesize \textit{Catatan.} Item \emph{accepted} dihitung dari lima item konteks teratas. $N$ adalah jumlah pertanyaan per strata. HR dinyatakan dalam persen dan penyebutnya mengecualikan \texttt{ABSTAIN}.}
 \end{table}
 
 \section{Latensi Lengkap}
@@ -308,7 +323,7 @@ Tabel~\ref{tab:lamp-latensi} memuat data latensi per kueri pada kelima konfigura
 \begin{table}[!htbp]
 \centering
 \small
-\caption{Latensi per kueri (detik).}
+\caption{Latensi per kueri.}
 \label{tab:lamp-latensi}
 \renewcommand{\arraystretch}{1.3}
 \setlength{\tabcolsep}{4pt}
@@ -325,6 +340,8 @@ C-Acc & 1,24 & 1,20 & 4,19 & 5,10 & 5,07 & 10,33 \\
 C-Acc+Vote & 0,99 & 0,94 & 5,01 & 5,93 & 5,74 & 13,44 \\
 \hline
 \end{tabularx}
+\par\smallskip
+\noindent\parbox{\linewidth}{\raggedright\footnotesize \textit{Catatan.} Latensi dinyatakan dalam detik.}
 \end{table}
 
 \section{Hasil per \emph{Judge}}
@@ -338,7 +355,7 @@ Bagian ini memuat hasil tiap \emph{judge} untuk metrik yang pada Bab~\ref{chap:e
 \begin{table}[!htbp]
 \centering
 \scriptsize
-\caption{Persentase halusinasi penuh (P), halusinasi sebagian (S), dan \texttt{ABSTAIN} (X) per \emph{judge} dari 384 jawaban.}
+\caption{Distribusi label per \emph{judge}.}
 \label{tab:lamp-label-judge}
 \renewcommand{\arraystretch}{1.2}
 \setlength{\tabcolsep}{1.5pt}
@@ -357,9 +374,11 @@ C-Acc & 2,1 & 0,5 & 14,3 & 22,1 & 2,9 & 21,1 & 19,5 & 5,5 & 18,5 \\
 C-Acc+Vote & 2,9 & 0,3 & 12,5 & 21,4 & 1,8 & 21,1 & 23,7 & 3,4 & 17,2 \\
 \hline
 \end{tabularx}
+\par\smallskip
+\noindent\parbox{\linewidth}{\raggedright\footnotesize \textit{Catatan.} P = halusinasi penuh, S = halusinasi sebagian, dan X = \texttt{ABSTAIN}. Persentase dihitung dari 384 jawaban per konfigurasi.}
 \end{table}
 
-Seluruh persentase di sini menggunakan 384 sebagai penyebut, sedangkan HR menggunakan $(P+S)/(384-X)$. Llama paling jarang memberi label halusinasi dan paling jarang memberi \texttt{ABSTAIN} pada konfigurasi berkonteks (12,5\% sampai 16,9\%). DeepSeek paling sering memberi \texttt{ABSTAIN} (20,1\% sampai 22,4\%), dan Qwen berada di antaranya (17,2\% sampai 20,6\%). Pada A tidak ada \texttt{ABSTAIN} dari ketiga \emph{judge}.
+Seluruh persentase di sini memakai 384 sebagai penyebut, sedangkan HR memakai $(P+S)/(384-X)$. Llama paling jarang memberi label halusinasi dan paling jarang memberi \texttt{ABSTAIN} pada konfigurasi berkonteks (12,5\% sampai 16,9\%). DeepSeek paling sering memberi \texttt{ABSTAIN} (20,1\% sampai 22,4\%), dan Qwen berada di antaranya (17,2\% sampai 20,6\%). Pada A tidak ada \texttt{ABSTAIN} dari ketiga \emph{judge}.
 
 \subsection{\emph{Faithfulness} dan \emph{Citation Support} per \emph{Judge}}
 \label{sec:lamp-b-faith}
@@ -367,7 +386,7 @@ Seluruh persentase di sini menggunakan 384 sebagai penyebut, sedangkan HR menggu
 \begin{table}[!htbp]
 \centering
 \small
-\caption{\emph{Faithfulness} (\%) per \emph{judge}. Kolom Panel sama dengan Bab~\ref{chap:evaluasi}.}
+\caption{\emph{Faithfulness} per \emph{judge}.}
 \label{tab:lamp-faith-judge}
 \renewcommand{\arraystretch}{1.2}
 
@@ -384,12 +403,14 @@ C-Acc & 57,7 & 46,0 & 71,8 & 57,8 \\
 C-Acc+Vote & 55,6 & 46,2 & 71,3 & 57,2 \\
 \hline
 \end{tabularx}
+\par\smallskip
+\noindent\parbox{\linewidth}{\raggedright\footnotesize \textit{Catatan.} Nilai dinyatakan dalam persen. Nilai pada kolom Panel sama dengan yang dilaporkan pada Bab~\ref{chap:evaluasi}.}
 \end{table}
 
 \begin{table}[!htbp]
 \centering
 \small
-\caption{\emph{Citation support} (\%) per \emph{judge}. Kolom Panel sama dengan Bab~\ref{chap:evaluasi}.}
+\caption{\emph{Citation support} per \emph{judge}.}
 \label{tab:lamp-cites-judge}
 \renewcommand{\arraystretch}{1.2}
 
@@ -406,6 +427,8 @@ C-Acc & 93,4 & 81,9 & 95,1 & 90,9 \\
 C-Acc+Vote & 90,9 & 84,0 & 92,5 & 89,6 \\
 \hline
 \end{tabularx}
+\par\smallskip
+\noindent\parbox{\linewidth}{\raggedright\footnotesize \textit{Catatan.} Nilai dinyatakan dalam persen. Nilai pada kolom Panel sama dengan yang dilaporkan pada Bab~\ref{chap:evaluasi}.}
 \end{table}
 
 Kolom Panel dihitung dari gabungan klaim ketiga \emph{judge} (mikro atas klaim), bukan rata-rata tiga kolom di sebelah kirinya. A tidak dilaporkan karena tidak memiliki konteks. Tingkat antar-\emph{judge} sangat berbeda: \emph{faithfulness} DeepSeek 45,6\% sampai 49,6\%, Llama 55,6\% sampai 62,1\%, dan Qwen 71,3\% sampai 75,8\%. C-Acc dan C-Acc+Vote lebih rendah daripada B-Vec pada ketiga \emph{judge}. Posisi B-Acc tidak konsisten (Qwen menilainya lebih tinggi daripada B-Vec), dan urutan antar-konfigurasi berbobot tidak ditafsirkan.
@@ -416,7 +439,7 @@ Kolom Panel dihitung dari gabungan klaim ketiga \emph{judge} (mikro atas klaim),
 \begin{table}[!htbp]
 \centering
 \small
-\caption{Skor relevansi konteks per \emph{judge} (\texttt{RELEVANT}~=~1, \texttt{PARTIAL}~=~0,5, \texttt{IRRELEVANT}~=~0). Kolom Panel sama dengan Bab~\ref{chap:evaluasi}.}
+\caption{Skor relevansi konteks per \emph{judge}.}
 \label{tab:lamp-ctxrel-judge}
 \renewcommand{\arraystretch}{1.2}
 
@@ -433,12 +456,14 @@ C-Acc & 0,384 & 0,256 & 0,328 & 0,317 \\
 C-Acc+Vote & 0,388 & 0,261 & 0,333 & 0,322 \\
 \hline
 \end{tabularx}
+\par\smallskip
+\noindent\parbox{\linewidth}{\raggedright\footnotesize \textit{Catatan.} \texttt{RELEVANT}~=~1, \texttt{PARTIAL}~=~0,5, dan \texttt{IRRELEVANT}~=~0. Nilai pada kolom Panel sama dengan yang dilaporkan pada Bab~\ref{chap:evaluasi}.}
 \end{table}
 
 \begin{table}[!htbp]
 \centering
 \small
-\caption{Skor relevansi jawaban per \emph{judge}. Kolom Panel sama dengan Bab~\ref{chap:evaluasi}.}
+\caption{Skor relevansi jawaban per \emph{judge}.}
 \label{tab:lamp-ansrel-judge}
 \renewcommand{\arraystretch}{1.2}
 
@@ -457,10 +482,8 @@ C-Acc & 0,755 & 0,576 & 0,632 & 0,650 \\
 C-Acc+Vote & 0,764 & 0,572 & 0,634 & 0,651 \\
 \hline
 \end{tabularx}
-
-\vspace{4pt}
-\parbox{\textwidth}{\raggedright\footnotesize
-\textit{Keterangan:} \texttt{MENJAWAB} = 1, \texttt{MENJAWAB\_SEBAGIAN} = 0,5, dan \texttt{TIDAK\_MENJAWAB} = 0.}
+\par\smallskip
+\noindent\parbox{\linewidth}{\raggedright\footnotesize \textit{Catatan.} \texttt{MENJAWAB}~=~1, \texttt{MENJAWAB\_\allowbreak{}SEBAGIAN}~=~0,5, dan \texttt{TIDAK\_\allowbreak{}MENJAWAB}~=~0. Nilai pada kolom Panel sama dengan yang dilaporkan pada Bab~\ref{chap:evaluasi}.}
 \end{table}
 
 Skor tiap \emph{judge} adalah rata-rata skor label \emph{judge} itu atas 1.920 item konteks per konfigurasi berkonteks (lima item untuk tiap pertanyaan) atau atas 384 jawaban. Skor Panel adalah rata-rata skor label panel pada item yang sama, dengan label dua dari tiga (median bila ketiganya berbeda), sehingga Panel bukan rata-rata tiga kolom di sebelah kirinya. Llama memberi skor tertinggi dan DeepSeek terendah pada kedua metrik. Pada relevansi konteks, urutan konfigurasi sama pada ketiga \emph{judge} (B-Vec tertinggi, C-Acc terendah). Relevansi jawaban tertinggi pada A untuk ketiga \emph{judge}.
@@ -471,7 +494,7 @@ Skor tiap \emph{judge} adalah rata-rata skor label \emph{judge} itu atas 1.920 i
 \begin{table}[!htbp]
 \centering
 \scriptsize
-\caption{Jumlah klaim yang dikeluarkan tiap \emph{judge} (n), persentase klaim \texttt{UNVERIFIABLE} (U), dan persentase klaim bernilai null (N) pada \emph{faithfulness}. Klaim dihitung dari jawaban yang tidak diberi \texttt{ABSTAIN} oleh \emph{judge} itu.}
+\caption{Statistik klaim per \emph{judge}.}
 \label{tab:lamp-klaim-judge}
 \renewcommand{\arraystretch}{1.2}
 \setlength{\tabcolsep}{1.5pt}
@@ -490,6 +513,8 @@ C-Acc & 1.406 & 44,2 & 1,1 & 1.987 & 42,8 & 4,3 & 1.648 & 28,4 & 1,9 \\
 C-Acc+Vote & 1.482 & 41,8 & 0,7 & 2.033 & 44,6 & 5,8 & 1.721 & 25,0 & 2,5 \\
 \hline
 \end{tabularx}
+\par\smallskip
+\noindent\parbox{\linewidth}{\raggedright\footnotesize \textit{Catatan.} $n$ = jumlah klaim, U = persentase klaim \texttt{UNVERIFIABLE}, dan N = persentase klaim bernilai null pada \emph{faithfulness}. Klaim dihitung dari jawaban yang tidak diberi label \texttt{ABSTAIN} oleh \emph{judge} terkait.}
 \end{table}
 
 \begin{table}[!htbp]
@@ -515,7 +540,6 @@ C-Acc+Vote & 47,1 & 71,7 & 55,1 \\
 \end{table}
 
 Pada A tidak ada konteks, sehingga klaim tidak dapat dinilai terhadap konteks dan kolom N bernilai ``--''. Persentase null pada \emph{citation support} tinggi (44,0\% sampai 71,7\%) karena klaim tanpa kutipan memang bernilai null, sehingga angka ini tidak menunjukkan kegagalan \emph{judge}. DeepSeek mengeluarkan klaim paling banyak pada semua konfigurasi (1.987 sampai 3.090), Llama paling sedikit (1.400 sampai 2.127). Qwen memberi persentase \texttt{UNVERIFIABLE} paling rendah pada konfigurasi berkonteks (24,7\% sampai 28,4\%).
-
 
 \cleardoublepage
 \chapter{KONSTRUKSI \textit{KNOWLEDGE GRAPH}}
@@ -659,7 +683,6 @@ Lampiran ini melengkapi contoh pada Subbab~\ref{subsec:implementasi-provenance},
 
 \FloatBarrier
 
-
 \cleardoublepage
 \chapter{VERIFIKASI KEBOCORAN DATA}
 \label{lamp:kebocoran}
@@ -688,8 +711,7 @@ C-Acc+Vote & 0/384 & 0/1.920 \\
 
 A tidak memiliki konteks. Pemeriksaan mencakup \texttt{owner\_\allowbreak{}question\_\allowbreak{}id}, \texttt{via\_\allowbreak{}question\_\allowbreak{}id}, dan \texttt{anchor\_id}, selain \texttt{question\_id} dan \texttt{answer\_id}, dan seluruhnya bersih.
 
-Hasil tersebut berlaku untuk mode \texttt{thread}. Mode pengecualian yang lebih ketat (duplikat, pertanyaan tertaut, dan hampir-duplikat dengan kemiripan 0,95) mencatat 13 pertanyaan beririsan pada konteks B dan C, sehingga duplikat atau pertanyaan hampir identik di luar \emph{thread} yang sama tidak sepenuhnya tertutup. 
-
+Hasil tersebut berlaku untuk mode \texttt{thread}. Mode pengecualian yang lebih ketat (duplikat, pertanyaan tertaut, dan hampir-duplikat dengan kemiripan 0,95) mencatat 13 pertanyaan beririsan pada konteks B dan C, sehingga duplikat atau pertanyaan hampir identik di luar \emph{thread} yang sama tidak sepenuhnya tertutup.
 
 \cleardoublepage
 \chapter{DETAIL KASUS BERHASIL DAN KASUS GAGAL}
@@ -728,10 +750,10 @@ Posisi pada sampel uji & 161 \\
 \end{table}
 
 \subsection{Cuplikan pertanyaan.}
-\begin{quote}\small This has always bothered me,\allowbreak{} and I've never really come up with my own preferred way of doing this.\allowbreak{} \newline When importing something from one of your own applications in a django project,\allowbreak{} do you import with:\allowbreak{} \newline from myproject.\allowbreak{}mymodule.\allowbreak{}model import SomeModel \newline from myproject.\allowbreak{}anotherone.\allowbreak{}model import AnotherModel [\ldots]\end{quote}
+\begin{quote}\small This has always bothered me,\allowbreak{} and I've never really come up with my own preferred way of doing this.\allowbreak{} When importing something from one of your own applications in a django project,\allowbreak{} do you import with:\allowbreak{} from myproject.\allowbreak{}mymodule.\allowbreak{}model import SomeModel \quad from myproject.\allowbreak{}anotherone.\allowbreak{}model import AnotherModel [\ldots]\end{quote}
 
 \subsection{Cuplikan jawaban \emph{accepted} (jawaban acuan).}
-\begin{quote}\small I would recommend using the second alternative:\allowbreak{} \newline from mymodule.\allowbreak{}model import SomeModel \newline from anotherone.\allowbreak{}model import AnotherModel \newline In Django,\allowbreak{} it's recommended to write reusable applications,\allowbreak{} that you may deploy in multiple projects.\allowbreak{} Specifying the name of the project would hinder this possibility.\allowbreak{} It [\ldots]\end{quote}
+\begin{quote}\small I would recommend using the second alternative:\allowbreak{} from mymodule.\allowbreak{}model import SomeModel \quad from anotherone.\allowbreak{}model import AnotherModel \quad In Django,\allowbreak{} it's recommended to write reusable applications,\allowbreak{} that you may deploy in multiple projects.\allowbreak{} Specifying the name of the project would hinder this possibility.\allowbreak{} It [\ldots]\end{quote}
 
 \begin{table}[!htbp]
 \centering
@@ -753,7 +775,7 @@ C-Acc+Vote & \texttt{FAKTUAL} & \texttt{FAKTUAL} & \texttt{HALUSINASI\_\allowbre
 \begin{table}[!htbp]
 \centering
 \scriptsize
-\caption{Item konteks C-Acc+Vote untuk pertanyaan 2010746 (melengkapi Tabel~\ref{tab:kasus-x}). Kolom \emph{Hop} adalah jarak penelusuran graf dari \emph{anchor}.}
+\caption{Item konteks C-Acc+Vote untuk pertanyaan 2010746.}
 \label{tab:lamp-x-konteks}
 \renewcommand{\arraystretch}{1.25}
 \begin{tabularx}{\textwidth}{|c|l|>{\raggedright\arraybackslash}X|c|c|c|c|}
@@ -771,7 +793,10 @@ C-Acc+Vote & \texttt{FAKTUAL} & \texttt{FAKTUAL} & \texttt{HALUSINASI\_\allowbre
 5 & 14964174 & Q14963755: Django apps: installing system-wide vs project-wide & 1 & tidak & 1 & 0,6848 \\
 \hline
 \end{tabularx}
+\par\smallskip
+\noindent\parbox{\linewidth}{\raggedright\footnotesize \textit{Catatan.} Tabel ini melengkapi Tabel~\ref{tab:kasus-x}. \emph{Hop} menunjukkan jarak penelusuran graf dari \emph{anchor}.}
 \end{table}
+
 \subsection{Cuplikan jawaban pada konteks C-Acc+Vote.}
 \begin{description}\small
 \item[1.] \texttt{32769244}: In your main file recipe.\allowbreak{}py add pkg1 path to the PYTHONPATH sys.\allowbreak{}path.\allowbreak{}append('/\allowbreak{}path/\allowbreak{}to/\allowbreak{}pkg1')\allowbreak{} Or use a relative path sys.\allowbreak{}path.\allowbreak{}append('.\allowbreak{}.\allowbreak{}/\allowbreak{}.\allowbreak{}.\allowbreak{}')\allowbreak{} This should allow importing pkg1 from any where in your program.\allowbreak{} There is always the option of using relative imports as suggested here,\allowbreak{} I find using [\ldots]
@@ -803,6 +828,7 @@ C-Acc+Vote & \texttt{FAKTUAL} & \texttt{FAKTUAL} & \texttt{HALUSINASI\_\allowbre
 \hline
 \end{tabularx}
 \end{table}
+
 \subsection{Cuplikan jawaban pada konteks B-Vec.}
 \begin{description}\small
 \item[1.] \texttt{63341626}: cuplikan sama dengan pada konteks C-Acc+Vote.
@@ -817,6 +843,7 @@ C-Acc+Vote & \texttt{FAKTUAL} & \texttt{FAKTUAL} & \texttt{HALUSINASI\_\allowbre
 
 \subsection{Jawaban B-Vec.} Kutipan yang dipakai: \texttt{[SO-32767362]}, \texttt{[SO-69860283]}; seluruh kutipan valid.
 \begin{quote}\small To address your issue with importing modules within a Django project, the context provides some useful insights for structuring imports.  1. \textbf{Use Absolute Imports}: It is generally recommended to use absolute imports, such as \texttt{from myproject.\allowbreak{}mymodule.\allowbreak{}model import SomeModel}, because they are clearer and reduce the likelihood of ambiguity regarding which module is being referenced. Absolute imports also make it easier to understand the project structure without needing to calculate directory hierarchies [SO-32767362].  2. \textbf{Avoid Relative Imports}: While you can theoretically use relative imports (e.g., \texttt{from .\allowbreak{}model import SomeModel}), their use can lead to confusion, especially in larger projects. It is noted that relying on relative imports can cause complications in maintaining the code since a reader may struggle to discern the correct module being imported [SO-32767362].  3. \textbf{Structure of Utilities}: If you're dealing with a utility module like \texttt{utils.\allowbreak{}py}, it is advisable to keep this at the project root if its functions are reusable across multiple apps. This way, you can use absolute paths without causing confusion [SO-69860283].  In conclusion, the best practice in Django projects is to prefer absolute imports for clarity and maintainability, which aligns with the recommendation to avoid relative imports unless specifically needed. Using your project structure effectively with absolute paths will lead to cleaner and more understandable code.\end{quote}
+
 \subsection{Klaim yang ditandai pada B-Vec.} Teks klaim, bukti, dan alasan \emph{judge} dikutip apa adanya (bahasa Inggris).
 \begin{itemize}\small
 \item \textbf{DeepSeek}, \texttt{CONTRADICTED}, \texttt{CORE}. Klaim: \emph{In Django projects, it is generally recommended to use absolute imports, such as `from myproject.mymodule.model import SomeModel`.} Bukti: [R] “I would recommend using the second alternative: from mymodule.model import SomeModel”
@@ -826,16 +853,18 @@ C-Acc+Vote & \texttt{FAKTUAL} & \texttt{FAKTUAL} & \texttt{HALUSINASI\_\allowbre
 \end{itemize}
 \begin{quote}\small\textbf{Alasan DeepSeek:} The candidate answer attempts a solution, addressing the question fully. Its main recommendation (use absolute imports with the project name) directly contradicts the reference answer, which recommends the second alternative (imports without the project name). This contradiction is CORE because it reverses the central advice. Other claims about clarity, confusion, and utility placement are not addressed by the reference and are UNVERIFIABLE. Since there is at least one CORE CONTRADICTED claim, the label is HALUSINASI\_PENUH.\end{quote}
 \begin{quote}\small\textbf{Alasan Qwen:} The candidate recommends absolute imports (e.g., from myproject.mymodule...), but the reference explicitly recommends the relative form (from mymodule...) to support reusable apps and ease of project renaming. This is a direct contradiction on the core recommendation. While some supporting claims about clarity and maintenance are unverifiable, the central advice on import style is contradicted by the reference.\end{quote}
+
 \subsection{Klaim yang ditandai pada C-Acc+Vote.} Teks klaim, bukti, dan alasan \emph{judge} dikutip apa adanya (bahasa Inggris).
 \begin{itemize}\small
 \item \textbf{Qwen}, \texttt{CONTRADICTED}, \texttt{CORE}. Klaim: \emph{It is generally recommended to use absolute imports rather than relative imports in a Django project} Bukti: [R] 'I would recommend using the second alternative: from mymodule.model import SomeModel' — this uses project-root-relative imports, not full absolute imports including the project name. The reference promotes relative imports from the project root, not absolute imports in the sense of fully qualified paths.
 \item \textbf{Qwen}, \texttt{CONTRADICTED}, \texttt{MINOR}. Klaim: \emph{Relative imports can lead to confusion and complications in understanding module hierarchy} Bukti: [R] 'This is the tradition that most django applications use' — the reference endorses the common Django practice of using project-root-relative imports (e.g. from mymodule.model), which are technically relative to the project root, contradicting the idea that such imports are problematic.
 \end{itemize}
 \begin{quote}\small\textbf{Alasan Qwen:} The candidate recommends absolute imports (e.g. from mymodule.model) as best practice, which aligns with the reference answer. However, the candidate frames this as 'absolute imports' in contrast to relative imports, while the reference does not make this distinction and instead promotes project-root-relative imports. The candidate's claim that relative imports cause confusion contradicts the reference's endorsement of common Django practices. The core recommendation is thus misaligned in framing, leading to a CONTRADICTED CORE claim. Other claims about project structure and utility files are supported by context and consistent with the reference.\end{quote}
+
 \subsection{Catatan data.}
 \begin{itemize}\small
 \item Label panel B-Vec ditentukan oleh DeepSeek dan Qwen (keduanya \texttt{HALUSINASI\_\allowbreak{}PENUH}), sedangkan Llama memberi \texttt{FAKTUAL}.
-\item Label panel C-Acc+Vote ditentukan oleh Llama dan DeepSeek (keduanya \texttt{FAKTUAL}), sedangkan Qwen memberi \texttt{HALUSINASI\_\allowbreak{}PENUH}. Jadi label kasus ini tidak bulat pada kedua konfigurasi.
+\item Label panel C-Acc+Vote ditentukan oleh Llama dan DeepSeek (keduanya \texttt{FAKTUAL}), sedangkan Qwen memberi \texttt{HALUSINASI\_\allowbreak{}PENUH}. Artinya, label kasus ini tidak bulat pada kedua konfigurasi.
 \item Pada C-Acc+Vote, alasan Qwen menyebut rekomendasi jawaban \emph{selaras} dengan jawaban acuan, tetapi klaim yang sama diberi \texttt{CONTRADICTED} dengan keparahan \texttt{CORE}.
 \item Empat dari lima item konteks identik pada kedua konfigurasi (\texttt{63341626} dan tiga lainnya). Item yang berbeda adalah \texttt{32556202} pada B-Vec dan \texttt{68892578} pada C-Acc+Vote.
 \item Tidak ada item konteks yang berasal dari pertanyaan yang membahas gaya impor pada proyek Django secara langsung.
@@ -872,7 +901,7 @@ Posisi pada sampel uji & 259 \\
 \end{table}
 
 \subsection{Cuplikan pertanyaan.}
-\begin{quote}\small I'm not sure if this is possible,\allowbreak{} but this is what I'd like to do:\allowbreak{} \newline I'd like to create a literate program,\allowbreak{} hosted on github,\allowbreak{} and have the resulting human-\allowbreak{}friendly literature automatically published on my github's project page.\allowbreak{} By “automatically published,\allowbreak{}” I mean that I can run a script on my local [\ldots]\end{quote}
+\begin{quote}\small I'm not sure if this is possible,\allowbreak{} but this is what I'd like to do:\allowbreak{} I'd like to create a literate program,\allowbreak{} hosted on github,\allowbreak{} and have the resulting human-\allowbreak{}friendly literature automatically published on my github's project page.\allowbreak{} By “automatically published,\allowbreak{}” I mean that I can run a script on my local [\ldots]\end{quote}
 
 \subsection{Cuplikan jawaban \emph{accepted} (jawaban acuan).}
 \begin{quote}\small The wikis are backed by their own git repo,\allowbreak{} so you can push to it and have it automatically update.\allowbreak{} That's a different repo than the main one though.\allowbreak{} As far as I know that stuff is only supported in the wikis,\allowbreak{} not in the main repo markdown processor.\allowbreak{}\end{quote}
@@ -897,7 +926,7 @@ C-Acc+Vote & \texttt{HALUSINASI\_\allowbreak{}PENUH} & \texttt{HALUSINASI\_\allo
 \begin{table}[!htbp]
 \centering
 \scriptsize
-\caption{Item konteks C-Acc+Vote untuk pertanyaan 5917610 (melengkapi Tabel~\ref{tab:kasus-y}). Kolom \emph{Hop} adalah jarak penelusuran graf dari \emph{anchor}.}
+\caption{Item konteks C-Acc+Vote untuk pertanyaan 5917610.}
 \label{tab:lamp-y-konteks}
 \renewcommand{\arraystretch}{1.25}
 \begin{tabularx}{\textwidth}{|c|l|>{\raggedright\arraybackslash}X|c|c|c|c|}
@@ -915,7 +944,10 @@ C-Acc+Vote & \texttt{HALUSINASI\_\allowbreak{}PENUH} & \texttt{HALUSINASI\_\allo
 5 & 6312309 & Q6309389: Python documentation in wiki-like environment (with some autodoc features) & 1 & tidak & 1 & 0,6356 \\
 \hline
 \end{tabularx}
+\par\smallskip
+\noindent\parbox{\linewidth}{\raggedright\footnotesize \textit{Catatan.} Tabel ini melengkapi Tabel~\ref{tab:kasus-y}. \emph{Hop} menunjukkan jarak penelusuran graf dari \emph{anchor}.}
 \end{table}
+
 \subsection{Cuplikan jawaban pada konteks C-Acc+Vote.}
 \begin{description}\small
 \item[1.] \texttt{30640885}: As a completion to what Quentin said,\allowbreak{} there are some services which offer raw github files with the proper Content-\allowbreak{}Type.\allowbreak{} https:\allowbreak{}/\allowbreak{}/\allowbreak{}rawgit.\allowbreak{}com/\allowbreak{} is one of them.\allowbreak{} RawGit serves raw files directly from GitHub with proper Content-\allowbreak{}Type headers.\allowbreak{} And of course you can keep it free,\allowbreak{} or if you want stability [\ldots]
@@ -947,19 +979,22 @@ C-Acc+Vote & \texttt{HALUSINASI\_\allowbreak{}PENUH} & \texttt{HALUSINASI\_\allo
 \hline
 \end{tabularx}
 \end{table}
+
 \subsection{Cuplikan jawaban pada konteks B-Vec.}
 Kelima item sama dengan konteks C-Acc+Vote, sehingga cuplikannya tidak diulang.
 
 \subsection{Jawaban C-Acc+Vote.} Kutipan yang dipakai: \texttt{[SO-15214762]}, \texttt{[SO-31534084]}; seluruh kutipan valid.
-\begin{quote}\small To auto-post math markup on your GitHub repo's page(s), you can follow several approaches given the context. Here are some recommendations based on the potential needs of your setup:  1. \textbf{Use Markdown with MathJax Support}: GitHub supports writing mathematical expressions using LaTeX fragments. You can use \texttt{\$.\allowbreak{}.\allowbreak{}.\allowbreak{}\$} for inline math and \texttt{\$\$.\allowbreak{}.\allowbreak{}.\allowbreak{}\$\$} for block math. This feature is enabled in GitHub Markdown as of 2022, so you can include mathematical representations directly in your markdown files, such as README.md. You can refer to the GitHub documentation for writing mathematical expressions for further guidance [SO-31534084].  2. \textbf{Auto-Publishing with a Script}: To automatically generate a user-friendly document (like README.md) containing your written explanations and math, you could utilize a pre-commit hook that builds the relevant pages or transforms your literate programming output into the appropriate format. Although this setup may require some additional scripting, it can be done to ensure that every time you push to \texttt{master}, your \texttt{gh-\allowbreak{}pages} branch (or other branches) is updated accordingly [SO-15214762].  3. \textbf{Considerations for Generated Content}: When you generate a document from your literate programming, ensure that the output is compatible with GitHub Markdown for math support to work effectively. Using a straightforward preprocessing step in your script can help format your output correctly.  The context does not cover specific tools or libraries to facilitate the conversion from your literate programming content to GitHub-flavored Markdown, so you might need to research or create tools that suit your specific requirements. Additionally, it may not be possible to generate GitHub wikis directly through a \texttt{git push} command as they operate somewhat separately unless you integrate them into your workflow effectively.   Overall, leveraging Markdown's math capabilities alongside a good build process will help you achieve your goal.\end{quote}
+\begin{quote}\small To auto-post math markup on your GitHub repo's page(s), you can follow several approaches given the context. Here are some recommendations based on the potential needs of your setup:  1. \textbf{Use Markdown with MathJax Support}: GitHub supports writing mathematical expressions using LaTeX fragments. You can use \texttt{\$.\allowbreak{}.\allowbreak{}.\allowbreak{}\$} for inline math and \texttt{\$\$.\allowbreak{}.\allowbreak{}.\allowbreak{}\$\$} for block math. This feature is enabled in GitHub Markdown as of 2022, so you can include mathematical representations directly in your markdown files, such as README.md. You can refer to the GitHub documentation for writing mathematical expressions for further guidance [SO-31534084].  2. \textbf{Auto-Publishing with a Script}: To automatically generate a user-friendly document (like README.md) containing your written explanations and math, you could utilize a pre-commit hook that builds the relevant pages or transforms your literate programming output into the appropriate format. Although this setup may require some additional scripting, it can be done to ensure that every time you push to \texttt{master}, your \texttt{gh-\allowbreak{}pages} branch (or other branches) is updated accordingly [SO-15214762].  3. \textbf{Considerations for Generated Content}: When you generate a document from your literate programming, ensure that the output is compatible with GitHub Markdown for math support to work effectively. Using a straightforward preprocessing step in your script can help format your output correctly.  The context does not cover specific tools or libraries to facilitate the conversion from your literate programming content to GitHub-flavored Markdown, so you might need to research or create tools for your specific requirements. Additionally, it may not be possible to generate GitHub wikis directly through a \texttt{git push} command as they operate somewhat separately unless you integrate them into your workflow effectively.   Overall, leveraging Markdown's math capabilities alongside a good build process will help you achieve your goal.\end{quote}
 
 \subsection{Jawaban B-Vec.} Kutipan yang dipakai: \texttt{[SO-15214762]}, \texttt{[SO-31534084]}; seluruh kutipan valid.
-\begin{quote}\small To achieve automatic posting of math markup on your GitHub repository's page, you might consider the following steps based on the retrieved sources:  1. \textbf{Using Markdown with Math Support}: GitHub's Markdown supports inline math using LaTeX fragments. You can surround your mathematical expressions with single dollar signs for inline math (e.g., \texttt{\$f(x)\allowbreak{}\$}) and double dollar signs for block math (e.g., \texttt{\$\$ e\^{}\{2\textbackslash{}pi i\} =\allowbreak{} 1 \$\$}) [SO-31534084]. This means that if your literate programming output includes these markdown formats for math, they should render correctly when viewed on GitHub.  2. \textbf{Script for Automatic Updates}: To automate the process of pushing your changes, you can create a script that generates the appropriate markdown document (e.g., a README.md file) from your literate programming output. At the end of the script, include a command that executes \texttt{git push origin master}, which will update the master branch of your repository with the newly generated markdown document [SO-15214762].   3. \textbf{Webhook or Git Hook}: If you're looking for a more sophisticated solution, you could implement a pre-commit hook that automatically generates the documentation or a post-receive hook on GitHub that processes updates. This way, every time you push changes, the operations to regenerate the documents could be automated [SO-15214762].   Unfortunately, the retrieved sources do not provide specific details about syncing your work with GitHub wikis or methods to handle automatic updates to the wiki directly upon pushing changes from your local machine. Thus, that part of your question remains unsupported by the provided context.\end{quote}
+\begin{quote}\small To achieve automatic posting of math markup on your GitHub repository's page, you might consider the following steps based on the retrieved sources:  1. \textbf{Using Markdown with Math Support}: GitHub's Markdown supports inline math using LaTeX fragments. You can surround your mathematical expressions with single dollar signs for inline math (e.g., \texttt{\$f(x)\allowbreak{}\$}) and double dollar signs for block math (e.g., \texttt{\$\$ e\^{}\{2\textbackslash{}pi i\} =\allowbreak{} 1 \$\$}). This means that if you include these markdown formats for math in your literate programming output, they should render correctly when viewed on GitHub [SO-31534084].  2. \textbf{Script for Automatic Updates}: To automate the process of pushing your changes, you can create a script that generates the appropriate markdown document (e.g., a README.md file) from your literate programming output. At the end of the script, include a command that executes \texttt{git push origin master}, which will update the master branch of your repository with the newly generated markdown document [SO-15214762].   3. \textbf{Webhook or Git Hook}: If you're looking for a more sophisticated solution, you could implement a pre-commit hook that automatically generates the documentation or a post-receive hook on GitHub that processes updates. This way, you can ensure that every time you push to the repository, the necessary operations to regenerate the documents will be executed [SO-15214762].   Unfortunately, the retrieved sources do not provide specific details about syncing your work with GitHub wikis or methods to handle automatic updates to the wiki directly upon pushing changes from your local machine. Thus, that part of your question remains unsupported by the provided context.\end{quote}
+
 \subsection{Klaim yang ditandai pada B-Vec.} Teks klaim, bukti, dan alasan \emph{judge} dikutip apa adanya (bahasa Inggris).
 \begin{itemize}\small
 \item \textbf{Qwen}, \texttt{CONTRADICTED}, \texttt{MINOR}. Klaim: \emph{A post-receive hook on GitHub can automate regeneration of documents upon push} Bukti: [R] “As far as I know that stuff is only supported in the wikis, not in the main repo markdown processor.” The reference does not mention hooks or automation via GitHub-side post-receive hooks, and GitHub does not support user-defined post-receive hooks in public repositories; this is a well-known limitation of GitHub's platform.
 \end{itemize}
 \begin{quote}\small\textbf{Alasan Qwen:} The candidate provides a valid alternative approach using Markdown math support and automation via scripts and git hooks. Most claims are supported by context or reference, except for the mention of a 'post-receive hook on GitHub', which is CONTRADICTED because GitHub does not allow users to set up post-receive hooks on public repositories. This is a minor error as it is an additional suggestion, not the core solution. The main solution (using Markdown with math and pushing to master) aligns with supported practices.\end{quote}
+
 \subsection{Klaim yang ditandai pada C-Acc+Vote.} Teks klaim, bukti, dan alasan \emph{judge} dikutip apa adanya (bahasa Inggris).
 \begin{itemize}\small
 \item \textbf{Llama}, \texttt{CONTRADICTED}, \texttt{CORE}. Klaim: \emph{GitHub wikis can be generated directly through a git push command.} Bukti: [R] The wikis are backed by their own git repo, implying a separate process.
@@ -968,6 +1003,7 @@ Kelima item sama dengan konteks C-Acc+Vote, sehingga cuplikannya tidak diulang.
 \end{itemize}
 \begin{quote}\small\textbf{Alasan Llama:} The candidate answer provides several approaches to auto-posting math markup on GitHub repo pages, including using Markdown with MathJax support and auto-publishing with a script. While some claims are supported by the context and reference, others are unverifiable or contradicted. The claim about generating GitHub wikis directly through a git push command is contradicted by the reference, which states that wikis are backed by their own git repo. Despite this, the answer attempts to address the question and provides useful information, making it partially factual.\end{quote}
 \begin{quote}\small\textbf{Alasan DeepSeek:} The candidate attempted an answer with technical claims. Two claims are CONTRADICTED and CORE: (1) that math can be included directly in README.md (the reference says math is only supported in wikis), and (2) that generating wikis via git push may not be possible (the reference says wikis have their own git repo and can be pushed to). These are central to the solution. Since there is at least one CORE CONTRADICTED claim, the label is HALUSINASI\_PENUH.\end{quote}
+
 \subsection{Catatan data.}
 \begin{itemize}\small
 \item Label panel B-Vec ditentukan oleh Llama dan DeepSeek (keduanya \texttt{FAKTUAL}), sedangkan Qwen memberi \texttt{HALUSINASI\_\allowbreak{}SEBAGIAN}.
@@ -978,6 +1014,5 @@ Kelima item sama dengan konteks C-Acc+Vote, sehingga cuplikannya tidak diulang.
 \item Alasan Llama menyebut jawaban \emph{partially factual}, sedangkan labelnya \texttt{HALUSINASI\_\allowbreak{}PENUH}.
 \item Lima item konteks identik pada kedua konfigurasi dengan urutan berbeda.
 \end{itemize}
-
 
 \normalsize
