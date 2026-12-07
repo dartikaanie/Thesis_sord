@@ -308,6 +308,36 @@ Stack Overflow \\
 \end{tabular}
 \end{table}
 
+Tabel~\ref{tab:matriks-sota} merangkum penelitian terdekat menurut kategorinya (mitigasi, GraphRAG, pembobotan kepercayaan, dan data platform tanya jawab) beserta tugas, dataset, metrik, dan hasil kuantitatifnya. Tabel ini tidak dimaksudkan sebagai peringkat. Penelitian-penelitian tersebut berbeda dalam tugas, dataset, dan metrik, sehingga angkanya tidak dibandingkan langsung dengan hasil penelitian ini. Kolom terakhir menandai apakah tugas, dataset, dan metriknya sebanding dengan penelitian ini.
+
+{\small
+\begin{longtable}{@{}p{2.3cm}p{1.9cm}p{2.5cm}p{2.4cm}p{3.0cm}p{2.0cm}@{}}
+\caption{Matriks penelitian terdekat: kategori, tugas, dataset, metrik, hasil kuantitatif, dan kesebandingan}
+\label{tab:matriks-sota}\\
+\hline
+\textbf{Penelitian} & \textbf{Kategori} & \textbf{Tugas dan domain} & \textbf{Dataset / tolok ukur} & \textbf{Metrik dan hasil kuantitatif} & \textbf{Sebanding?} \\ \hline
+\endfirsthead
+\caption[]{Matriks penelitian terdekat (lanjutan)}\\
+\hline
+\textbf{Penelitian} & \textbf{Kategori} & \textbf{Tugas dan domain} & \textbf{Dataset / tolok ukur} & \textbf{Metrik dan hasil kuantitatif} & \textbf{Sebanding?} \\ \hline
+\endhead
+
+\textcite{Abedu2026} & Mitigasi (instruksi menolak menjawab) dan GraphRAG & Tanya jawab repositori perangkat lunak & Graf metadata repositori Git & Akurasi eksekusi kueri graf 0,65 (pengujian awal) & Tidak: tugas dan metrik berbeda \\
+\textcite{Pandilova2026} & GraphRAG vs RAG & Tanya jawab keamanan siber & -- & \emph{Grounding} naik lebih besar daripada kebenaran jawaban (angka: --) & Sebagian: \emph{grounding} setara \emph{faithfulness}; domain berbeda \\
+\textcite{Shi2026} & Pembobotan kepercayaan (sifat dokumen) & Tanya jawab peralatan teknik & Tolok ukur dari laporan pengujian trafo daya & F1 0,785; 54,5\% lebih tinggi daripada \emph{Vanilla GraphRAG} & Tidak: domain, metrik (F1), dan sumber bobot berbeda \\
+\textcite{Asghari2026} & Pembobotan kepercayaan (kontradiksi bukti) & Tanya jawab biomedis dan \emph{multi-hop} umum & BioASQ, HotpotQA & Akurasi $\approx$6\% lebih tinggi, laju halusinasi $\approx$40\% lebih rendah, latensi $\approx$20\% lebih rendah (dilaporkan pada abstrak) & Sebagian: ada laju halusinasi, tetapi definisi dan penilaian berbeda \\
+\textcite{TAMRplus2026} & Pembobotan kepercayaan (sinyal deterministik) & Pengambilan dokumen regulasi Uni Eropa & Tolok ukur regulasi & Tanpa sinyal struktural, skor 38,8\% lebih rendah (ablasi) & Tidak \\
+\textcite{Yu2026DoG} & Pembobotan kepercayaan (keyakinan tripel) & Tanya jawab umum dan medis & Empat tolok ukur; ConceptNet dan graf medis & -- & Tidak \\
+\textcite{LiTrustProp2026} & Pembobotan kepercayaan (umpan balik manusia simulasi) & Tanya jawab domain terbuka & Dokumen bertentangan dibuat sintetis & Kualitas pengambilan dan \emph{exact match} meningkat (angka: --) & Tidak: umpan balik disimulasikan \\
+\textcite{Banerjee2024} & Graf platform tanya jawab & Tanya jawab komunitas & AskUbuntu, Unix, ServerFault & Mengungguli pengambilan berbasis teks (angka: --); jawaban diterima sebagai kunci jawaban & Tidak: bukan bobot, bukan halusinasi \\
+\textcite{Kleybolte2026} & Graf platform tanya jawab & Pengambilan pada Stack Overflow & Stack Overflow & -- (skor disimpan sebagai properti simpul) & Sebagian: data sama, tanpa evaluasi halusinasi \\
+\textcite{Nashid2023} & Mitigasi (contoh \emph{few-shot} lewat pencarian) & Tugas terkait kode & -- & Peningkatan kinerja (angka: --) & Tidak \\
+\hline
+\textbf{Penelitian ini} & Pembobotan penilaian pengguna pada GraphRAG & Tanya jawab pemrograman & SORD (Stack Overflow), 384 pertanyaan uji & HR 25,8\% (A), 24,8\% (B-Vec), 19,4\% (B-Acc), 18,8\% (C-Acc), 17,0\% (C-Acc+Vote) & -- \\
+\hline
+\end{longtable}
+}
+
 % =========================================================
 \section{Penilaian Pengguna pada Platform Tanya Jawab}
 \label{sec:penilaian-pengguna}

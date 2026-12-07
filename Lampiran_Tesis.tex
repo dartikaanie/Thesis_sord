@@ -305,36 +305,27 @@ Tabel~\ref{tab:hr-accepted} melengkapi Subbab~\ref{subsec:hasil-retrieval} denga
 
 Tabel~\ref{tab:lamp-latensi} memuat data latensi per kueri pada kelima konfigurasi, dipisahkan menjadi waktu \emph{retrieval} dan waktu total (\emph{end-to-end}). Konfigurasi A tidak memiliki tahap \emph{retrieval}, sehingga hanya waktu total yang dilaporkan.
 
-\begingroup
-\scriptsize
-\setlength{\tabcolsep}{3pt}
-\renewcommand{\arraystretch}{1.2}
-\begin{longtable}{|>{\raggedright\arraybackslash}p{0.14\textwidth}|>{\centering\arraybackslash}p{0.085\textwidth}|>{\centering\arraybackslash}p{0.085\textwidth}|>{\centering\arraybackslash}p{0.085\textwidth}|>{\centering\arraybackslash}p{0.085\textwidth}|>{\centering\arraybackslash}p{0.085\textwidth}|>{\centering\arraybackslash}p{0.085\textwidth}|>{\centering\arraybackslash}p{0.085\textwidth}|>{\centering\arraybackslash}p{0.085\textwidth}|}
-\caption{Latensi per kueri (detik). Pencilan memakai aturan IQR (nilai $> Q_3 + 1{,}5\cdot\mathrm{IQR}$).}
-\label{tab:lamp-latensi}\\
+\begin{table}[!htbp]
+\centering
+\small
+\caption{Latensi per kueri (detik).}
+\label{tab:lamp-latensi}
+\renewcommand{\arraystretch}{1.3}
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{|l|*{6}{>{\centering\arraybackslash}X|}}
 \hline
- & \multicolumn{4}{c|}{\textbf{\emph{Retrieval}}} & \multicolumn{4}{c|}{\textbf{Total (\emph{end-to-end})}} \\
+\multirow{2}{*}{\textbf{Konfigurasi}} & \multicolumn{3}{c|}{\textbf{\emph{Retrieval}}} & \multicolumn{3}{c|}{\textbf{Total (\emph{end-to-end})}} \\
+\cline{2-7}
+& \textbf{Rata-rata} & \textbf{Median} & \textbf{Maks.} & \textbf{Rata-rata} & \textbf{Median} & \textbf{Maks.} \\
 \hline
-\textbf{Konfigurasi} & \textbf{Rata-rata} & \textbf{Median} & \textbf{Maks.} & \textbf{Pencilan} & \textbf{Rata-rata} & \textbf{Median} & \textbf{Maks.} & \textbf{Pencilan} \\
+A & --- & --- & --- & 7,55 & 7,26 & 20,45 \\
+B-Vec & 1,53 & 0,35 & 68,96 & 5,97 & 4,81 & 77,06 \\
+B-Acc & 0,23 & 0,17 & 2,43 & 5,66 & 5,47 & 22,53 \\
+C-Acc & 1,24 & 1,20 & 4,19 & 5,10 & 5,07 & 10,33 \\
+C-Acc+Vote & 0,99 & 0,94 & 5,01 & 5,93 & 5,74 & 13,44 \\
 \hline
-\endfirsthead
-\caption[]{Latensi per kueri (lanjutan).}\\
-\hline
- & \multicolumn{4}{c|}{\textbf{\emph{Retrieval}}} & \multicolumn{4}{c|}{\textbf{Total (\emph{end-to-end})}} \\
-\hline
-\textbf{Konfigurasi} & \textbf{Rata-rata} & \textbf{Median} & \textbf{Maks.} & \textbf{Pencilan} & \textbf{Rata-rata} & \textbf{Median} & \textbf{Maks.} & \textbf{Pencilan} \\
-\hline
-\endhead
-\hline
-\endfoot
-A & \multicolumn{4}{c|}{-} & 7,55 & 7,26 & 20,45 & 13 \\
-B-Vec & 1,53 & 0,35 & 68,96 & 54 & 5,97 & 4,81 & 77,06 & 13 \\
-B-Acc & 0,23 & 0,17 & 2,43 & 5 & 5,66 & 5,47 & 22,53 & 6 \\
-C-Acc & 1,24 & 1,20 & 4,19 & 10 & 5,10 & 5,07 & 10,33 & 6 \\
-C-Acc+Vote & 0,99 & 0,94 & 5,01 & 6 & 5,93 & 5,74 & 13,44 & 5 \\
-\hline
-\end{longtable}
-\endgroup
+\end{tabularx}
+\end{table}
 
 \section{Hasil per \emph{Judge}}
 \label{sec:lamp-b-panel}
@@ -447,7 +438,7 @@ C-Acc+Vote & 0,388 & 0,261 & 0,333 & 0,322 \\
 \begin{table}[!htbp]
 \centering
 \small
-\caption{Skor relevansi jawaban per \emph{judge} (\texttt{MENJAWAB}~=~1, \texttt{MENJAWAB\_\allowbreak{}SEBAGIAN}~=~0,5, \texttt{TIDAK\_\allowbreak{}MENJAWAB}~=~0). Kolom Panel sama dengan Bab~\ref{chap:evaluasi}.}
+\caption{Skor relevansi jawaban per \emph{judge}. Kolom Panel sama dengan Bab~\ref{chap:evaluasi}.}
 \label{tab:lamp-ansrel-judge}
 \renewcommand{\arraystretch}{1.2}
 
@@ -466,6 +457,10 @@ C-Acc & 0,755 & 0,576 & 0,632 & 0,650 \\
 C-Acc+Vote & 0,764 & 0,572 & 0,634 & 0,651 \\
 \hline
 \end{tabularx}
+
+\vspace{4pt}
+\parbox{\textwidth}{\raggedright\footnotesize
+\textit{Keterangan:} \texttt{MENJAWAB} = 1, \texttt{MENJAWAB\_SEBAGIAN} = 0,5, dan \texttt{TIDAK\_MENJAWAB} = 0.}
 \end{table}
 
 Skor tiap \emph{judge} adalah rata-rata skor label \emph{judge} itu atas 1.920 item konteks per konfigurasi berkonteks (lima item untuk tiap pertanyaan) atau atas 384 jawaban. Skor Panel adalah rata-rata skor label panel pada item yang sama, dengan label dua dari tiga (median bila ketiganya berbeda), sehingga Panel bukan rata-rata tiga kolom di sebelah kirinya. Llama memberi skor tertinggi dan DeepSeek terendah pada kedua metrik. Pada relevansi konteks, urutan konfigurasi sama pada ketiga \emph{judge} (B-Vec tertinggi, C-Acc terendah). Relevansi jawaban tertinggi pada A untuk ketiga \emph{judge}.

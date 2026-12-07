@@ -5,13 +5,13 @@
 \chapter{IMPLEMENTASI}
 \label{chap:implementasi}
 
-Bab ini menjelaskan implementasi GraphRAG berbobot penilaian pengguna yang diusulkan berdasarkan rancangan pada Bab~\ref{chap:analisis-desain}. Pembahasan disusun mengikuti alur kerja sistem sebagai berikut.
+Bab ini merupakan tahap demonstrasi dalam kerangka DSRM. Bab ini menjelaskan implementasi GraphRAG berbobot penilaian pengguna yang diusulkan berdasarkan rancangan pada Bab~\ref{chap:analisis-desain}. Pembahasan disusun mengikuti alur kerja sistem sebagai berikut.
 \begin{enumerate}[1.]
     \item Gambaran umum implementasi sistem.
     \item Lingkungan implementasi dan perangkat pendukung.
     \item Persiapan dan pengelolaan data, termasuk pengambilan sampel dan pencegahan kebocoran data.
     \item Konstruksi \emph{knowledge graph} berbobot dan indeks vektor.
-    \item Realisasi tiga kondisi eksperimen.
+    \item Realisasi kelima konfigurasi eksperimen.
     \item Generasi jawaban menggunakan model LLM.
     \item Penetapan parameter.
     \item Validasi instrumen evaluasi.
@@ -229,7 +229,7 @@ Validasi pascadensifikasi menghitung derajat keluar setiap simpul \texttt{Questi
 \begin{table}[!htbp]
 \centering
 \small
-\caption{Hasil validasi densifikasi pada tingkat korpus (2.685.814 simpul \texttt{Question}).}
+\caption{Hasil validasi densifikasi pada tingkat korpus.}
 \label{tab:validasi-densifikasi}
 \renewcommand{\arraystretch}{1.2}
 \begin{tabular}{|l|r|r|c|}
@@ -290,12 +290,12 @@ Konfigurasi B-Acc dan C-Acc menggunakan definisi bobot yang sama, C-Acc+Vote men
 \begin{table}[!htbp]
 \centering
 \small
-\caption{Bobot jawaban $w_{\mathrm{ans}}$ menurut status dan skor suara ($P_{99}^{A}=46$, $w_{\mathrm{acc}}=0{,}7$, $w_{\mathrm{vote}}=0{,}3$).}
+\caption{Bobot jawaban $w_{\mathrm{ans}}$ menurut status dan skor suara.}
 \label{tab:bobot-jawaban}
 \renewcommand{\arraystretch}{1.2}
 \begin{tabular}{|l|c|c|c|c|}
 \hline
-\textbf{Jawaban} & \textbf{Skor suara} & $\mathbf{s}_A$ & \textbf{C-Acc dan B-Acc} & \textbf{C-Acc+Vote} \\
+\textbf{Jawaban} & \textbf{Skor suara} & $s_A$ & \textbf{C-Acc dan B-Acc} & \textbf{C-Acc+Vote} \\
 \hline
 \emph{Accepted} & $\leq 0$ & 0 & 1,0 & 0,700 \\
 \emph{Accepted} & 1 & 0,180 & 1,0 & 0,754 \\
@@ -308,6 +308,23 @@ Non-\emph{accepted} & 5 & 0,465 & 0 & 0,140 \\
 Non-\emph{accepted} & $\geq 46$ & 1 & 0 & 0,300 \\
 \hline
 \end{tabular}
+
+\vspace{4pt}
+\parbox{\textwidth}{\raggedright\footnotesize
+\textit{Keterangan:}\\
+\begin{tabular}{@{}ll@{}}
+$s_A$ & : Skor suara jawaban yang dinormalisasi.\\
+$w_{\mathrm{ans}}$ & : Bobot kepercayaan jawaban.\\
+$P_{99}^{A}$ & : Persentil ke-99 skor suara jawaban.\\
+$w_{\mathrm{acc}}$ & : Koefisien bobot status \emph{accepted answer}.\\
+$w_{\mathrm{vote}}$ & : Koefisien bobot skor suara.\\
+\end{tabular}
+
+\vspace{2pt}
+\textit{Parameter:} $P_{99}^{A}=46$, 
+$w_{\mathrm{acc}}=0{,}7$, dan 
+$w_{\mathrm{vote}}=0{,}3$.
+}
 \end{table}
 
 %============================================================
@@ -322,7 +339,7 @@ Komponen bersama antarkonfigurasi dirangkum dalam Tabel~\ref{tab:komponen-bersam
 \begin{table}[!htbp]
 \centering
 \small
-\caption{Komponen bersama antarkonfigurasi eksperimen (komponen \emph{retrieval} tidak berlaku bagi Kondisi A).}
+\caption{Komponen bersama antarkonfigurasi eksperimen.}
 \label{tab:komponen-bersama}
 \renewcommand{\arraystretch}{1.2}
 \begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{3.6cm}|>{\raggedright\arraybackslash}X|}
@@ -348,6 +365,10 @@ Pencarian jawaban awal & B-Vec, B-Acc, dan kedua konfigurasi C menggunakan indek
 Skor akhir dan $\alpha$ & B-Acc, C-Acc, dan C-Acc+Vote menggunakan Persamaan~\eqref{eq:final-score} dengan nilai $\alpha$ yang sama \\
 \hline
 \end{tabularx}
+
+\vspace{4pt}
+\parbox{\textwidth}{\raggedright\footnotesize
+\textit{Catatan:} Komponen \emph{retrieval} tidak berlaku bagi Kondisi A.}
 \end{table}
 
 \subsection{Kondisi A: LLM Murni}
@@ -498,7 +519,7 @@ Sebelum membandingkan jawaban, komposisi konteks akhir B-Vec, B-Acc, dan kedua k
 \begin{table}[!htbp]
 \centering
 \small
-\caption{Profil konteks akhir pada sampel uji ($n{=}384$ pertanyaan, 1.920 item per konfigurasi).}
+\caption{Profil konteks akhir pada sampel uji.}
 \label{tab:profil-retrieval}
 \renewcommand{\arraystretch}{1.2}
 \setlength{\tabcolsep}{4pt}
@@ -523,10 +544,11 @@ Rata-rata $w_{\mathrm{path}}$\textsuperscript{d} & --- & 0,566 & 0,754 & 0,605 \
 
 \vspace{4pt}
 \parbox{\textwidth}{\raggedright\footnotesize
-\textsuperscript{a}Termasuk kandidat pencarian awal ($K_B$), yang pada rekaman tercatat sebagai \emph{graph\_traversal} satu \emph{hop}.\par
-\textsuperscript{b}Pada B-Vec dan B-Acc berasal dari skor indeks FAISS, sedangkan pada C dihitung ulang terhadap teks kandidat (judul dan jawaban).\par
-\textsuperscript{c}Pada B-Acc dinormalisasi atas sepuluh kandidat, sedangkan pada C atas seluruh \emph{pool} (sekitar 31 kandidat), sehingga tidak sebanding secara langsung.\par
-\textsuperscript{d}B-Acc tidak memiliki jalur graf, sehingga nilainya adalah rata-rata bobot jawaban $w_{\mathrm{ans}}$.}
+\textit{Catatan:} $n=384$ pertanyaan, 1.920 item per konfigurasi.\par
+\textsuperscript{a} Termasuk kandidat awal ($K_B$) yang tercatat sebagai \emph{traversal} satu \emph{hop}.\par
+\textsuperscript{b} Kondisi B menggunakan skor FAISS, sedangkan Kondisi C menghitung ulang kemiripan teks kandidat.\par
+\textsuperscript{c} Normalisasi B-Acc atas 10 kandidat dan Kondisi C atas seluruh \emph{pool} ($\sim$31 kandidat); tidak sebanding langsung.\par
+\textsuperscript{d} Pada B-Acc, nilai ini merupakan rata-rata bobot jawaban $w_{\mathrm{ans}}$.}
 \end{table}
 
 Gambar~\ref{fig:status-jawaban} memperlihatkan bahwa proporsi jawaban \emph{accepted} pada konteks meningkat dari 38,1\% (B-Vec) menjadi 56,6\% (B-Acc) dan 77,9\% (C-Acc), kemudian menurun menjadi 74,3\% pada C-Acc+Vote. Dibandingkan B-Vec, B-Acc memuat 354 jawaban \emph{accepted} lebih banyak, sedangkan C-Acc memuat 410 jawaban \emph{accepted} lebih banyak daripada B-Acc. Penambahan pada C-Acc terjadi seiring dengan perluasan \emph{pool} kandidat melalui penelusuran graf.
