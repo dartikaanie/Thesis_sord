@@ -269,7 +269,7 @@ Proses konstruksi merealisasikan struktur graf pada Subbab~\ref{subsec:struktur-
 \caption{\emph{Flowchart} konstruksi \emph{knowledge graph} berbobot dari dataset SORD.}
 \label{fig:flowchart-konstruksi-kg}
 \end{figure}
-Gambar~\ref{fig:flowchart-konstruksi-kg} menunjukkan lima tahap pembangunan KG berbobot. Setelah graf struktural terbentuk, pembentukan tautan antarpertanyaan (tahap~3) dan pengindeksan vektor (tahap~4) dapat dikerjakan terpisah. Namun, penetapan bobot relasi \emph{Linked} memerlukan \emph{embedding} kedua pertanyaan, sedangkan densifikasi berbasis kemiripan semantik (tahap~5) membutuhkan indeks vektor dari tahap~4.
+Gambar~\ref{fig:flowchart-konstruksi-kg} menunjukkan lima tahap pembangunan KG berbobot. Setelah graf struktural terbentuk, pembentukan tautan antarpertanyaan (tahap~3) dan pengindeksan vektor (tahap~4) dapat dikerjakan terpisah. Meski demikian, penetapan bobot relasi \emph{Linked} memerlukan \emph{embedding} kedua pertanyaan, sedangkan densifikasi berbasis kemiripan semantik (tahap~5) membutuhkan indeks vektor dari tahap~4.
 \begin{enumerate}
     \item Validasi dan konsolidasi data. File mentah SORD divalidasi terhadap jumlah baris dan ukuran yang dilaporkan oleh \textcite{Fatima2026}. Sumber data \emph{Contain} dan \emph{LikeMinusContain} digabungkan dan dideduplikasi berdasarkan identitas \emph{post}.
     \item Pembangunan graf struktural. Simpul \texttt{Question}, \texttt{Answer}, dan \texttt{Tag} serta sisi \texttt{HAS\_ACCEPTED\_ANSWER}, \texttt{HAS\_ANSWER}, dan \texttt{TAGGED\_WITH} dibangun dari metadata SORD.
@@ -376,7 +376,7 @@ Bobot keandalan jawaban dihitung saat kueri diproses. Status \emph{accepted answ
 
 Sisi \texttt{HAS\_ACCEPTED\_ANSWER} memiliki bobot tetap $1{,}0$, sedangkan sisi \texttt{HAS\_ANSWER} menyimpan hasil normalisasi \emph{min-max} skor jawaban dalam satu \emph{thread}. Kedua bobot sisi tersebut tidak digunakan dalam perhitungan bobot keandalan jawaban.
 
-Skor suara ternormalisasi $s_A$ dan bobot keandalan jawaban $w_{\mathrm{ans}}$ dihitung saat kueri diproses tanpa memperbarui atribut maupun bobot yang tersimpan pada graf. Dengan demikian, kedua skema pembobotan dapat diterapkan pada graf pengetahuan yang sama tanpa memerlukan konstruksi ulang graf.
+Skor suara ternormalisasi $s_A$ dan bobot keandalan jawaban $w_{\mathrm{ans}}$ dihitung saat kueri diproses tanpa memperbarui atribut maupun bobot yang tersimpan pada graf. Kedua skema pembobotan dapat diterapkan pada graf pengetahuan yang sama tanpa memerlukan konstruksi ulang graf.
 
 \subsubsection{Bobot Sisi Antarpertanyaan.}
 
@@ -407,7 +407,7 @@ Dasar penetapan bobot pada setiap jenis relasi dijelaskan sebagai berikut.
     \item \textbf{\texttt{EMBED\_SIM}.} Relasi yang dibentuk berdasarkan kemiripan \emph{embedding} pertanyaan diberi bobot tetap $0{,}4$. Bobot ini merepresentasikan prioritas penelusuran berdasarkan keterkaitan semantik yang diperoleh secara otomatis.
 \end{itemize}
 
-Bobot tetap pada relasi \emph{Duplicate}, \texttt{TAG\_COOCCUR}, dan \texttt{EMBED\_SIM} merupakan parameter perancangan yang ditetapkan secara heuristik berdasarkan karakteristik masing-masing relasi. Sementara itu, bobot relasi \emph{Linked} bersifat adaptif terhadap kemiripan semantik pasangan pertanyaan. Pada relasi \texttt{TAG\_COOCCUR} dan \texttt{EMBED\_SIM}, nilai kemiripan digunakan sebagai kriteria pembentukan sisi, bukan sebagai nilai bobot sisi. 
+Bobot tetap pada relasi \emph{Duplicate}, \texttt{TAG\_COOCCUR}, dan \texttt{EMBED\_SIM} merupakan parameter perancangan yang ditetapkan secara heuristik berdasarkan karakteristik masing-masing relasi. Adapun bobot relasi \emph{Linked} bersifat adaptif terhadap kemiripan semantik pasangan pertanyaan. Pada relasi \texttt{TAG\_COOCCUR} dan \texttt{EMBED\_SIM}, nilai kemiripan digunakan sebagai kriteria pembentukan sisi, bukan sebagai nilai bobot sisi. 
 
 Bobot sisi antarpertanyaan digunakan untuk mengatur prioritas jalur penelusuran graf, bukan untuk menyatakan tingkat keandalan faktual jawaban. Pada proses pengambilan konteks, bobot tersebut dikombinasikan dengan bobot keandalan jawaban untuk membentuk bobot jalur yang dijelaskan pada Subbab~\ref{subsec:pengambilan-konteks}.
 
@@ -434,7 +434,7 @@ Pada tingkat jawaban, pertanyaan \texttt{Q\#1234} memiliki jawaban yang diterima
 
 Pada skema \emph{Accepted}, jawaban \texttt{A\#9823} dan \texttt{A\#9412} memperoleh bobot keandalan sebesar $1{,}0$, sedangkan jawaban \texttt{A\#9901} memperoleh bobot nol.
 
-Pada skema \emph{Accepted+Vote}, bobot keandalan setiap jawaban dihitung berdasarkan kombinasi status \emph{accepted answer} dan skor suara ternormalisasi sesuai dengan Persamaan~\eqref{eq:w-ans}. Dengan demikian, jawaban yang memiliki status penerimaan yang sama dapat memperoleh bobot berbeda apabila skor suara ternormalisasinya berbeda.
+Pada skema \emph{Accepted+Vote}, bobot keandalan setiap jawaban dihitung berdasarkan kombinasi status \emph{accepted answer} dan skor suara ternormalisasi sesuai dengan Persamaan~\eqref{eq:w-ans}. Jawaban yang memiliki status penerimaan yang sama dapat memperoleh bobot berbeda apabila skor suara ternormalisasinya berbeda.
 
 Ilustrasi tersebut menunjukkan bahwa pembobotan pada graf pengetahuan membedakan dua aspek, yaitu keterkaitan antarpertanyaan dan keandalan jawaban berdasarkan penilaian pengguna. Kedua aspek tersebut diintegrasikan dalam mekanisme pengambilan dan pemeringkatan konteks tanpa mengubah struktur graf pengetahuan.
 
@@ -461,7 +461,7 @@ Kedua indeks menyimpan representasi vektor beserta pemetaan identitas simpul, se
 
 \subsubsection{Tahap 1: \emph{Entity Anchoring}.}
 
-Tahap \emph{entity anchoring} bertujuan memetakan kueri pengguna ke simpul pertanyaan yang digunakan sebagai titik awal penelusuran graf (\emph{seed nodes}). Pemetaan dilakukan melalui pencarian vektor pada tingkat jawaban menggunakan indeks yang sama dengan RAG berbasis vektor. Dengan demikian, kedua pendekatan menggunakan sumber kandidat awal yang sama sebelum GraphRAG melakukan perluasan kandidat melalui penelusuran graf.
+Tahap \emph{entity anchoring} bertujuan memetakan kueri pengguna ke simpul pertanyaan yang digunakan sebagai titik awal penelusuran graf (\emph{seed nodes}). Pemetaan dilakukan melalui pencarian vektor pada tingkat jawaban menggunakan indeks yang sama dengan RAG berbasis vektor. Kedua pendekatan menggunakan sumber kandidat awal yang sama sebelum GraphRAG melakukan perluasan kandidat melalui penelusuran graf.
 
 Tahapan \emph{entity anchoring} dilakukan sebagai berikut.
 
@@ -506,7 +506,7 @@ Proses \emph{semantic expansion} dilakukan sebagai berikut.
     \item Mengambil jawaban yang terhubung dengan setiap pertanyaan terpilih sebagai kandidat tambahan.
 \end{enumerate}
 
-Sebagian besar pertanyaan dalam dataset SORD tidak memiliki jawaban. Oleh karena itu, pencarian tetangga dibatasi pada pertanyaan yang memiliki sedikitnya satu jawaban. Penyaringan dilakukan sebelum penetapan jumlah tetangga agar kapasitas ekspansi tidak digunakan untuk pertanyaan yang tidak menghasilkan kandidat jawaban.
+Sebagian besar pertanyaan dalam dataset SORD tidak memiliki jawaban. Pencarian tetangga dibatasi pada pertanyaan yang memiliki sedikitnya satu jawaban. Penyaringan dilakukan sebelum penetapan jumlah tetangga agar kapasitas ekspansi tidak digunakan untuk pertanyaan yang tidak menghasilkan kandidat jawaban.
 
 Judul pertanyaan asal digunakan sebagai kueri ekspansi, bukan kueri pengguna secara langsung, sehingga kandidat tambahan memiliki keterkaitan semantik dengan titik awal penelusuran graf. Penggabungan pencarian berbasis graf dan vektor tersebut sejalan dengan pendekatan \emph{hybrid retrieval} \autocite{sarmah2024hybridrag, Zhou2026}.
 
@@ -518,7 +518,7 @@ w_{\mathrm{path}}(c) = w_{\mathrm{exp}} \cdot w_{\mathrm{ans}}(a) \leq w_{\mathr
 \eqcaption{Bobot jalur \emph{semantic expansion}}
 \end{equation}
 
-Dengan demikian, kandidat hasil \emph{semantic expansion} tetap mempertimbangkan bobot keandalan jawaban, meskipun tidak diperoleh melalui penelusuran sisi graf secara langsung.
+Kandidat hasil \emph{semantic expansion} tetap mempertimbangkan bobot keandalan jawaban, meskipun tidak diperoleh melalui penelusuran sisi graf secara langsung.
 
 \subsubsection{Fusi dan Pemeringkatan Kandidat.}
 
@@ -546,7 +546,7 @@ w_{\mathrm{exp}}, & \text{\emph{Semantic expansion}}.
 \eqcaption{Faktor bobot antarpertanyaan}
 \end{equation}
 
-Pada kandidat hasil pencarian vektor awal dan penelusuran satu \emph{hop}, bobot jalur hanya ditentukan oleh bobot keandalan jawaban karena tidak terdapat perpindahan antarpertanyaan. Pada penelusuran dua \emph{hop}, bobot jalur mempertimbangkan bobot sisi antarpertanyaan yang dilalui. Sementara itu, pada \emph{semantic expansion}, bobot jalur mempertimbangkan faktor bobot ekspansi yang telah ditetapkan.
+Pada kandidat hasil pencarian vektor awal dan penelusuran satu \emph{hop}, bobot jalur hanya ditentukan oleh bobot keandalan jawaban karena tidak terdapat perpindahan antarpertanyaan. Pada penelusuran dua \emph{hop}, bobot jalur mempertimbangkan bobot sisi antarpertanyaan yang dilalui. Pada \emph{semantic expansion}, bobot jalur mempertimbangkan faktor bobot ekspansi yang telah ditetapkan.
 
 Bobot keandalan jawaban merepresentasikan penilaian pengguna terhadap jawaban pada pertanyaan asalnya, bukan tingkat relevansi jawaban terhadap kueri pengguna. Pemeringkatan yang hanya mempertimbangkan bobot jalur berpotensi memprioritaskan jawaban dengan penilaian pengguna yang tinggi, tetapi memiliki relevansi rendah terhadap kueri. Oleh karena itu, pemeringkatan kandidat dirancang dengan menggabungkan bobot jalur dan kemiripan semantik melalui fusi skor secara linear, sejalan dengan pendekatan fusi skor yang dibahas oleh \textcite{Bruch2023}.
 
@@ -715,7 +715,7 @@ A dan B-Vec $\rightarrow$ C-Acc dan C-Acc+Vote & Kinerja keseluruhan GraphRAG be
 \end{tabularx}
 \end{table}
 
-Perbandingan antarkonfigurasi tersebut memungkinkan analisis kontribusi pembobotan berdasarkan status \emph{accepted answer}, pemanfaatan struktur graf dalam pengambilan konteks, serta penambahan skor suara sebagai indikator keandalan jawaban. Sementara itu, perbandingan C-Acc dan C-Acc+Vote terhadap A dan B-Vec digunakan untuk mengevaluasi kinerja keseluruhan solusi yang diusulkan dalam mengurangi halusinasi LLM.
+Perbandingan antarkonfigurasi tersebut memungkinkan analisis kontribusi pembobotan berdasarkan status \emph{accepted answer}, pemanfaatan struktur graf dalam pengambilan konteks, serta penambahan skor suara sebagai indikator keandalan jawaban. Adapun perbandingan C-Acc dan C-Acc+Vote terhadap A dan B-Vec digunakan untuk mengevaluasi kinerja keseluruhan solusi yang diusulkan dalam mengurangi halusinasi LLM.
 
 
 \subsection{Konfigurasi Kondisi Pembanding}
@@ -734,7 +734,7 @@ Perbedaan kedua konfigurasi terletak pada cara memilih lima jawaban yang diberik
     \item \textbf{B-Vec} mengambil $k{=}5$ jawaban dengan kemiripan kosinus tertinggi, tanpa pembobotan.
     \item \textbf{B-Acc} mengurutkan ulang sepuluh jawaban teratas dari pencarian vektor yang sama dengan skor akhir pada Persamaan~\eqref{eq:final-score}, dengan $w_{qq'}=1$ dan $w_{\mathrm{ans}}(a)=\mathbf{1}[\mathrm{acc}_a]$, lalu mengambil lima jawaban teratas. Nilai $\alpha$ sama dengan yang dipakai kedua konfigurasi Kondisi C.
 \end{itemize}
-Dengan demikian, kedua konfigurasi bertolak dari hasil pencarian vektor yang sama. Selisih B-Acc terhadap B-Vec mencerminkan pengaruh pembobotan \emph{accepted answer} pada pemeringkatan ulang, dan selisih C-Acc terhadap B-Acc mencerminkan pengaruh mekanisme pengambilan konteks berbasis graf secara keseluruhan, yaitu penelusuran graf, \emph{semantic expansion}, dan \emph{pool} kandidat yang lebih luas.
+Kedua konfigurasi bertolak dari hasil pencarian vektor yang sama. Selisih B-Acc terhadap B-Vec mencerminkan pengaruh pembobotan \emph{accepted answer} pada pemeringkatan ulang, dan selisih C-Acc terhadap B-Acc mencerminkan pengaruh mekanisme pengambilan konteks berbasis graf secara keseluruhan, yaitu penelusuran graf, \emph{semantic expansion}, dan \emph{pool} kandidat yang lebih luas.
 
 \label{subsec:konfigurasi-graphrag-berbobot}
 
@@ -750,7 +750,7 @@ Pada C-Acc, semua jawaban yang diterima berbobot sama dan semua jawaban yang tid
 \subsection{Pengendalian Variabel Eksperimen}
 \label{subsec:pengendalian-variabel}
 
-Untuk menjaga keterbandingan hasil eksperimen (NF6), variabel yang tidak menjadi bagian dari perlakuan dijaga tetap pada kondisi yang relevan. Seluruh kondisi menggunakan sampel pertanyaan, model generatif, dan konfigurasi generasi yang sama. Sementara itu, model \emph{embedding}, jumlah konteks, dan instruksi berbasis konteks dikendalikan secara identik pada keempat konfigurasi yang menggunakan \emph{retrieval}.
+Untuk menjaga keterbandingan hasil eksperimen (NF6), variabel yang tidak menjadi bagian dari perlakuan dijaga tetap pada kondisi yang relevan. Seluruh kondisi menggunakan sampel pertanyaan, model generatif, dan konfigurasi generasi yang sama. Adapun model \emph{embedding}, jumlah konteks, dan instruksi berbasis konteks dikendalikan secara identik pada keempat konfigurasi yang menggunakan \emph{retrieval}.
 \begin{enumerate}[(a)]
     \item Sampel pertanyaan uji, yaitu 384 pertanyaan yang sama (Subbab~\ref{subsec:dataset-sampling}).
     \item Model generatif, yaitu \texttt{gpt-4o-mini}, sehingga perbedaan hasil tidak dipengaruhi oleh kemampuan model.
@@ -807,7 +807,7 @@ Evaluasi kualitas jawaban LLM dalam penelitian ini menggunakan pendekatan \emph{
 
 Pendekatan \emph{LLM-as-a-Judge} digunakan karena memungkinkan evaluasi jawaban berbentuk teks bebas berdasarkan kriteria yang lebih kompleks daripada pengukuran kemiripan tekstual terhadap jawaban acuan. Pendekatan ini juga memungkinkan evaluasi dilakukan secara otomatis terhadap sejumlah besar jawaban dengan menggunakan instruksi dan kriteria penilaian yang seragam \autocite{Zheng2023,Gu2026}.
 
-Dalam penelitian ini, jawaban yang dihasilkan LLM tidak harus identik dengan jawaban acuan karena suatu permasalahan pemrograman dapat memiliki lebih dari satu solusi yang benar. Oleh karena itu, evaluasi dilakukan pada tingkat klaim faktual dengan mempertimbangkan pertanyaan, jawaban acuan, dan kesesuaian teknis solusi yang diberikan.
+Dalam penelitian ini, jawaban yang dihasilkan LLM tidak harus identik dengan jawaban acuan karena suatu permasalahan pemrograman dapat memiliki lebih dari satu solusi yang benar. Evaluasi dilakukan pada tingkat klaim faktual dengan mempertimbangkan pertanyaan, jawaban acuan, dan kesesuaian teknis solusi yang diberikan.
 
 Namun, penggunaan LLM sebagai penilai memiliki keterbatasan, antara lain kecenderungan memberikan penilaian lebih tinggi terhadap keluaran model sendiri (\emph{self-preference bias}) \autocite{Panickssery2024,Zheng2023}, preferensi terhadap jawaban yang lebih panjang (\emph{verbosity bias}) \autocite{Zheng2023}, serta inkonsistensi penilaian pada pengulangan dengan masukan yang sama \autocite{Gu2026}.
 
@@ -836,7 +836,7 @@ Dasar pemilihan masing-masing model dijelaskan sebagai berikut.
 \begin{enumerate}
     \item \textbf{Llama-3.3-70B-Instruct.} Model ini berasal dari keluarga Llama yang dikembangkan oleh Meta. Penelitian \textcite{Farzi2025} mengevaluasi penggunaan Llama-3.3-70B sebagai alternatif GPT-4o dalam penilaian relevansi. Meskipun kemampuan penilaian individualnya dilaporkan lebih rendah daripada GPT-4o, peringkat sistem yang dihasilkan tetap mendekati peringkat berdasarkan penilaian manusia. Temuan tersebut menjadi dasar pertimbangan penggunaan Llama sebagai salah satu anggota panel penilai.
 
-    \item \textbf{DeepSeek-V3.2.} Model ini berasal dari keluarga DeepSeek. Penelitian \textcite{Farzi2025} menunjukkan bahwa DeepSeek-V3 memiliki kemampuan penilaian relevansi yang sebanding dengan GPT-4o pada tugas yang diteliti. Selain itu, evaluasi terhadap DeepSeek-V3.2 menunjukkan adanya kesesuaian dengan penilaian manusia pada tugas evaluasi tanya jawab akademik terbuka \autocite{AISEBench2026}. Keluarga DeepSeek juga telah digunakan dalam evaluasi halusinasi berbasis bukti \autocite{ZhuHydro2026}.
+    \item \textbf{DeepSeek-V3.2.} Model ini berasal dari keluarga DeepSeek. Penelitian \textcite{Farzi2025} menunjukkan bahwa DeepSeek-V3 memiliki kemampuan penilaian relevansi yang sebanding dengan GPT-4o pada tugas yang diteliti. Evaluasi terhadap DeepSeek-V3.2 juga menunjukkan adanya kesesuaian dengan penilaian manusia pada tugas evaluasi tanya jawab akademik terbuka \autocite{AISEBench2026}. Keluarga DeepSeek juga telah digunakan dalam evaluasi halusinasi berbasis bukti \autocite{ZhuHydro2026}.
 
     \item \textbf{Qwen3-235B-A22B-Instruct-2507.} Model ini berasal dari keluarga Qwen yang dikembangkan oleh Alibaba. Evaluasi terhadap Qwen3-235B-A22B pada tugas tanya jawab akademik terbuka menunjukkan adanya kesesuaian dengan penilaian manusia \autocite{AISEBench2026}. Keluarga Qwen juga dilaporkan memiliki kesesuaian dengan penilaian ahli dalam evaluasi halusinasi berbasis bukti \autocite{ZhuHydro2026}. Temuan tersebut menjadi dasar pertimbangan pemilihan Qwen sebagai anggota ketiga panel penilai.
 \end{enumerate}
@@ -848,7 +848,7 @@ Bukti empiris dari penelitian terdahulu digunakan sebagai dasar pemilihan model,
 \subsubsection{Rancangan Validasi Kemampuan dan Konsistensi Model Penilai.}
 \label{subsec:validasi-judge}
 
-Kemampuan model penilai pada penelitian terdahulu tidak secara langsung menjamin kemampuan yang sama pada tugas deteksi halusinasi dalam domain pemrograman. Selain itu, kesepakatan antarmodel penilai tidak selalu menunjukkan kesesuaian dengan penilaian manusia \autocite{Thakur2025,Gu2026}. Oleh karena itu, kemampuan dan konsistensi panel penilai divalidasi sebagaimana ditunjukkan pada Gambar~\ref{fig:validasi-judge-fig}.
+Kemampuan model penilai pada penelitian terdahulu tidak secara langsung menjamin kemampuan yang sama pada tugas deteksi halusinasi dalam domain pemrograman. Kesepakatan antarmodel penilai juga tidak selalu menunjukkan kesesuaian dengan penilaian manusia \autocite{Thakur2025,Gu2026}. Oleh karena itu, kemampuan dan konsistensi panel penilai divalidasi sebagaimana ditunjukkan pada Gambar~\ref{fig:validasi-judge-fig}.
 
 Validasi menggunakan 100 pertanyaan validasi dari SORD yang terpisah dari himpunan uji dan himpunan pengembangan. Untuk setiap pertanyaan disusun empat variasi jawaban, yaitu jawaban faktual (V1), variasi jawaban faktual (V2), jawaban dengan halusinasi sebagian pada detail pendukung (V3), dan jawaban dengan halusinasi penuh pada solusi utama (V4). Dengan demikian, diperoleh 400 variasi jawaban, terdiri atas 200 jawaban faktual dan 200 jawaban berhalusinasi, dengan label acuan yang diketahui dari cara penyusunannya.
 
@@ -919,7 +919,7 @@ Hasil penilaian klaim dari setiap \emph{judge} digunakan untuk menentukan katego
 
 Penetapan kategori tersebut dilakukan menggunakan aturan tetap, bukan berdasarkan label akhir yang ditentukan secara langsung oleh model penilai.
 
-Agregasi antarmodel mengadaptasi mekanisme suara mayoritas (\emph{majority voting}) dengan tiga model penilai \autocite{Filho2026}. Setiap kategori diberi skor ordinal, yaitu \texttt{ABSTAIN} (0), faktual (0), halusinasi sebagian (1), dan halusinasi penuh (2). Apabila ketiga \emph{judge} menghasilkan penilaian yang sah, jawaban dikategorikan sebagai \texttt{ABSTAIN} jika sedikitnya dua \emph{judge} memberikan kategori tersebut. Selain itu, label panel ditentukan berdasarkan median ketiga skor ordinal.
+Agregasi antarmodel mengadaptasi mekanisme suara mayoritas (\emph{majority voting}) dengan tiga model penilai \autocite{Filho2026}. Setiap kategori diberi skor ordinal, yaitu \texttt{ABSTAIN} (0), faktual (0), halusinasi sebagian (1), dan halusinasi penuh (2). Apabila ketiga \emph{judge} menghasilkan penilaian yang sah, jawaban dikategorikan sebagai \texttt{ABSTAIN} jika sedikitnya dua \emph{judge} memberikan kategori tersebut. Pada kondisi lainnya, label panel ditentukan berdasarkan median ketiga skor ordinal.
 
 Apabila hanya dua \emph{judge} menghasilkan penilaian yang sah, label ditetapkan hanya jika keduanya sepakat mengenai status \texttt{ABSTAIN} dan status halusinasi. Jika keduanya menyatakan halusinasi dengan tingkat keparahan berbeda, digunakan tingkat yang lebih rendah. Jawaban dilaporkan sebagai tidak terselesaikan (\texttt{UNRESOLVED}) apabila kedua \emph{judge} tidak sepakat mengenai salah satu dari kedua status tersebut, atau apabila penilaian yang sah kurang dari dua.
 
@@ -1056,7 +1056,7 @@ Representasi bobot & F1 & RQ1 & Graf berbobot terbentuk; pertanyaan tanpa sisi k
 \hline
 Integrasi bobot pada pengambilan konteks & F2--F4 & RQ2 & NF2, NF3, NF5, NF6 & Memenuhi kriteria NF2, NF3, NF5, dan NF6 pada Tabel~\ref{tab:kebutuhan-nonfungsional} \\
 \hline
-Efektivitas terhadap halusinasi & NF1 & H1 (RQ3) & \emph{Hallucination rate} (HR) sebagai metrik utama dan \emph{failure rate} (FR) sebagai pelengkap & Selisih HR C-Acc dan C-Acc+Vote terhadap A dan B-Vec bernilai negatif (arah lebih rendah). Tidak ditetapkan ambang minimum dan tidak digunakan uji statistik. Besar selisih dilaporkan secara deskriptif. Jumlah dan proporsi \texttt{ABSTAIN} dilaporkan terpisah \\
+Efektivitas terhadap halusinasi & NF1 & H1 (RQ3) & \emph{Hallucination rate} (HR) sebagai metrik utama dan \emph{failure rate} (FR) sebagai pelengkap & Selisih HR C-Acc dan C-Acc+Vote terhadap A dan B-Vec bernilai negatif (arah lebih rendah). Tidak ditetapkan ambang minimum dan tidak digunakan uji statistik; besar selisih dilaporkan secara deskriptif. Jumlah dan proporsi \texttt{ABSTAIN} dilaporkan terpisah \\
 \hline
 Kontribusi pembobotan & F4, F5 & RQ4 & Selisih HR B-Acc terhadap B-Vec, C-Acc terhadap B-Acc, dan C-Acc terhadap B-Vec, pada panel dan per \emph{judge} & Besar dan arah selisih dilaporkan secara deskriptif\\
 \hline
