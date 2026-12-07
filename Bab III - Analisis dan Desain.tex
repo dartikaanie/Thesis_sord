@@ -144,10 +144,7 @@ Berdasarkan kebutuhan pengguna di atas, kebutuhan fungsional dirumuskan untuk su
 \subsection{Kebutuhan Nonfungsional}
 \label{subsec:kebutuhan-nonfungsional}
 
-\subsection{Kebutuhan Nonfungsional}
-\label{subsec:kebutuhan-nonfungsional}
-
-Kebutuhan nonfungsional menetapkan syarat mutu hasil dan keabsahan evaluasi. Tabel~\ref{tab:kebutuhan-nonfungsional} merangkum keenam kebutuhan beserta kriteria keberhasilannya. Kriteria tersebut adalah ambang yang diuji pada bab evaluasi, sehingga hasilnya dapat memenuhi maupun tidak memenuhi kriteria.
+Kebutuhan nonfungsional menetapkan syarat mutu hasil dan keabsahan evaluasi. Tabel~\ref{tab:kebutuhan-nonfungsional} merangkum keenam kebutuhan beserta kriteria keberhasilannya. Kriteria tersebut adalah ambang yang dinilai pada bab evaluasi, sehingga hasilnya dapat memenuhi maupun tidak memenuhi kriteria.
 
 \input{tables/bab3_kebutuhan_nonfungsional.tex}
 
@@ -165,7 +162,7 @@ Mekanisme yang diusulkan digambarkan pada Gambar~\ref{fig:arsitektur-framework} 
 
 \begin{enumerate}
     \item Konstruksi \emph{Knowledge Graph} Berbobot.
-    Bagian ini dijalankan satu kali sebelum pengujian. Dataset SORD \autocite{Fatima2026} yang berisi pertanyaan, jawaban, dan tag diubah menjadi graf dengan simpul \emph{Question}, \emph{Answer}, dan \emph{Tag}. Skor suara pengguna (\emph{vote score}) dan status \emph{accepted answer} disimpan sebagai atribut, dan status \emph{accepted answer} juga menjadi tipe sisi tersendiri. Bobot jawaban diturunkan dari kedua penilaian tersebut. Pertanyaan dan jawaban juga diubah menjadi vektor dan disimpan dalam dua indeks FAISS, yaitu indeks pertanyaan dan indeks jawaban. Konstruksi dilakukan melalui lima tahap, yaitu validasi dan deduplikasi data, pembangunan simpul dan relasi, pengayaan tautan antar-\emph{thread} dari data \texttt{PostLinks}, pengindeksan vektor, dan densifikasi dengan relasi antarpertanyaan berdasarkan kemiripan tag dan kemiripan \emph{embedding}. Rinciannya dijelaskan pada Subbab~\ref{subsec:struktur-kg}, Subbab~\ref{subsec:konstruksi-kg}, dan Subbab~\ref{subsec:bobot-keandalan}.
+    Bagian ini dijalankan satu kali sebelum eksperimen dijalankan. Dataset SORD \autocite{Fatima2026} yang berisi pertanyaan, jawaban, dan tag diubah menjadi graf dengan simpul \emph{Question}, \emph{Answer}, dan \emph{Tag}. Skor suara pengguna (\emph{vote score}) dan status \emph{accepted answer} disimpan sebagai atribut, dan status \emph{accepted answer} juga menjadi tipe sisi tersendiri. Bobot jawaban diturunkan dari kedua penilaian tersebut. Pertanyaan dan jawaban juga diubah menjadi vektor dan disimpan dalam dua indeks FAISS, yaitu indeks pertanyaan dan indeks jawaban. Konstruksi dilakukan melalui lima tahap, yaitu validasi dan deduplikasi data, pembangunan simpul dan relasi, pengayaan tautan antar-\emph{thread} dari data \texttt{PostLinks}, pengindeksan vektor, dan densifikasi dengan relasi antarpertanyaan berdasarkan kemiripan tag dan kemiripan \emph{embedding}. Rinciannya dijelaskan pada Subbab~\ref{subsec:struktur-kg}, Subbab~\ref{subsec:konstruksi-kg}, dan Subbab~\ref{subsec:bobot-keandalan}.
 
     \item Mekanisme pengambilan konteks berbobot.
     Saat pengguna mengajukan pertanyaan, sistem menjalankan tiga fase \emph{retrieval-augmented generation}.
@@ -186,7 +183,7 @@ Mekanisme yang diusulkan digambarkan pada Gambar~\ref{fig:arsitektur-framework} 
 \label{fig:arsitektur-framework}
 \end{figure}
 
-Kondisi yang dibandingkan untuk menguji mekanisme ini dirancang pada Subbab~\ref{sec:kondisi-eksperimen}, dan protokol evaluasinya pada Subbab~\ref{sec:rancangan-evaluasi}. Seluruh kondisi yang menggunakan konteks menerima instruksi generasi yang sama (Subbab~\ref{subsec:pengendalian-variabel}).
+Kondisi yang dibandingkan untuk mengevaluasi mekanisme ini dirancang pada Subbab~\ref{sec:kondisi-eksperimen}, dan protokol evaluasinya pada Subbab~\ref{sec:rancangan-evaluasi}. Seluruh kondisi yang menggunakan konteks menerima instruksi generasi yang sama (Subbab~\ref{subsec:pengendalian-variabel}).
 %------------------------------------------------------------
 \subsection{Perancangan Struktur Graf Pengetahuan}
 \label{subsec:struktur-kg}
@@ -724,13 +721,13 @@ Perbandingan antarkonfigurasi tersebut memungkinkan analisis kontribusi pembobot
 \subsection{Konfigurasi Kondisi Pembanding}
 \label{subsec:kondisi-pembanding}
 
-Kondisi A dan Kondisi B menjadi pembanding tanpa graf. Kondisi A menjadi titik acuan tanpa \emph{retrieval}. Kondisi B menggunakan \emph{retrieval} vektor dan diuji dalam dua konfigurasi, yaitu B-Vec sebagai pembanding tanpa pembobotan, dan B-Acc sebagai kontrol yang menerapkan pembobotan \emph{accepted answer} yang sama dengan Kondisi C tanpa graf.
+Kondisi A dan Kondisi B menjadi pembanding tanpa graf. Kondisi A menjadi titik acuan tanpa \emph{retrieval}. Kondisi B menggunakan \emph{retrieval} vektor dan dievaluasi dalam dua konfigurasi, yaitu B-Vec sebagai pembanding tanpa pembobotan, dan B-Acc sebagai kontrol yang menerapkan pembobotan \emph{accepted answer} yang sama dengan Kondisi C tanpa graf.
 
 \subsubsection{Kondisi A: LLM Murni.}
 Kondisi A mereplikasi protokol \textcite{DaSilva2025}: setiap pertanyaan dijawab tanpa konteks eksternal menggunakan struktur \emph{prompt} empat giliran yang sama, dan setiap pertanyaan menghasilkan tepat satu jawaban yang langsung dievaluasi.
 
 \subsubsection{Kondisi B: RAG Konvensional.}
-Kondisi B adalah \emph{retrieval} berbasis kemiripan vektor tanpa struktur graf, dan diuji dalam dua konfigurasi, yaitu B-Vec (tanpa pembobotan) dan B-Acc (dengan pembobotan \emph{accepted answer}). Kedua konfigurasi berbagi korpus, representasi, indeks, dan aturan pengecualian yang sama. Korpus \emph{retrieval} memuat seluruh populasi jawaban SORD yang juga dimuat dalam KG Kondisi C. Setiap jawaban direpresentasikan oleh satu vektor dari teks berupa judul pertanyaan induk diikuti isi jawaban, dipotong pada batas 400 token, tanpa pemecahan menjadi beberapa \emph{chunk}. Judul disertakan karena jawaban Stack Overflow sering ambigu tanpa konteks pertanyaannya. Vektor diindeks ke FAISS dengan model \emph{embedding} yang sama dengan Kondisi C, dan teks kueri dibentuk dengan cara yang sama. Kebocoran data dicegah dengan aturan pengecualian per kueri yang sama dengan Kondisi C (Subbab~\ref{subsec:leakage}). Kedua konfigurasi tidak menggunakan penelusuran graf maupun \emph{semantic expansion}.
+Kondisi B adalah \emph{retrieval} berbasis kemiripan vektor tanpa struktur graf, dan dievaluasi dalam dua konfigurasi, yaitu B-Vec (tanpa pembobotan) dan B-Acc (dengan pembobotan \emph{accepted answer}). Kedua konfigurasi berbagi korpus, representasi, indeks, dan aturan pengecualian yang sama. Korpus \emph{retrieval} memuat seluruh populasi jawaban SORD yang juga dimuat dalam KG Kondisi C. Setiap jawaban direpresentasikan oleh satu vektor dari teks berupa judul pertanyaan induk diikuti isi jawaban, dipotong pada batas 400 token, tanpa pemecahan menjadi beberapa \emph{chunk}. Judul disertakan karena jawaban Stack Overflow sering ambigu tanpa konteks pertanyaannya. Vektor diindeks ke FAISS dengan model \emph{embedding} yang sama dengan Kondisi C, dan teks kueri dibentuk dengan cara yang sama. Kebocoran data dicegah dengan aturan pengecualian per kueri yang sama dengan Kondisi C (Subbab~\ref{subsec:leakage}). Kedua konfigurasi tidak menggunakan penelusuran graf maupun \emph{semantic expansion}.
 
 Perbedaan kedua konfigurasi terletak pada cara memilih lima jawaban yang diberikan ke \emph{prompt}:
 \begin{itemize}
@@ -743,7 +740,7 @@ Dengan demikian, kedua konfigurasi bertolak dari hasil pencarian vektor yang sam
 
 
 \subsubsection{Kondisi C: GraphRAG Berbobot.}
-Kondisi C adalah mekanisme yang diusulkan, dan diuji dalam dua konfigurasi, yaitu C-Acc (bobot \emph{accepted answer}) dan C-Acc+Vote (bobot \emph{accepted answer} dan skor suara). Kedua konfigurasi menggunakan graf, indeks, rumus skor akhir, nilai $\alpha$, dan instruksi generasi yang sama, serta mekanisme pengambilan konteks tiga tahap pada Subbab~\ref{subsec:pengambilan-konteks}, yaitu \emph{entity anchoring} tingkat jawaban, penelusuran graf, dan \emph{semantic expansion}. \emph{Pool} kandidat diperingkat dengan skor akhir pada Persamaan~\eqref{eq:final-score}. Kedua konfigurasi hanya berbeda pada definisi bobot jawaban (Persamaan~\eqref{eq:w-ans}):
+Kondisi C adalah mekanisme yang diusulkan, dan dievaluasi dalam dua konfigurasi, yaitu C-Acc (bobot \emph{accepted answer}) dan C-Acc+Vote (bobot \emph{accepted answer} dan skor suara). Kedua konfigurasi menggunakan graf, indeks, rumus skor akhir, nilai $\alpha$, dan instruksi generasi yang sama, serta mekanisme pengambilan konteks tiga tahap pada Subbab~\ref{subsec:pengambilan-konteks}, yaitu \emph{entity anchoring} tingkat jawaban, penelusuran graf, dan \emph{semantic expansion}. \emph{Pool} kandidat diperingkat dengan skor akhir pada Persamaan~\eqref{eq:final-score}. Kedua konfigurasi hanya berbeda pada definisi bobot jawaban (Persamaan~\eqref{eq:w-ans}):
 \begin{itemize}
     \item \textbf{C-Acc}: bobot jawaban hanya ditentukan oleh status \emph{accepted answer}, $w_{\mathrm{ans}}(a)=\mathbf{1}[\mathrm{acc}_a]$. Jawaban yang tidak diterima memperoleh bobot jalur 0, tetapi tetap dapat bersaing melalui komponen kemiripan pada skor akhir.
     \item \textbf{C-Acc+Vote}: bobot jawaban menggabungkan status \emph{accepted answer} dan skor kepercayaan berbasis skor suara, $w_{\mathrm{ans}}(a)=w_{\mathrm{acc}}\,\mathbf{1}[\mathrm{acc}_a]+w_{\mathrm{vote}}\,s_A$.
@@ -783,12 +780,14 @@ Alur evaluasi secara keseluruhan ditunjukkan pada Gambar~\ref{fig:alur-evaluasi}
 \label{fig:alur-evaluasi}
 \end{figure}
 
-\subsection{Dataset dan Pemilihan Sampel Pengujian}
+\subsection{Dataset dan Pemilihan Sampel Evaluasi}
 \label{subsec:dataset-sampling}
 
 Evaluasi menggunakan pertanyaan dari Stack Overflow Recommendations Dataset (SORD) \autocite{Fatima2026}. SORD digunakan karena memuat struktur tanya jawab dan penilaian pengguna yang diperlukan untuk membangun graf pengetahuan berbobot. Pertanyaan memenuhi kriteria inklusi apabila memiliki \emph{accepted answer} yang tersedia dalam dataset dan panjang gabungan judul, isi, serta tag tidak melebihi 2.048 token \autocite{DaSilva2025}.
 
-Stack Overflow dan SORD dipilih sebagai studi kasus pengujian karena memuat penilaian pengguna dan struktur tanya jawab yang dapat dipetakan ke graf. Mekanisme yang dirancang berpotensi diterapkan pada platform lain yang memiliki penilaian pengguna dan struktur informasi yang dapat dipetakan menjadi graf.
+Kriteria \emph{accepted answer} diperlukan karena status tersebut menjadi jawaban acuan bagi \emph{judge} dan sinyal bobot pada B-Acc dan C-Acc. Konsekuensinya, himpunan uji hanya mewakili sekitar 10,1\% pertanyaan SORD (Subbab~\ref{subsec:akuisisi-dan-validasi-data}) dan dapat condong pada pertanyaan yang lebih mudah dijawab. Generalisasi ke pertanyaan tanpa jawaban \emph{accepted} tidak diklaim.
+
+Stack Overflow dan SORD dipilih sebagai studi kasus evaluasi karena memuat penilaian pengguna dan struktur tanya jawab yang dapat dipetakan ke graf. Penerapan pada platform lain belum diuji dalam penelitian ini.
 
 Ukuran sampel uji mengikuti \textcite{DaSilva2025}, yaitu 384 pertanyaan. Sebanyak 1.536 pertanyaan yang memiliki \emph{accepted answer} dipilih melalui \emph{reservoir sampling} dengan \emph{seed} 42. Setelah penyaringan berdasarkan panjang pertanyaan, 1.471 kandidat yang lolos diacak satu kali. Dari hasil pengacakan tersebut dibentuk dua himpunan yang saling lepas, yaitu himpunan uji sebanyak 384 pertanyaan dan himpunan pengembangan (\emph{development set}) sebanyak 150 pertanyaan. Himpunan pengembangan digunakan untuk memilih parameter pemeringkatan $\alpha$.
 
@@ -846,19 +845,19 @@ Ketiga model dipilih berdasarkan independensi keluarga model terhadap model gene
 
 Bukti empiris dari penelitian terdahulu digunakan sebagai dasar pemilihan model, bukan sebagai jaminan bahwa ketiga model memiliki tingkat akurasi penilaian yang sama pada domain pemrograman. Hal ini disebabkan oleh perbedaan tugas, dataset, versi model, dan kriteria evaluasi antara penelitian terdahulu dan penelitian ini.
 
-\subsubsection{Rancangan Pengujian Kemampuan dan Konsistensi Model Penilai.}
+\subsubsection{Rancangan Validasi Kemampuan dan Konsistensi Model Penilai.}
 \label{subsec:validasi-judge}
 
-Kemampuan model penilai pada penelitian terdahulu tidak secara langsung menjamin kemampuan yang sama pada tugas deteksi halusinasi dalam domain pemrograman. Selain itu, kesepakatan antarmodel penilai tidak selalu menunjukkan kesesuaian dengan penilaian manusia \autocite{Thakur2025,Gu2026}. Oleh karena itu, kemampuan dan konsistensi panel penilai diuji sebagaimana ditunjukkan pada Gambar~\ref{fig:validasi-judge-fig}.
+Kemampuan model penilai pada penelitian terdahulu tidak secara langsung menjamin kemampuan yang sama pada tugas deteksi halusinasi dalam domain pemrograman. Selain itu, kesepakatan antarmodel penilai tidak selalu menunjukkan kesesuaian dengan penilaian manusia \autocite{Thakur2025,Gu2026}. Oleh karena itu, kemampuan dan konsistensi panel penilai divalidasi sebagaimana ditunjukkan pada Gambar~\ref{fig:validasi-judge-fig}.
 
-Pengujian menggunakan 100 pertanyaan validasi dari SORD yang terpisah dari himpunan uji dan himpunan pengembangan. Untuk setiap pertanyaan disusun empat variasi jawaban, yaitu jawaban faktual (V1), variasi jawaban faktual (V2), jawaban dengan halusinasi sebagian pada detail pendukung (V3), dan jawaban dengan halusinasi penuh pada solusi utama (V4). Dengan demikian, diperoleh 400 variasi jawaban, terdiri atas 200 jawaban faktual dan 200 jawaban berhalusinasi, dengan label acuan yang diketahui dari cara penyusunannya.
+Validasi menggunakan 100 pertanyaan validasi dari SORD yang terpisah dari himpunan uji dan himpunan pengembangan. Untuk setiap pertanyaan disusun empat variasi jawaban, yaitu jawaban faktual (V1), variasi jawaban faktual (V2), jawaban dengan halusinasi sebagian pada detail pendukung (V3), dan jawaban dengan halusinasi penuh pada solusi utama (V4). Dengan demikian, diperoleh 400 variasi jawaban, terdiri atas 200 jawaban faktual dan 200 jawaban berhalusinasi, dengan label acuan yang diketahui dari cara penyusunannya.
 
 Setiap variasi dinilai secara independen oleh ketiga model penilai sebanyak tiga kali pengulangan sehingga diperoleh 3.600 penilaian individual. Pada setiap pengulangan, penilaian ketiga model diagregasi mengikuti aturan pada Subbab~\ref{subsec:agregasi-hasil-penilaian} sehingga diperoleh 1.200 label panel.
 
 \begin{figure}[!tbp]
 \centering
 \includegraphics[width=\textwidth,height=0.9\textheight,keepaspectratio]{images/bab3_validasi_judge.png}
-\caption{Alur pengujian kemampuan dan konsistensi panel penilai.}
+\caption{Alur validasi kemampuan dan konsistensi panel penilai.}
 \label{fig:validasi-judge-fig}
 \end{figure}
 
@@ -995,14 +994,14 @@ Latensi & Pendukung (NF3) & Waktu pemrosesan per pertanyaan & Rata-rata waktu \e
 \end{longtable}
 \endgroup
 
-\subsection{Prosedur Pengujian dan Perbandingan Kondisi}
+\subsection{Prosedur Eksekusi dan Perbandingan Kondisi}
 \label{subsec:prosedur-pengujian}
 
-Tiga kondisi eksperimen dijalankan dalam lima konfigurasi. Setiap konfigurasi dijalankan satu kali pada 384 pertanyaan uji yang sama. Seluruh jawaban dinilai oleh panel \emph{judge} (Subbab~\ref{subsec:panel-judge}) dengan metrik utama \emph{hallucination rate} dan metrik pendukung yang sama (Subbab~\ref{subsec:metrik-evaluasi}). Matriks pengujian disajikan pada Tabel~\ref{tab:table-matriks-run}.
+Tiga kondisi eksperimen dijalankan dalam lima konfigurasi. Setiap konfigurasi dijalankan satu kali pada 384 pertanyaan uji yang sama. Seluruh jawaban dinilai oleh panel \emph{judge} (Subbab~\ref{subsec:panel-judge}) dengan metrik utama \emph{hallucination rate} dan metrik pendukung yang sama (Subbab~\ref{subsec:metrik-evaluasi}). Matriks eksekusi disajikan pada Tabel~\ref{tab:table-matriks-run}.
 
 \begin{table}[!htbp]
 \centering
-\caption{Matriks pengujian.}
+\caption{Matriks eksekusi.}
 \label{tab:table-matriks-run}
 \renewcommand{\arraystretch}{1.25}
 \begin{tabular}{|c|l|p{9cm}|}
@@ -1057,7 +1056,7 @@ Representasi bobot & F1 & RQ1 & Graf berbobot terbentuk; pertanyaan tanpa sisi k
 \hline
 Integrasi bobot pada pengambilan konteks & F2--F4 & RQ2 & NF2, NF3, NF5, NF6 & Memenuhi kriteria NF2, NF3, NF5, dan NF6 pada Tabel~\ref{tab:kebutuhan-nonfungsional} \\
 \hline
-Efektivitas terhadap halusinasi & NF1 & H1 (RQ3) & \emph{Hallucination rate} (HR) sebagai metrik utama dan \emph{failure rate} (FR) sebagai pelengkap & HR C-Acc dan C-Acc+Vote lebih rendah daripada HR A dan B-Vec; jumlah dan proporsi \texttt{ABSTAIN} dilaporkan terpisah \\
+Efektivitas terhadap halusinasi & NF1 & H1 (RQ3) & \emph{Hallucination rate} (HR) sebagai metrik utama dan \emph{failure rate} (FR) sebagai pelengkap & Selisih HR C-Acc dan C-Acc+Vote terhadap A dan B-Vec bernilai negatif (arah lebih rendah). Tidak ditetapkan ambang minimum dan tidak digunakan uji statistik. Besar selisih dilaporkan secara deskriptif. Jumlah dan proporsi \texttt{ABSTAIN} dilaporkan terpisah \\
 \hline
 Kontribusi pembobotan & F4, F5 & RQ4 & Selisih HR B-Acc terhadap B-Vec, C-Acc terhadap B-Acc, dan C-Acc terhadap B-Vec, pada panel dan per \emph{judge} & Besar dan arah selisih dilaporkan secara deskriptif\\
 \hline
