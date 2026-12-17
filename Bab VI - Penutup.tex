@@ -58,6 +58,15 @@ Selain prinsip desain, penelitian ini menghasilkan empat pelajaran metodologis u
     \item \textbf{Memastikan integritas data evaluasi.} Pengecualian \emph{thread} uji perlu diterapkan pada seluruh tahap pengambilan konteks dan diverifikasi setelah eksperimen. Penelitian ini tidak menemukan kebocoran langsung pada keempat konfigurasi berkonteks (NF5). Namun, mode pengecualian yang lebih ketat, yang juga mencakup duplikat, pertanyaan tertaut, dan pertanyaan hampir identik, mencatat 13 pertanyaan beririsan.
 \end{enumerate}
 
+\subsection{Implikasi dan Potensi Penerapan}
+\label{subsec:potensi-penerapan}
+
+Pendekatan pembobotan graf pengetahuan berbasis penilaian pengguna yang dikembangkan dalam penelitian ini berpotensi diterapkan pada kasus atau domain lain, dengan syarat sumber pengetahuan memiliki hubungan antarpengetahuan serta informasi yang dapat digunakan sebagai indikator keandalan sumber. Informasi tersebut dapat berupa status validasi, penilaian pengguna, atau indikator lain yang memiliki fungsi serupa dengan status \textit{accepted answer} dan skor suara pada Stack Overflow.
+
+Sebagai contoh, pada sistem pendukung layanan teknis, status keberhasilan penyelesaian masalah dan penilaian pengguna terhadap solusi dapat digunakan sebagai dasar pembobotan pengetahuan. Pada sistem pengelolaan pengetahuan organisasi, status persetujuan dokumen oleh ahli dan penilaian pengguna terhadap manfaat dokumen dapat digunakan sebagai indikator keandalan sumber pengetahuan. Informasi tersebut dapat dimanfaatkan untuk memprioritaskan konteks yang dinilai lebih andal dalam proses pembangkitan jawaban oleh LLM.
+
+Meskipun pendekatan yang dikembangkan berpotensi diterapkan pada berbagai domain, penelitian ini hanya menguji penerapannya pada domain pemrograman dengan menggunakan Stack Overflow sebagai sumber pengetahuan. Oleh karena itu, efektivitas pendekatan dalam mengurangi halusinasi pada domain lain belum dapat disimpulkan dan memerlukan pengujian lebih lanjut.
+
 \subsection{Keterbatasan Penelitian}
 \label{subsec:keterbatasan-penelitian}
 

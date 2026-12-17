@@ -747,6 +747,14 @@ Kondisi C adalah mekanisme yang diusulkan, dan dievaluasi dalam dua konfigurasi,
 \end{itemize}
 Pada C-Acc, semua jawaban yang diterima berbobot sama dan semua jawaban yang tidak diterima berbobot nol. Pada C-Acc+Vote, skor suara turut membedakan bobot, baik di antara jawaban yang diterima maupun di antara jawaban yang tidak diterima. Selisih C-Acc+Vote terhadap C-Acc mencerminkan pengaruh tambahan skor suara.
 
+\subsection{Pemilihan Model Generatif}
+\label{subsec:pemilihan-model-generatif}
+
+Penelitian ini menggunakan GPT-4o mini (\texttt{gpt-4o-mini}) sebagai model pembangkit jawaban pada seluruh konfigurasi. Model yang dirilis OpenAI pada 18 Juli 2024 ini dipilih dengan mempertimbangkan biaya inferensi dan kemampuan pemrograman. OpenAI melaporkan skor HumanEval sebesar 87,2\% \autocite{OpenAI2024GPT4oMiniRelease}.
+
+GPT-4o mini memiliki jendela konteks 128.000 token, batas keluaran 16.384 token per permintaan, dan batas pengetahuan Oktober 2023 \autocite{OpenAIGPT4oMiniAPIDocs}. Model menggunakan tokenisasi \texttt{o200k\_base} \autocite{OpenAITiktokenCookbook}. Dimensi internal, jumlah lapisan, jumlah kepala atensi, dan jumlah parameter terlatih tidak dipublikasikan dalam dokumentasi OpenAI \autocite{OpenAI2024GPT4oMiniRelease,OpenAIGPT4oMiniAPIDocs}. Eksperimen menggunakan masukan dan keluaran teks, dengan pengaturan inferensi sebagaimana dijelaskan pada Subbab~\ref{subsec:pengendalian-variabel}.
+
+
 \subsection{Pengendalian Variabel Eksperimen}
 \label{subsec:pengendalian-variabel}
 
@@ -830,6 +838,27 @@ Pemilihan model penilai dilakukan berdasarkan tiga kriteria berikut.
 \subsubsection{Pemilihan Model Penilai.}
 
 Berdasarkan kriteria yang telah ditetapkan, penelitian ini memilih tiga model penilai, yaitu Llama-3.3-70B-Instruct, DeepSeek-V3.2, dan Qwen3-235B-A22B-Instruct-2507. Ketiga model berasal dari keluarga model yang berbeda satu sama lain dan berbeda dengan model generatif \texttt{gpt-4o-mini} yang digunakan pada seluruh konfigurasi eksperimen.
+Panel penilai terdiri atas Llama-3.3-70B-Instruct \autocite{Meta2024Llama33ModelCard,MetaLlama33ArchitectureConfig}, DeepSeek-V3.2 \autocite{DeepSeek2026V32ModelCard,DeepSeek2025V32ArchitectureConfig}, dan Qwen3-235B-A22B-Instruct-2507 \autocite{Qwen2025Instruct2507ModelCard,Qwen2025Instruct2507ArchitectureConfig}. Spesifikasi ketiga model dirangkum pada Tabel~\ref{tab:spesifikasi-model-penilai}.
+
+\begin{table}[!htbp]
+\centering
+\small
+\caption{Spesifikasi model penilai.}
+\label{tab:spesifikasi-model-penilai}
+\begin{tabularx}{\textwidth}{|X|c|c|c|}
+\hline
+\textbf{Spesifikasi} & \textbf{Llama 3.3} & \textbf{DeepSeek-V3.2} & \textbf{Qwen3} \\
+\hline
+Arsitektur & Padat & MoE & MoE \\
+Parameter total & 70 miliar & 671 miliar & 235 miliar \\
+Parameter aktif per token (MoE) & --- & 37 miliar & 22 miliar \\
+Dimensi internal (\emph{hidden size}) & 8.192 & 7.168 & 4.096 \\
+Jumlah lapisan & 80 & 61 & 94 \\
+Jumlah kepala kueri & 64 & 128 & 64 \\
+Jendela konteks (token) & 128K & 128K & 262.144 \\
+\hline
+\end{tabularx}
+\end{table}
 
 Dasar pemilihan masing-masing model dijelaskan sebagai berikut.
 

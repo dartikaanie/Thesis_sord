@@ -60,15 +60,18 @@ Dengan demikian, keterbatasan pengetahuan parametrik dan mekanisme pembangkitan 
 
 \subsubsection{Definisi dan Jenis Halusinasi}
 
-Halusinasi merupakan fenomena ketika LLM menghasilkan informasi yang tidak sesuai dengan fakta atau menyimpang dari konteks masukan \autocite{Ji2023,Huang2025}. \textcite{Huang2025} membedakan halusinasi menjadi dua jenis, yaitu:
+Halusinasi merupakan fenomena ketika LLM menghasilkan informasi yang bertentangan dengan fakta, tidak memiliki dasar pendukung, atau menyimpang dari konteks masukan \autocite{Ji2023,Huang2025}. \textcite{Huang2025} membedakan halusinasi menjadi dua jenis, yaitu:
 
 \begin{enumerate}
-    \item Halusinasi faktualitas (\emph{factuality hallucination}), yaitu keluaran yang tidak sesuai dengan fakta yang dapat diverifikasi. 
-
-    \item Halusinasi kesetiaan (\emph{faithfulness hallucination}), yaitu keluaran yang tidak sesuai dengan instruksi, konteks masukan, atau bagian jawaban sebelumnya. 
+    \item Halusinasi faktualitas (\emph{factuality hallucination}), yaitu keluaran yang bertentangan dengan fakta atau memuat klaim yang tidak dapat diverifikasi.
+    \item Halusinasi kesetiaan (\emph{faithfulness hallucination}), yaitu keluaran yang tidak konsisten dengan instruksi, konteks masukan, atau bagian jawaban sebelumnya.
 \end{enumerate}
 
-Kedua jenis halusinasi tersebut memiliki fokus yang berbeda. Jawaban yang sesuai dengan sumber informasi dapat dinilai setia terhadap konteks, tetapi salah secara faktual. Pembedaan ini digunakan kembali pada Subbab~\ref{sec:evaluasi}.
+Halusinasi dan kesalahan (\emph{error}) merupakan konsep yang berkaitan, tetapi tidak identik. \textcite{Atakishiyev2027} memandang halusinasi sebagai bentuk kesalahan dalam proses prediksi dan penalaran LLM. Namun, \textcite{Waqas2026} membedakan halusinasi sebagai karakteristik proses pembangkitan informasi, sedangkan kesalahan faktual (\emph{factual error}) merupakan ketidaksesuaian suatu klaim terhadap fakta yang dapat diverifikasi. Sejalan dengan hal tersebut, \textcite{Huang2025} mengategorikan kesalahan entitas (\emph{entity-error}) dan kesalahan hubungan antarentitas (\emph{relation-error}) sebagai bentuk halusinasi faktualitas.
+
+Dengan demikian, halusinasi dapat dipandang sebagai salah satu bentuk kesalahan keluaran LLM, tetapi tidak semua kesalahan merupakan halusinasi. Dalam domain pemrograman, kesalahan sintaks atau ketidaklengkapan jawaban belum tentu merupakan halusinasi, sedangkan penyebutan fungsi pemrograman yang sebenarnya tidak tersedia merupakan contoh halusinasi faktualitas.
+
+Faktualitas dan kesetiaan terhadap konteks merupakan dua aspek yang berbeda. Jawaban dapat setia terhadap konteks, tetapi salah secara faktual apabila sumber informasi yang digunakan mengandung kesalahan. Penelitian ini berfokus pada pengurangan halusinasi faktualitas, bukan seluruh bentuk kesalahan keluaran LLM, sedangkan kesetiaan terhadap konteks dievaluasi secara terpisah.
 
 \subsubsection{Penyebab Halusinasi}
 \label{sec:penyebab-halusinasi}
