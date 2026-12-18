@@ -1,0 +1,44 @@
+\cleardoublepage
+\phantomsection
+\addcontentsline{toc}{chapter}{ABSTRACT}
+
+\begin{otherlanguage}{english}
+\begin{spacing}{1.0}
+
+\begin{center}
+    {\fontsize{14}{14}\selectfont\bfseries\itshape ABSTRACT\par}
+
+    \vspace{1\baselineskip}
+
+    {\fontsize{14}{14}\selectfont\bfseries\itshape
+    DEVELOPMENT OF GRAPHRAG WITH USER FEEDBACK-BASED KNOWLEDGE GRAPH WEIGHTING TO REDUCE HALLUCINATIONS IN LLMS\par}
+
+    \vspace{1\baselineskip}
+
+    {\fontsize{12}{12}\selectfont
+    \textit{By}\\
+    Dartika Anie Marian\\
+    NIM: 23524319\\
+    \textit{(Master's Program in Informatics)}\par}
+\end{center}
+
+\vspace{3\baselineskip}
+
+\begingroup
+\fontsize{12}{12}\selectfont
+\itshape
+\mdseries
+
+\noindent
+Large Language Models (LLMs) are prone to generating hallucinations. Retrieval-Augmented Generation (RAG) and Graph-based RAG (GraphRAG) can mitigate this problem, but they do not always consider source reliability indicators derived from user feedback. Using the Design Science Research Methodology (DSRM), this study develops a knowledge graph weighting mechanism based on accepted answer status and vote scores, integrated with semantic similarity in GraphRAG context ranking. The evaluation was conducted on 384 Stack Overflow test questions using GPT-4o-mini as the answer generation model and a panel of three LLMs as judges. Five configurations were evaluated: standalone LLM (A), vector-based RAG (B-Vec), weighted RAG without graph-based retrieval (B-Acc), GraphRAG weighted by accepted answer status (C-Acc), and GraphRAG weighted by accepted answer status and vote scores (C-Acc+Vote). Unweighted GraphRAG (C-0) retrieved contexts identical to those of B-Vec and was therefore not evaluated at the answer level. The Hallucination Rate (HR), excluding abstentions, for the five configurations was 25.8\%, 24.8\%, 19.4\%, 18.8\%, and 17.0\%, respectively. The absolute HR difference between B-Vec and B-Acc was 5.4\%, while the difference between B-Acc and C-Acc was 0.6\%. The modified weighting scheme in C-Acc+Vote resulted in an HR difference of 1.8\% compared with C-Acc, although the direction of the difference was inconsistent across judges. When abstentions were considered failures, C-Acc+Vote achieved the lowest failure rate among context-based configurations (31.3\%), but remained higher than the standalone LLM (25.8\%). The reduction in HR for C-Acc and C-Acc+Vote compared with B-Vec was accompanied by a decrease in context relevance scores from 0.342 to 0.317 and 0.322, respectively, as well as a decrease in answer faithfulness to the retrieved contexts. These findings indicate that a reduction in hallucination rate is not necessarily accompanied by an improvement in context relevance. Relevance and source reliability are distinct aspects that need to be considered in context retrieval. The evaluation results are descriptive. The contribution of this study is a user feedback-based knowledge graph weighting mechanism for GraphRAG context retrieval. The case study results indicate the potential of incorporating user feedback, particularly in context ranking, to reduce hallucinations in knowledge domains that provide source reliability indicators.
+
+\par
+\endgroup
+
+\vspace{2\baselineskip}
+
+\noindent
+Keywords: LLM hallucination, GraphRAG, user feedback, knowledge graph, weighting, context relevance, source reliability.
+
+\end{spacing}
+\end{otherlanguage}

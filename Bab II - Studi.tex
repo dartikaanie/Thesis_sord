@@ -48,9 +48,7 @@ Proses pembangkitan jawaban pada LLM terdiri atas dua tahap, yaitu \emph{prefill
 
 \subsubsection{Pengetahuan Parametrik LLM}
 \label{sec:pengetahuan-parametrik-llm}
-Pengetahuan yang diperoleh LLM selama pelatihan tersimpan secara implisit dalam parameter model dan disebut pengetahuan parametrik. \textcite{Geva2021} menunjukkan bahwa FFN pada model Transformer yang diteliti dapat berperan sebagai memori \emph{key--value}, yang menghubungkan pola masukan dengan informasi yang telah dipelajari.
-
-Pengetahuan parametrik bergantung pada cakupan dan kualitas data pelatihan. Model cenderung lebih akurat dalam menjawab pertanyaan mengenai informasi yang sering muncul dalam data pelatihan \autocite{Kandpal2023}. Sebaliknya, informasi yang jarang muncul atau belum tersedia saat pelatihan dapat menyebabkan model menghasilkan jawaban yang keliru. Pengetahuan parametrik juga tidak menyediakan rujukan eksplisit terhadap sumber informasi yang digunakan \autocite{Lewis2020,Huang2025}.
+Pengetahuan yang diperoleh LLM selama pelatihan tersimpan secara implisit dalam parameter model dan disebut pengetahuan parametrik. Pengetahuan parametrik bergantung pada cakupan dan kualitas data pelatihan. Model cenderung lebih akurat dalam menjawab pertanyaan mengenai informasi yang sering muncul dalam data pelatihan \autocite{Kandpal2023}. Sebaliknya, informasi yang jarang muncul atau belum tersedia saat pelatihan dapat menyebabkan model menghasilkan jawaban yang keliru. Pengetahuan parametrik juga tidak menyediakan rujukan eksplisit terhadap sumber informasi yang digunakan \autocite{Lewis2020,Huang2025}.
 
 Dengan demikian, keterbatasan pengetahuan parametrik dan mekanisme pembangkitan jawaban berdasarkan prediksi token menyebabkan kebenaran informasi yang dihasilkan LLM tidak selalu terjamin.
 
@@ -70,8 +68,6 @@ Halusinasi merupakan fenomena ketika LLM menghasilkan informasi yang bertentanga
 Halusinasi dan kesalahan (\emph{error}) merupakan konsep yang berkaitan, tetapi tidak identik. \textcite{Atakishiyev2027} memandang halusinasi sebagai bentuk kesalahan dalam proses prediksi dan penalaran LLM. Namun, \textcite{Waqas2026} membedakan halusinasi sebagai karakteristik proses pembangkitan informasi, sedangkan kesalahan faktual (\emph{factual error}) merupakan ketidaksesuaian suatu klaim terhadap fakta yang dapat diverifikasi. Sejalan dengan hal tersebut, \textcite{Huang2025} mengategorikan kesalahan entitas (\emph{entity-error}) dan kesalahan hubungan antarentitas (\emph{relation-error}) sebagai bentuk halusinasi faktual.
 
 Dengan demikian, halusinasi dapat dipandang sebagai salah satu bentuk kesalahan keluaran LLM, tetapi tidak semua kesalahan merupakan halusinasi. Dalam domain pemrograman, kesalahan sintaks atau ketidaklengkapan jawaban belum tentu merupakan halusinasi, sedangkan penyebutan fungsi pemrograman yang sebenarnya tidak tersedia merupakan contoh halusinasi faktual.
-
-Kebenaran faktual dan kesetiaan terhadap konteks merupakan dua aspek yang berbeda. Jawaban dapat setia terhadap konteks, tetapi salah secara faktual apabila sumber pengetahuan yang digunakan mengandung kesalahan. Penelitian ini berfokus pada pengurangan halusinasi faktual, bukan seluruh bentuk kesalahan keluaran LLM. Kesetiaan jawaban terhadap konteks dievaluasi secara terpisah sebagai metrik pendukung.
 
 \subsubsection{Penyebab Halusinasi}
 \label{sec:penyebab-halusinasi}
@@ -175,14 +171,6 @@ RAG menggabungkan pengambilan informasi dengan pembangkitan jawaban oleh LLM \au
     \item Pembangkitan jawaban (\emph{generation}). Konteks yang diambil disertakan dalam \emph{prompt} bersama pertanyaan, kemudian LLM membangkitkan jawaban berdasarkan konteks tersebut.
 \end{enumerate}
 
-\textcite{Kamalipour2026} merinci alur tersebut menjadi empat tahap, yaitu pengindeksan, pengambilan informasi, fusi, dan pembangkitan jawaban, sebagaimana ditunjukkan pada Gambar~\ref{fig:taksonomi-rag}. Tahap fusi mengolah hasil pengambilan informasi sebelum diberikan kepada LLM, misalnya melalui penyaringan dan pemeringkatan ulang.
-
-\begin{figure}[!htbp]
-  \centering
-  \includegraphics[width=0.85\textwidth]{images/kamalipour_rag_taxonomy.png}
-  \caption{Taksonomi arsitektur RAG. Diadaptasi dari \textcite{Kamalipour2026}.}
-  \label{fig:taksonomi-rag}
-\end{figure}
 
 \subsection{Pencarian Vektor, Pemeringkatan Ulang, dan Fusi Skor}
 
@@ -221,7 +209,10 @@ GraphRAG merupakan pendekatan RAG yang memanfaatkan struktur graf pada tahap pen
   \label{fig:graphrag-pipeline}
 \end{figure}
 
+Tabel~\ref{tab:rag_vs_graphrag} membandingkan pencarian vektor dengan pengambilan konteks berbasis graf.
+
 \input{tables/rag_vs_graphrag}
+
 
 \subsection{Pengambilan Konteks Hibrida dan Penelusuran \emph{Multi-hop}}
 
@@ -325,7 +316,7 @@ Tanya jawab pemrograman \\
 \end{tabularx}
 \end{table}
 
-Tabel~\ref{tab:matriks-sota} merangkum pendekatan, temuan utama, dan perbedaan penelitian terdahulu dengan penelitian ini. Perbedaan domain, metrik, dan metode evaluasi membatasi perbandingan langsung hasil kuantitatif.
+Tabel~\ref{tab:matriks-sota} merangkum hasil penelitian terdahulu yang melandasi rancangan dan menunjukkan posisi penelitian ini. Perbedaan domain dan metrik membatasi perbandingan angka secara langsung.
 
 \begin{table}[!htbp]
     \centering
@@ -380,6 +371,7 @@ Tabel~\ref{tab:matriks-sota} merangkum pendekatan, temuan utama, dan perbedaan p
     \end{tabularx}
 \end{table}
 
+
 % =========================================================
 \section{Penilaian Pengguna pada Platform Tanya Jawab}
 \label{sec:penilaian-pengguna}
@@ -414,41 +406,8 @@ Penelitian ini menggunakan \emph{Stack Overflow Recommendations Dataset} (SORD) 
 
 \subsection{Laju Halusinasi dan Metrik Pendukung}
 
-Laju halusinasi (\emph{hallucination rate}, HR) digunakan sebagai metrik utama untuk mengukur proporsi jawaban yang mengandung halusinasi. Penelitian ini berfokus pada halusinasi faktual, yaitu keluaran LLM yang mengandung klaim faktual yang keliru. Relevansi konteks dianalisis untuk mengetahui keterkaitannya dengan perubahan laju halusinasi. Evaluasi juga mencakup metrik pendukung yang digunakan dalam penelitian terkait RAG \autocite{Kamalipour2026}. Tabel~\ref{tab:metrik-literatur} merangkum metrik evaluasi yang digunakan dalam penelitian ini.
+Laju halusinasi (\emph{hallucination rate}, HR) menjadi metrik utama. Laju kegagalan (\emph{failure rate}, FR) melengkapi interpretasi dengan memperhitungkan jawaban yang berhalusinasi dan penolakan menjawab. Relevansi konteks digunakan untuk menilai kecocokan bukti terhadap pertanyaan, sementara kesetiaan terhadap konteks dan dukungan kutipan menilai hubungan klaim dengan sumbernya. Definisi operasional, skala, dan cakupan setiap metrik tersedia pada Tabel~\ref{tab:tab-metrik-evaluasi}.
 
-\begin{table}[!htbp]
-    \centering
-    \caption{Metrik evaluasi penelitian}
-    \label{tab:metrik-literatur}
-    \small
-    \renewcommand{\arraystretch}{1.2}
-    \begin{tabularx}{\linewidth}{|p{4.2cm}|X|}
-        \hline
-        \textbf{Metrik} & \textbf{Keterangan} \\
-        \hline
-        Laju halusinasi (\emph{hallucination rate}) &
-        Proporsi jawaban yang mengandung halusinasi faktual di antara jawaban yang diberikan. \\
-        \hline
-        Laju kegagalan (\emph{failure rate}) &
-        Proporsi pertanyaan yang menghasilkan halusinasi atau penolakan menjawab. \\
-        \hline
-        Laju penolakan menjawab (\emph{abstention rate}) &
-        Proporsi pertanyaan yang ditolak dijawab oleh LLM. \\
-        \hline
-        Relevansi konteks (\emph{context relevance}) &
-        Tingkat kesesuaian konteks yang diambil terhadap pertanyaan. \\
-        \hline
-        Relevansi jawaban (\emph{answer relevance}) &
-        Tingkat kesesuaian jawaban terhadap pertanyaan. \\
-        \hline
-        Kesetiaan jawaban terhadap konteks (\emph{faithfulness}) &
-        Tingkat keterdukungan jawaban oleh konteks yang diberikan. \\
-        \hline
-        Dukungan kutipan (\emph{citation support}) &
-        Tingkat keterdukungan klaim oleh sumber yang dikutip. \\
-        \hline
-    \end{tabularx}
-\end{table}
 
 \subsection{Pelaporan Penolakan Menjawab}
 \label{sec:abstain}
@@ -568,7 +527,7 @@ Berdasarkan telaah literatur yang telah dilakukan, diperoleh empat temuan utama 
 
     \item RAG dan GraphRAG dapat mengurangi keterbatasan pengetahuan LLM melalui penyediaan konteks eksternal. GraphRAG memungkinkan pemanfaatan hubungan antarinformasi dalam pengambilan konteks, tetapi relevansi dan keterhubungan informasi belum menjamin keandalan sumber pengetahuan (Subbab~\ref{sec:rag} dan~\ref{sec:graphrag}).
 
-    \item Penelitian terdahulu telah mempertimbangkan keandalan sumber melalui pembobotan berdasarkan karakteristik dokumen, tingkat keyakinan informasi, indikator komputasional, dan umpan balik manusia yang disimulasikan (Tabel~\ref{tab:penelitian-bobot}).
+    \item Penelitian terdahulu telah mempertimbangkan keandalan sumber melalui pembobotan berdasarkan karakteristik dokumen, tingkat keyakinan informasi, indikator komputasional, dan umpan balik manusia yang disimulasikan.
 
     \item Platform tanya jawab menyediakan penilaian pengguna yang dapat dimanfaatkan sebagai indikator keandalan sumber pengetahuan. Namun, penelitian yang ditinjau masih memanfaatkan penilaian pengguna sebagai atribut graf atau kriteria pemilihan data, bukan sebagai dasar pembobotan graf dalam pengambilan konteks GraphRAG.
 \end{enumerate}
@@ -582,6 +541,7 @@ Berdasarkan sintesis tersebut, penelitian yang ditinjau belum mengintegrasikan p
 
 Berdasarkan kesenjangan penelitian yang telah diidentifikasi, penelitian ini mengembangkan mekanisme pembobotan graf pengetahuan berbasis penilaian pengguna yang diintegrasikan ke dalam proses pengambilan konteks GraphRAG. Penanda jawaban yang diterima dan skor suara digunakan sebagai indikator keandalan sumber pengetahuan untuk membentuk bobot yang dimanfaatkan dalam penelusuran graf dan pemeringkatan kandidat konteks.
 
-Penelitian ini membandingkan tiga kondisi eksperimen, yaitu LLM murni, RAG, dan GraphRAG, dengan variasi pembobotan berbasis penilaian pengguna. Perbandingan dilakukan untuk menganalisis perbedaan laju halusinasi, pengaruh penambahan skor suara, serta perubahan laju halusinasi dalam kaitannya dengan perubahan relevansi konteks.
+Perbandingan meliputi LLM murni, RAG vektor, dan GraphRAG dengan variasi bobot. Analisis berfokus pada HR, perubahan skema bobot yang melibatkan skor suara, serta relevansi konteks. Rancangannya disajikan pada Bab~\ref{chap:analisis-desain}.
+
 
 Rancangan mekanisme pembobotan, konfigurasi eksperimen, dan prosedur evaluasi dijelaskan pada Bab~\ref{chap:analisis-desain}.

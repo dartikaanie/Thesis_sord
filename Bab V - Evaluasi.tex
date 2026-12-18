@@ -6,7 +6,6 @@
 \label{chap:evaluasi}
 
 Bab ini menyajikan hasil evaluasi terhadap 384 pertanyaan uji berdasarkan rancangan pada Bab~\ref{chap:analisis-desain} dan implementasi pada Bab~\ref{chap:implementasi}. Evaluasi jawaban dilakukan pada A, B-Vec, B-Acc, C-Acc, dan C-Acc+Vote. C-0 menghasilkan konteks identik dengan B-Vec pada seluruh pertanyaan uji sehingga pembangkitan dan evaluasi jawabannya tidak dilakukan. Hasil penilaian menggunakan keputusan panel sebagaimana dirancang pada Bab~\ref{chap:analisis-desain}. Selisih antarpersentase dinyatakan dalam persen (\%). Seluruh perbandingan bersifat deskriptif.
-
 %============================================================
 \section{Hasil Pelaksanaan dan Verifikasi Kontrol}
 \label{sec:hasil-pelaksanaan}
@@ -29,7 +28,7 @@ Sebelum membandingkan jawaban, pelaksanaan diperiksa terhadap kontrol yang diran
 
 Perbedaan konteks antarkonfigurasi pada sampel uji dirangkum pada Tabel~\ref{tab:konteks-identik}. Konteks C-Acc berbeda dari B-Vec pada hampir semua pertanyaan (hanya 30 dari 384 identik). Kumpulan kandidat GraphRAG berbobot lebih luas, rata-rata 17,4 kandidat per pertanyaan dari penelusuran graf, sedangkan B-Acc menggunakan sepuluh jawaban teratas pencarian vektor dan B-Vec lima jawaban teratas (Subbab~\ref{subsec:analisis-graf} dan \ref{subsec:analisis-eksploratif}). Bobot $\alpha=0{,}25$ pada rumus skor akhir memberi keunggulan pada jawaban yang diterima, sehingga jawaban yang diterima yang dibawa graf dari pertanyaan \emph{seed} dapat menggantikan jawaban yang lebih mirip. C-Acc dan C-Acc+Vote memiliki himpunan konteks identik pada 240 pertanyaan, dengan kumpulan kandidat yang identik pada 378 pertanyaan.
 
-\begin{table}[!htbp]
+\begin{table}[H]
 \centering
 \small
 \caption{Jumlah pertanyaan (dari 384) yang himpunan konteks akhirnya identik antara dua konfigurasi.}
@@ -91,7 +90,7 @@ C-Acc+Vote & 54 & \textbf{17,0} & 66 & 17,2 & 31,3 \\
 \vspace{4pt}
 \parbox{\textwidth}{\raggedright\footnotesize
 \textit{Catatan:} $n=384$ pertanyaan per konfigurasi, 
-berdasarkan label panel. C-0 tidak dievaluasi karena identitas, urutan, dan isi konteks terpilih identik dengan B-Vec pada seluruh 384 pertanyaan uji.\par
+berdasarkan label panel. Pembangkitan dan penilaian jawaban pada C-0 tidak dilakukan karena identitas, urutan, dan isi konteks terpilih identik dengan B-Vec pada seluruh 384 pertanyaan uji.\par
 HR: \emph{Hallucination rate}, tidak mencakup 
 \texttt{ABSTAIN} dalam penyebut.\par
 FR: \emph{Failure rate}, mencakup halusinasi 
@@ -102,7 +101,8 @@ dan \texttt{ABSTAIN} sebagai kegagalan.
 \begin{figure}[!htbp]
 \centering
 \includegraphics[width=\textwidth]{images/bab5_hasil_halusinasi.png}
-\caption{\emph{Hallucination rate} per konfigurasi pada sampel uji: (a) HR, dengan \texttt{ABSTAIN} dikeluarkan dari penyebut, (b) FR, dengan \texttt{ABSTAIN} dihitung sebagai kegagalan.}
+\caption{Laju halusinasi dan laju kegagalan pada sampel uji. Panel (a) menampilkan HR dengan \texttt{ABSTAIN} dikeluarkan dari penyebut. Panel (b) menampilkan FR dengan \texttt{ABSTAIN} dihitung sebagai kegagalan.}
+
 \label{fig:hasil-halusinasi}
 \end{figure}
 
@@ -121,7 +121,7 @@ Gambar~\ref{fig:komposisi-label} memperlihatkan komposisi 384 jawaban per konfig
 
 Pola penurunan sejalan dengan keandalan sumber konteks, yaitu seberapa besar bagian konteks yang berasal dari jawaban yang dinilai andal oleh pengguna, terutama jawaban berstatus diterima. Proporsi jawaban yang diterima dalam konteks meningkat dari 38,1\% pada B-Vec menjadi 56,6\% pada B-Acc dan 77,9\% pada C-Acc (Tabel~\ref{tab:profil-retrieval}). Pada saat yang sama, laju halusinasi menurun dari 24,8\% menjadi 19,4\% dan 18,8\%. Kedua hal ini berjalan bersama, tetapi hubungan sebabnya belum terisolasi (Subbab~\ref{subsec:hasil-retrieval}).
 
-Hasil pengukuran latensi disajikan pada Lampiran~\ref{lamp:hasil-lengkap}. Latensi mencakup waktu pengambilan konteks dan pembangkitan jawaban. Pengukuran tidak mengendalikan kondisi jaringan maupun status \emph{cache}, sehingga tidak digunakan untuk menyimpulkan keunggulan efisiensi antarkonfigurasi.
+Rincian hasil pengukuran latensi pengambilan konteks dan latensi total disajikan pada Lampiran~\ref{sec:lamp-b-latensi}.
 
 \subsection{Kategori Halusinasi}
 \label{subsec:hasil-keparahan}
@@ -166,7 +166,7 @@ Dengan empat kelas label (faktual, halusinasi sebagian, halusinasi penuh, dan \t
 
 Hasil penilaian ulang mendukung arah temuan utama. Pada tingkat panel, B-Acc, C-Acc, dan C-Acc+Vote memiliki HR lebih rendah daripada B-Vec dan A pada ketiga kali penilaian. Arah terhadap B-Vec juga tetap sama pada 265 pertanyaan yang tidak berlabel \texttt{ABSTAIN} di seluruh konfigurasi dan penilaian, sehingga arah tersebut tidak hanya berasal dari perbedaan jumlah \texttt{ABSTAIN}.
 
-Selain pengulangan, arah selisih juga diperiksa untuk setiap penilai. Pada penilaian utama, ketiga penilai searah dengan panel untuk B-Acc, C-Acc, dan C-Acc+Vote terhadap B-Vec, tetapi tidak untuk A terhadap B-Vec maupun untuk perbandingan antarkonfigurasi berbobot (Lampiran~\ref{sec:lamp-b-judge}).
+Selain pengulangan, arah selisih juga diperiksa untuk setiap penilai. Pada penilaian utama, ketiga penilai searah dengan panel untuk B-Acc, C-Acc, dan C-Acc+Vote terhadap B-Vec, tetapi tidak untuk A terhadap B-Vec maupun untuk perbandingan antarkonfigurasi berbobot (Lampiran~\ref{sec:lamp-b-judge}). Distribusi label halusinasi penuh, halusinasi sebagian, dan \texttt{ABSTAIN} untuk tiap penilai disajikan pada Tabel~\ref{tab:lamp-label-judge} di Subbab~\ref{sec:lamp-b-label}.
 
 \subsection{Himpunan Pertanyaan Bersama}
 \label{subsec:hasil-himpunan-s}
@@ -207,10 +207,7 @@ RQ2 (H1) & C-Acc+Vote terhadap A & $-8{,}8$ & $-4{,}0$ \\
 \hline
 RQ2 (H1) & C-Acc+Vote terhadap B-Vec & $-7{,}8$ & $-7{,}3$ \\
 \hline
-RQ2 & B-Acc terhadap B-Vec & $-5{,}4$ & $-4{,}4$ \\
-\hline
-RQ2 & C-Acc terhadap B-Vec & $-5{,}9$ & $-5{,}1$ \\
-\hline
+RQ2 & B-Acc terhadap B-Vec & $-5{,}4$ & $-4{,}4$ \\\hline
 RQ2 & C-Acc terhadap B-Acc & $-0{,}6$ & $-0{,}7$ \\
 \hline
 RQ3 & C-Acc+Vote terhadap C-Acc & $-1{,}8$ & $-2{,}2$ \\
@@ -251,7 +248,7 @@ C-Acc terhadap B-Vec & $-5{,}9$ & $-2{,}3$ & $-6{,}9$ & $-5{,}1$ \\
 \label{sec:hasil-pendukung}
 %============================================================
 
-Metrik pendukung terdiri atas evaluasi kesetiaan jawaban terhadap konteks, dukungan kutipan, relevansi konteks, dan relevansi jawaban. Kesetiaan jawaban terhadap konteks, dukungan kutipan, dan relevansi konteks hanya berlaku untuk konfigurasi berkonteks (B-Vec, B-Acc, C-Acc, dan C-Acc+Vote), sedangkan relevansi jawaban juga dihitung untuk A. Tabel~\ref{tab:tradeoff} merangkum kesetiaan jawaban terhadap konteks, dukungan kutipan, relevansi konteks pada keempat konfigurasi berkonteks, sedangkan relevansi jawaban disajikan pada Gambar~\ref{fig:relevansi}. \emph{Prompt} penilaian yang digunakan untuk seluruh metrik ada pada Lampiran~\ref{lamp:prompt-judge}.
+Metrik pendukung terdiri atas evaluasi kesetiaan jawaban terhadap konteks, dukungan kutipan, relevansi konteks, dan relevansi jawaban. Kesetiaan jawaban terhadap konteks, dukungan kutipan, dan relevansi konteks hanya berlaku untuk konfigurasi berkonteks (B-Vec, B-Acc, C-Acc, dan C-Acc+Vote), sedangkan relevansi jawaban juga dihitung untuk A. Tabel~\ref{tab:tradeoff} merangkum kesetiaan jawaban terhadap konteks, dukungan kutipan, relevansi konteks pada keempat konfigurasi berkonteks, sedangkan relevansi jawaban disajikan pada Gambar~\ref{fig:relevansi}. \emph{Prompt} penilaian yang digunakan untuk seluruh metrik disajikan pada Lampiran~\ref{lamp:prompt-judge}. Rincian hasil metrik pendukung per penilai dan statistik klaim disajikan pada Lampiran~\ref{lamp:hasil-lengkap}.
 
 
 
@@ -264,7 +261,7 @@ Dukungan kutipan (\emph{Citation Support}) adalah proporsi klaim berkutipan yang
 
 Penurunan kesetiaan jawaban terhadap konteks menunjukkan bahwa proporsi klaim yang didukung konteks lebih kecil pada konfigurasi berbobot. Relevansi konteks juga lebih rendah (Subbab~\ref{subsec:hasil-retrieval}). Klaim yang tidak didukung konteks tidak selalu salah secara faktual, karena halusinasi ditentukan dari label \texttt{CONTRADICTED} atau \texttt{FABRICATED}. Adapun dukungan kutipan tetap sekitar 90\% karena metrik tersebut hanya menilai dukungan terhadap klaim yang menyertakan kutipan.
 
-Hasil pemeriksaan keterlacakan kutipan disajikan pada Lampiran~\ref{lamp:hasil-lengkap}. Pemeriksaan ini merupakan informasi pendukung implementasi, bukan kriteria keberhasilan penelitian.
+Hasil pemeriksaan keterlacakan kutipan disajikan pada Lampiran~\ref{sec:lamp-keterlacakan-kutipan}. Pemeriksaan ini merupakan informasi pendukung implementasi, bukan kriteria keberhasilan penelitian.
 
 \subsection{Relevansi Konteks dan Komposisi Konteks}
 \label{subsec:hasil-retrieval}
@@ -354,7 +351,7 @@ B-Vec dan B-Acc menggunakan kandidat pencarian vektor yang sama, tetapi B-Acc me
 \subsection{Pengaruh Mekanisme Berbasis Graf}
 \label{subsec:analisis-graf}
 
-Penambahan mekanisme berbasis graf pada C-Acc menghasilkan konteks yang berbeda dari B-Acc pada 269 dari 384 pertanyaan. Namun, laju halusinasi keduanya hampir sama, yaitu 18,8\% pada C-Acc dan 19,4\% pada B-Acc, dengan selisih hanya 0,6\%. Berdasarkan Tabel~\ref{tab:profil-retrieval}, sebanyak 95,5\% konteks akhir C-Acc berasal dari pencarian awal atau penelusuran satu \emph{hop}, sedangkan penelusuran dua \emph{hop} dan \emph{semantic expansion} masing-masing hanya menyumbang 2,5\% dan 2,0\%.
+Penambahan mekanisme berbasis graf pada C-Acc menghasilkan konteks yang berbeda dari B-Acc pada 269 dari 384 pertanyaan. Namun, laju halusinasi keduanya hampir sama, yaitu 18,8\% pada C-Acc dan 19,4\% pada B-Acc, dengan selisih hanya 0,6\%. Berdasarkan Tabel~\ref{tab:profil-retrieval}, sebanyak 95,5\% konteks akhir C-Acc berasal dari pencarian awal atau penelusuran satu \emph{hop}, sedangkan penelusuran dua \emph{hop} dan ekspansi semantik masing-masing hanya menyumbang 2,5\% dan 2,0\%.
 
 Gambar~\ref{fig:kolam-graf} menunjukkan distribusi kandidat hasil penelusuran graf yang digunakan oleh C-Acc dan C-Acc+Vote. Rata-rata terdapat 17,4 kandidat per pertanyaan setelah pembatasan penelusuran. Sebelum pembatasan, rata-rata ditemukan 4,5 kandidat satu \emph{hop} dan 13,2 kandidat dua \emph{hop}. Pembatasan maksimal 50 kandidat dua \emph{hop} mengurangi jumlah kandidat pada 8 pertanyaan dengan mengeluarkan kandidat berbobot sisi terendah.
 
@@ -380,25 +377,8 @@ C-Acc dan C-Acc+Vote memiliki konteks identik pada 240 dari 384 pertanyaan dan k
 \subsection{Analisis Eksploratif: Join dan Dua \emph{Hop} tanpa \emph{Expansion}}
 \label{subsec:analisis-eksploratif}
 
-Dua konfigurasi tambahan dijalankan untuk melihat peran struktur. \textbf{Join} adalah konfigurasi tanpa graf: kumpulan kandidat B (sepuluh jawaban teratas dari pencarian vektor) ditambah seluruh jawaban dari pertanyaan \emph{anchor}, yang dibaca dari tabel jawaban dan tabel pertanyaan melalui penggabungan \texttt{ParentId = Id}. Hasilnya diurutkan ulang dengan rumus yang sama dengan C ($0{,}75\cdot\mathrm{sim}_{\mathrm{norm}} + 0{,}25\cdot w$, $w=1$ untuk jawaban yang diterima dan $0$ untuk lainnya). 2-\emph{hop} tanpa \emph{expansion} adalah konfigurasi graf dengan penelusuran satu dan dua \emph{hop} tanpa \emph{semantic expansion}, dengan bobot dan pemeringkatan yang sama. Jawaban untuk pertanyaan yang konteksnya identik dengan konfigurasi lain digunakan ulang. Hanya 85 pertanyaan (Join) dan 51 pertanyaan (2-\emph{hop}) yang konteksnya baru dan dijawab ulang.
+Analisis eksploratif mencakup Join dan penelusuran dua \emph{hop} tanpa ekspansi semantik. HR keduanya adalah 21,7\% dan 18,0\%, dengan sebagian jawaban menggunakan ulang hasil dari konfigurasi yang konteksnya identik. Pengaturan dan rincian hasil tersedia pada Tabel~\ref{tab:eksploratif} di Lampiran~\ref{sec:revisi-evaluasi}. Perbandingan ini memberi konteks untuk hasil utama dan belum mengisolasi kontribusi penelusuran dua \emph{hop}.
 
-\begin{table}[!htbp]
-\centering
-\small
-\caption{Konfigurasi eksploratif pada sampel uji (\%, penilaian utama).}
-\label{tab:eksploratif}
-\renewcommand{\arraystretch}{1.2}
-\begin{tabularx}{\textwidth}{|l|*{3}{>{\centering\arraybackslash}X|}}
-\hline
-\textbf{Konfigurasi} & \textbf{HR} & \textbf{FR} & \textbf{Selisih HR terhadap B-Vec} \\
-\hline
-Join & 21,7 & 35,2 & $-3{,}1$ \\
-2-\emph{hop} tanpa \emph{expansion} & 18,0 & 32,3 & $-6{,}8$ \\
-\hline
-\end{tabularx}
-\end{table}
-
-Join lebih rendah daripada B-Vec sebesar 3,1\%, dan 2-\emph{hop} tanpa \emph{expansion} sebesar 6,8\%. Hasil ini tidak digunakan untuk menyimpulkan peran penelusuran dua \emph{hop}, karena perbandingan terhadap B-Vec tidak mengisolasi pengaruhnya. Sebagian besar jawaban juga digunakan ulang dari konfigurasi lain, sehingga hasil ini lebih lemah daripada lima konfigurasi utama. 
 
 %============================================================
 \section{Analisis Kasus}
@@ -692,20 +672,20 @@ Rincian pertanyaan, jawaban acuan, keluaran LLM, hasil penilaian setiap penilai,
 
 RQ1 dijawab melalui rancangan dan implementasi pada Bab~\ref{chap:analisis-desain} dan \ref{chap:implementasi}. Hasil evaluasi berikut menjawab RQ2 hingga RQ4.
 
-\textbf{RQ2 (H1).} Laju halusinasi C-Acc dan C-Acc+Vote lebih rendah daripada A dan B-Vec. Pembobotan tanpa graf pada B-Acc juga menghasilkan laju halusinasi lebih rendah daripada B-Vec sebesar 5,4\%. Selisih C-Acc terhadap B-Acc hanya 0,6\%. C-0 tidak memiliki hasil evaluasi jawaban sehingga kontribusi pembobotan dalam GraphRAG tidak dapat diisolasi melalui perbandingan langsung dengan C-0. Terhadap A, interpretasi hasil bergantung pada perlakuan terhadap \texttt{ABSTAIN}.
+\textbf{RQ2 (H1).} Laju halusinasi C-Acc dan C-Acc+Vote lebih rendah daripada A dan B-Vec pada penilaian utama. Pembobotan tanpa graf pada B-Acc juga menghasilkan laju halusinasi lebih rendah daripada B-Vec sebesar 5,4\%. Selisih C-Acc terhadap B-Acc hanya 0,6\%. C-0 tidak memiliki hasil evaluasi jawaban sehingga kontribusi pembobotan dalam GraphRAG tidak dapat diisolasi melalui perbandingan langsung dengan C-0. Terhadap A, interpretasi hasil bergantung pada perlakuan terhadap \texttt{ABSTAIN}.
 
-\textbf{RQ3.} Perubahan skema pembobotan dengan melibatkan skor suara menghasilkan HR 17,0\% pada C-Acc+Vote dibandingkan 18,8\% pada C-Acc, atau selisih 1,8\%. Arah selisih tidak konsisten antarpenilai. Perbandingan ini juga mencakup perubahan koefisien status jawaban diterima, sehingga pengaruh skor suara secara terpisah belum dapat disimpulkan.
+\textbf{RQ3.} Perubahan skema pembobotan dengan melibatkan skor suara menghasilkan HR 17,0\% pada C-Acc+Vote dibandingkan 18,8\% pada C-Acc, atau selisih 1,8\%. Arah selisih tidak konsisten antarpenilai dan berbalik pada penilaian ulang kedua. Perbandingan ini juga mencakup perubahan koefisien status jawaban diterima, sehingga pengaruh skor suara secara terpisah belum dapat disimpulkan.
 
 \textbf{RQ4.} Dibandingkan B-Vec, C-Acc dan C-Acc+Vote menghasilkan HR lebih rendah, tetapi skor relevansi konteks juga lebih rendah, yaitu 0,317 dan 0,322 dibandingkan 0,342. Penurunan halusinasi tidak selalu disertai peningkatan relevansi konteks. Hasil ini menunjukkan pola deskriptif antarkonfigurasi, bukan hubungan sebab-akibat.
 
-\subsection{Ringkasan Hasil Seluruh Metrik}
+\subsection{Ringkasan Hasil Metrik Evaluasi}
 \label{subsec:tradeoff}
 
-Tabel~\ref{tab:tradeoff} merangkum seluruh metrik per konfigurasi. Tanda -- pada A berarti metrik tidak berlaku karena A tidak menggunakan konteks atau kutipan. C-0 tidak ditampilkan karena konteksnya identik dengan B-Vec pada seluruh pertanyaan uji sehingga pembangkitan dan evaluasi jawabannya tidak dilakukan.
+Tabel~\ref{tab:tradeoff} merangkum metrik utama dan metrik pendukung yang dibahas pada bab ini. Tanda -- pada A berarti metrik tidak berlaku karena A tidak menggunakan konteks atau kutipan. C-0 tidak ditampilkan karena konteksnya identik dengan B-Vec pada seluruh pertanyaan uji sehingga pembangkitan dan evaluasi jawabannya tidak dilakukan.
 
 \begin{table}[!htbp]
 \centering
-\caption{Ringkasan hasil seluruh metrik antarkonfigurasi (\%, kecuali dinyatakan lain).}
+\caption{Ringkasan hasil metrik evaluasi antarkonfigurasi (\%, kecuali dinyatakan lain).}
 \label{tab:tradeoff}
 \renewcommand{\arraystretch}{1.3}
 \setlength{\tabcolsep}{4pt}
@@ -764,7 +744,7 @@ Kontribusi penelitian terletak pada mekanisme pembobotan graf pengetahuan berbas
 %============================================================
 
 \begin{enumerate}
-    \item \textbf{Validitas konstruk.} Seluruh label berasal dari panel \emph{LLM-as-a-Judge} tanpa validasi anotator manusia, sehingga angka halusinasi adalah keluaran panel. Tingkat kelonggaran ketiga penilai sangat berbeda. Label panel adalah suara mayoritas dua dari tiga penilai, dan Llama hampir tidak pernah menandai halusinasi. Akibatnya, label halusinasi pada panel praktis ditentukan oleh kesepakatan DeepSeek dan Qwen, sehingga panel tidak setara dengan tiga penilaian independen.
+    \item \textbf{Validitas konstruk.} Seluruh label berasal dari panel \emph{LLM-as-a-Judge} tanpa validasi anotator manusia, sehingga angka halusinasi adalah keluaran panel. Tingkat kelonggaran ketiga penilai sangat berbeda. Llama jauh lebih jarang menandai halusinasi. Pada banyak jawaban, keputusan halusinasi panel bergantung pada kesepakatan DeepSeek dan Qwen.
 
     Arah A terhadap B-Vec tidak konsisten antarpenilai. Urutan antarkonfigurasi berbobot juga tidak stabil: Llama dan Qwen menilai C-Acc+Vote lebih tinggi daripada C-Acc, sedangkan DeepSeek, yang searah dengan panel, menilai sebaliknya. Pada validasi instrumen, sensitivitas panel hanya 50,3\% (Subbab~\ref{sec:validasi-instrumen-evaluasi}), sehingga HR mungkin lebih rendah daripada laju halusinasi sebenarnya.
 
@@ -786,6 +766,6 @@ Kontribusi penelitian terletak pada mekanisme pembobotan graf pengetahuan berbas
 \label{sec:ringkasan-evaluasi}
 %============================================================
 
-Pada penilaian utama, laju halusinasi adalah 25,8\% (A), 24,8\% (B-Vec), 19,4\% (B-Acc), 18,8\% (C-Acc), dan 17,0\% (C-Acc+Vote). Kedua konfigurasi GraphRAG berbobot memiliki HR lebih rendah daripada A dan B-Vec, tetapi FR lebih tinggi daripada A. Penurunan HR terhadap B-Vec juga ditemukan pada B-Acc, sedangkan selisih tambahan C-Acc terhadap B-Acc hanya 0,6\%. Perubahan skema dengan melibatkan skor suara menghasilkan selisih 1,8\% pada penilaian utama, dengan arah yang tidak konsisten antarpenilai.
+Pada penilaian utama, laju halusinasi adalah 25,8\% (A), 24,8\% (B-Vec), 19,4\% (B-Acc), 18,8\% (C-Acc), dan 17,0\% (C-Acc+Vote). Kedua konfigurasi GraphRAG berbobot memiliki HR lebih rendah daripada A dan B-Vec, tetapi FR lebih tinggi daripada A. Penurunan HR terhadap B-Vec juga ditemukan pada B-Acc, sedangkan selisih tambahan C-Acc terhadap B-Acc hanya 0,6\%. Selisih 1,8\% antara kedua skema bobot GraphRAG pada penilaian utama berubah arah pada penilaian ulang kedua.
 
 Penurunan HR pada GraphRAG berbobot disertai penurunan relevansi konteks dan kesetiaan jawaban terhadap konteks dibandingkan B-Vec. Hasil ini mendukung potensi pembobotan berbasis penilaian pengguna pada studi kasus yang diuji, tetapi tidak membuktikan hubungan sebab-akibat atau keunggulan menyeluruh. Kesimpulan dibatasi oleh penggunaan satu model generatif, satu kali pembangkitan jawaban, serta instrumen penilaian tanpa validasi manusia.

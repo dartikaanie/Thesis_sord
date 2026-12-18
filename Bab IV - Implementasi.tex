@@ -171,7 +171,7 @@ Himpunan pengembangan  & 150 \\
 Aturan pengecualian pada Subbab~\ref{subsec:leakage} diimplementasikan sebagai satu fungsi bersama yang dipakai oleh Kondisi B (B-Vec dan B-Acc) dan Kondisi C (C-0, C-Acc, dan C-Acc+Vote). Untuk setiap pertanyaan evaluasi, himpunan pengecualian terdiri atas pertanyaan itu sendiri dan seluruh jawaban pada \emph{thread}-nya, termasuk jawaban yang diterima. Himpunan pengecualian diterapkan pada titik-titik berikut.
 \begin{itemize}
     \item Kondisi B, pada hasil pencarian vektor, baik berdasarkan identitas jawaban maupun identitas pertanyaan pemiliknya.
-    \item Kondisi C, pada hasil pencarian jawaban (sama dengan Kondisi B), pada setiap pertanyaan dan jawaban yang dilewati \emph{graph traversal} satu \emph{hop} maupun dua \emph{hop} melalui parameter pengecualian pada kueri Cypher, dan pada kandidat \emph{semantic expansion}.
+    \item Kondisi C, pada hasil pencarian jawaban (sama dengan Kondisi B), pada setiap pertanyaan dan jawaban yang dilewati penelusuran graf satu \emph{hop} maupun dua \emph{hop} melalui parameter pengecualian pada kueri Cypher, dan pada kandidat ekspansi semantik.
 \end{itemize}
 Karena penyaringan dilakukan setelah pencarian, sistem mengambil kandidat yang lebih banyak daripada yang dibutuhkan. Pada kelima konfigurasi berkonteks, tidak ditemukan item konteks yang beririsan dengan himpunan pengecualian.
 
@@ -186,7 +186,7 @@ Konstruksi graf pengetahuan mengikuti tahapan pada Gambar~\ref{fig:flowchart-kon
 
 Skema graf pengetahuan terdiri atas tiga tipe simpul (\texttt{Question}, \texttt{Answer}, dan \texttt{Tag}) dan enam tipe sisi (Subbab~\ref{subsec:struktur-kg}). Jumlah setiap elemen pada graf akhir disajikan pada Tabel~\ref{tab:statistik-kg}.
 
-Graf struktural dibangun dari data SORD yang telah dideduplikasi. Simpul \texttt{Question}, \texttt{Answer}, dan \texttt{Tag} dimuat ke Neo4j bersama tiga tipe sisi struktural. Sisi \texttt{HAS\_ACCEPTED\_ANSWER} (270.988) menghubungkan pertanyaan dengan jawaban yang diterima penanya, sedangkan sisi \texttt{HAS\_ANSWER} (454.807) menghubungkan pertanyaan dengan jawaban lainnya, sehingga setiap jawaban memiliki tepat satu sisi dari pertanyaan induknya. Sisi \texttt{TAGGED\_WITH} menghubungkan pertanyaan dengan tag-nya. Hanya 602.900 dari 2.685.814 pertanyaan (22,4\%) yang memiliki sedikitnya satu jawaban di graf, dan fakta ini memengaruhi \emph{entity anchoring} dan \emph{semantic expansion}.
+Graf struktural dibangun dari data SORD yang telah dideduplikasi. Simpul \texttt{Question}, \texttt{Answer}, dan \texttt{Tag} dimuat ke Neo4j bersama tiga tipe sisi struktural. Sisi \texttt{HAS\_ACCEPTED\_ANSWER} (270.988) menghubungkan pertanyaan dengan jawaban yang diterima penanya, sedangkan sisi \texttt{HAS\_ANSWER} (454.807) menghubungkan pertanyaan dengan jawaban lainnya, sehingga setiap jawaban memiliki tepat satu sisi dari pertanyaan induknya. Sisi \texttt{TAGGED\_WITH} menghubungkan pertanyaan dengan tag-nya. Hanya 602.900 dari 2.685.814 pertanyaan (22,4\%) yang memiliki sedikitnya satu jawaban di graf, dan fakta ini memengaruhi \emph{entity anchoring} dan ekspansi semantik.
 
 \subsection{Pengayaan Tautan Antar-\emph{Thread}}
 \label{subsec:implementasi-pengayaan-tautan}
@@ -198,7 +198,7 @@ Tabel \texttt{PostLinks} dari Stack Exchange Data Dump memuat 6.552.590 tautan a
 
 Sistem menggunakan dua indeks vektor, yaitu indeks pertanyaan dan indeks jawaban. Teks diubah menjadi vektor 384 dimensi dengan model \texttt{all-MiniLM-L6-v2}. Kedua indeks hanya menyimpan vektor, sedangkan teks, atribut, dan relasi tetap berada di Neo4j.
 
-Indeks pertanyaan dibangun dari teks judul ditambah satu spasi dan 1.000 karakter pertama isi pertanyaan, untuk seluruh 2.685.814 pertanyaan. Vektor diindeks menggunakan FAISS \texttt{IndexIVFFlat} dengan 3.276 klaster dan $n_{\mathrm{probe}} = 32$. Indeks ini digunakan untuk \emph{semantic expansion} pada Kondisi C dan untuk pembentukan sisi \texttt{EMBED\_SIM} saat konstruksi graf.
+Indeks pertanyaan dibangun dari teks judul ditambah satu spasi dan 1.000 karakter pertama isi pertanyaan, untuk seluruh 2.685.814 pertanyaan. Vektor diindeks menggunakan FAISS \texttt{IndexIVFFlat} dengan 3.276 klaster dan $n_{\mathrm{probe}} = 32$. Indeks ini digunakan untuk ekspansi semantik pada Kondisi C dan untuk pembentukan sisi \texttt{EMBED\_SIM} saat konstruksi graf.
 Indeks jawaban dibangun dari judul pertanyaan induk dan isi jawaban dalam format kandidat yang dibatasi 400 token, sebagaimana dijelaskan pada Subbab~\ref{subsec:implementasi-kondisi-b}. Sebanyak 725.795 vektor disimpan menggunakan FAISS \texttt{IndexFlatIP} untuk pencarian eksak pada Kondisi B dan C.
 
 \subsection{Densifikasi Graf}
@@ -406,51 +406,8 @@ Kondisi C menggunakan graf pengetahuan Neo4j, indeks pertanyaan, dan indeks jawa
     \item \textbf{Pembangkitan jawaban berbasis konteks (\emph{grounded generation}).} Konteks terpilih disusun sebagai masukan model generatif sesuai Subbab~\ref{sec:implementasi-generasi}. Pada C-0, pembangkitan jawaban tidak dilakukan berdasarkan hasil verifikasi konteks pada Subbab~\ref{subsec:validasi-c0}.
 \end{enumerate}
 
-\begin{lstlisting}[caption={Kueri Cypher \emph{traversal} satu \emph{hop} pada Kondisi C. \texttt{W(r)} adalah bobot jawaban menurut konfigurasi (konstan 1 pada C-0; bergantung pada status jawaban diterima dan/atau skor suara pada konfigurasi berbobot) (Tabel~\ref{tab:bobot-jawaban}).}, label={lst:cypher-1hop}, frame=single, captionpos=t, language={}, basicstyle=\ttfamily\scriptsize]
-// Jawaban milik seed node, selain yang dikecualikan
-UNWIND $anchor_ids AS anchor_id
-MATCH (anchor:Question {id: anchor_id})
-      -[r:HAS_ACCEPTED_ANSWER|HAS_ANSWER]->(a:Answer)
-WHERE NOT a.id IN $exclude_a
+Kueri satu dan dua \emph{hop} disajikan pada Listing~\ref{lst:cypher-1hop} dan~\ref{lst:cypher-2hop} di Lampiran~\ref{sec:revisi-implementasi}. Kueri tersebut memperlihatkan letak pengecualian utas dan pembatasan jumlah kandidat dua \emph{hop}.
 
-RETURN anchor_id           AS via_question_id,
-       anchor.title        AS via_question_title,
-       a.id                AS answer_id,
-       a.body              AS answer_body,
-       a.isAccepted        AS is_accepted,
-       W(r)                AS edge_weight,   // bobot jawaban
-       1                   AS hop,
-       type(r)             AS rel_type
-ORDER BY a.id ASC
-\end{lstlisting}
-
-\begin{lstlisting}[caption={Kueri Cypher \emph{traversal} dua \emph{hop} pada Kondisi C. Bobot jalur adalah bobot sisi antarpertanyaan dikalikan bobot jawaban \texttt{W(r3)}.}, label={lst:cypher-2hop}, frame=single, captionpos=t, language={}, basicstyle=\ttfamily\scriptsize]
-// Pertanyaan tetangga dari seed node, selain yang dikecualikan
-UNWIND $anchor_ids AS anchor_id
-MATCH (anchor:Question {id: anchor_id})
-      -[r2:IS_RELATED_TO|TAG_COOCCUR|EMBED_SIM]->(q2:Question)
-WHERE NOT q2.id IN $exclude_q
-
-// Jawaban pada pertanyaan tetangga
-MATCH (q2)-[r3:HAS_ACCEPTED_ANSWER|HAS_ANSWER]->(a:Answer)
-WHERE NOT a.id IN $exclude_a
-
-// Bobot jalur = bobot sisi antarpertanyaan x bobot jawaban
-WITH anchor_id, q2, a, r2, r3,
-     r2.weight * W(r3) AS edge_weight
-ORDER BY edge_weight DESC, a.id ASC
-LIMIT 50                                     // N_trav
-
-RETURN q2.id               AS via_question_id,
-       q2.title            AS via_question_title,
-       a.id                AS answer_id,
-       a.body              AS answer_body,
-       a.isAccepted        AS is_accepted,
-       edge_weight,
-       2                   AS hop,
-       type(r2) + '->' + type(r3) AS rel_type,
-       anchor_id
-\end{lstlisting}
 
 \subsubsection{Konfigurasi C-0}
 \label{subsubsec:implementasi-c0}
@@ -482,7 +439,7 @@ Pada C-Acc, bobot jawaban hanya ditentukan oleh status jawaban diterima, $w_{\ma
 Pada C-Acc+Vote, bobot jawaban menggabungkan status jawaban diterima dan skor suara: $w_{\mathrm{ans}}(a)=w_{\mathrm{acc}}\mathbf{1}[\mathrm{acc}_a]+w_{\mathrm{vote}}\,s_A(a)$ dengan $w_{\mathrm{acc}}=0{,}7$ dan $w_{\mathrm{vote}}=0{,}3$. Tabel~\ref{tab:bobot-jawaban} menunjukkan bobot jawaban pada beberapa nilai skor. Jawaban yang diterima bernilai 0,7 sampai 1,0 menurut skornya, sedangkan jawaban yang tidak diterima bernilai 0 sampai 0,3 sehingga selalu lebih rendah daripada bobot jawaban yang diterima. Berbeda dengan C-Acc, jawaban yang tidak diterima dengan skor suara positif memperoleh bobot yang tidak nol, sehingga skor suara memengaruhi dua hal.
 \begin{enumerate}
     \item Himpunan kandidat dua \emph{hop} yang lolos pemotongan $N_{\mathrm{trav}}$, karena kandidat diurutkan menurut bobot jalur dan hanya $N_{\mathrm{trav}}$ teratas yang dipertahankan.
-    \item Bobot jalur pada skor akhir (Persamaan~\eqref{eq:final-score}) untuk seluruh kumpulan kandidat. Pada kandidat \emph{semantic expansion}, bobot jalurnya $\min(w_{\mathrm{ans}},1)\cdot w_{\mathrm{exp}}$.
+    \item Bobot jalur pada skor akhir (Persamaan~\eqref{eq:final-score}) untuk seluruh kumpulan kandidat. Pada kandidat ekspansi semantik, bobot jalurnya $\min(w_{\mathrm{ans}},1)\cdot w_{\mathrm{exp}}$.
 \end{enumerate}
 
 Ketiga konfigurasi GraphRAG menggunakan prosedur yang sama untuk pemilihan simpul awal, ekspansi semantik, perhitungan kemiripan, dan pemilihan konteks. Perbedaan perlakuan terletak pada skema bobot jawaban.
@@ -540,7 +497,7 @@ Item jawaban yang tidak diterima dengan skor $\leq 0$ (\%) & 42,1 & 43,2 & 42,1 
 Item dari pencarian vektor (\%) & 100 & 100 & --- & --- & --- \\
 Item tercatat sebagai satu \emph{hop}\textsuperscript{a} (\%) & --- & --- & 100 & 95,5 & 98,2 \\
 Item dari penelusuran graf dua \emph{hop} (\%) & --- & --- & 0 & 2,5 & 1,0 \\
-Item dari \emph{semantic expansion} (\%) & --- & --- & 0 & 2,0 & 0,7 \\
+Item dari ekspansi semantik (\%) & --- & --- & 0 & 2,0 & 0,7 \\
 Rata-rata kemiripan kosinus mentah $\mathrm{sim}$\textsuperscript{b} & 0,660 & 0,658 & --- & 0,647 & 0,649 \\
 Rata-rata $\mathrm{sim}_{\mathrm{norm}}$\textsuperscript{c} & --- & 0,566 & --- & 0,903 & 0,908 \\
 Rata-rata $w_{\mathrm{path}}$\textsuperscript{d} & --- & 0,566 & 1,000 & 0,754 & 0,605 \\
@@ -569,7 +526,7 @@ Perubahan skema bobot pada C-Acc+Vote menghasilkan 153 pergantian dari 1.920 ite
 
 Verifikasi C-0 dilakukan terhadap 384 pertanyaan uji menggunakan parameter pengambilan konteks yang sama dengan C-Acc dan C-Acc+Vote, tanpa pembobotan berdasarkan penilaian pengguna.
 
-Penelusuran graf dan \emph{semantic expansion} meningkatkan rata-rata jumlah kandidat dari 10 menjadi 30,875 per pertanyaan. Namun, identitas, urutan, dan isi lima konteks terpilih pada seluruh pertanyaan uji identik dengan B-Vec. Seluruh konteks terpilih memiliki bobot jalur 1,0. Berdasarkan Persamaan~\eqref{eq:final-score-c0}, kandidat dengan kemiripan semantik dan bobot jalur yang tinggi tetap memperoleh prioritas dalam pemeringkatan.
+Penelusuran graf dan ekspansi semantik meningkatkan rata-rata jumlah kandidat dari 10 menjadi 30,875 per pertanyaan. Namun, identitas, urutan, dan isi lima konteks terpilih pada seluruh pertanyaan uji identik dengan B-Vec. Seluruh konteks terpilih memiliki bobot jalur 1,0. Berdasarkan Persamaan~\eqref{eq:final-score-c0}, kandidat dengan kemiripan semantik dan bobot jalur yang tinggi tetap memperoleh prioritas dalam pemeringkatan.
 
 Kesamaan konteks terpilih merupakan hasil empiris pada sampel dan parameter yang digunakan, bukan kesetaraan mekanisme pengambilan konteks kedua konfigurasi. C-0 tetap menjalankan mekanisme GraphRAG secara mandiri. Karena identitas, urutan, dan isi konteks terpilih identik dengan B-Vec serta instruksi pembangkitan jawaban yang dirancang sama, pembangkitan dan evaluasi jawaban pada C-0 tidak dilakukan.
 
@@ -584,127 +541,9 @@ Kode pembobotan dan pengambilan konteks disajikan pada Lampiran~\ref{sec:lamp-d-
 
 \subsection{Struktur dan Isi \emph{Prompt}}
 \label{subsec:struktur-prompt}
+Struktur empat giliran mengikuti \textcite{DaSilva2025}. Pesan pertama menetapkan persona umum ahli rekayasa perangkat lunak. Pesan kedua membentuk persona dari tag pertanyaan, dan pesan ketiga memuat konfirmasi asisten. Pesan terakhir memuat pertanyaan dan deskripsinya. Pada B-Vec, B-Acc, C-Acc, dan C-Acc+Vote, instruksi yang sama menambahkan blok konteks, kewajiban mendasarkan klaim pada konteks, aturan pengutipan sumber, serta arahan untuk menyatakan keterbatasan bukti. A menggunakan struktur dasar tanpa konteks eksternal.
 
-Struktur \emph{prompt} empat giliran dirancang untuk seluruh konfigurasi dengan mengacu pada kode publik \textcite{DaSilva2025} sesuai Subbab~\ref{subsec:pengendalian-variabel}. Tabel~\ref{tab:struktur-prompt} merangkum isi setiap giliran serta perbedaan Kondisi A dengan Kondisi B dan C.
-
-\begin{table}[!htbp]
-\centering
-\small
-\caption{Struktur empat giliran \emph{prompt} pada Kondisi A, B, dan C.}
-\label{tab:struktur-prompt}
-\renewcommand{\arraystretch}{1.2}
-\begin{tabularx}{\textwidth}{|c|l|>{\raggedright\arraybackslash}p{3.7cm}|>{\raggedright\arraybackslash}X|}
-\hline
-\textbf{Giliran} & \textbf{Peran} & \textbf{Kondisi A} & \textbf{Kondisi B dan C} \\
-\hline
-1 & \emph{system} & Persona umum: \emph{software engineering expert} & Persona umum ditambah aturan pengutipan label sumber dan larangan membuat klaim di luar konteks (\emph{grounding}) \\
-\hline
-2 & \emph{user} & Persona spesifik dari tag pertanyaan & Sama dengan Kondisi A \\
-\hline
-3 & \emph{assistant} & Konfirmasi persona & Sama dengan Kondisi A \\
-\hline
-4 & \emph{user} & Pertanyaan (judul) dan deskripsinya (isi) & Blok konteks terpilih dan instruksi pengendalian, diikuti pertanyaan dan deskripsinya, ditutup dengan pengingat singkat (bila konteks tersedia) \\
-\hline
-\end{tabularx}
-\end{table}
-
-Perbedaan instruksi Kondisi A dengan Kondisi B dan C terletak pada penyertaan konteks, pembatasan klaim berdasarkan konteks, dan pengutipan sumber.
-
-Seluruh konfigurasi menggunakan teknik \emph{zero-shot} dan \emph{persona prompting}. Kondisi B dan C menambahkan konteks hasil pengambilan serta instruksi pembatasan klaim. Tabel~\ref{tab:teknik-prompt} dan Listing~\ref{lst:prompt-grounded} menunjukkan penerapan teknik tersebut.
-
-\begingroup
-\small
-\renewcommand{\arraystretch}{1.1}
-\setlength{\tabcolsep}{4pt}
-\begin{longtable}{|c|>{\raggedright\arraybackslash}p{0.19\textwidth}|>{\raggedright\arraybackslash}p{0.23\textwidth}|>{\raggedright\arraybackslash}p{0.42\textwidth}|}
-\caption{Teknik \emph{prompting} yang digunakan.}
-\label{tab:teknik-prompt}\\
-\hline
-\textbf{Kode} & \textbf{Teknik} & \textbf{Bagian pada \emph{prompt}} & \textbf{Alasan} \\
-\hline
-\endfirsthead
-\caption[]{Teknik \emph{prompting} yang digunakan (lanjutan).}\\
-\hline
-\textbf{Kode} & \textbf{Teknik} & \textbf{Bagian pada \emph{prompt}} & \textbf{Alasan} \\
-\hline
-\endhead
-T1 & \emph{Zero-shot} & Seluruh \emph{prompt}; tidak ada contoh pasangan masukan-keluaran & Contoh kutipan berisiko disalin model sebagai kutipan, sehingga tidak disertakan. Tanpa contoh, \emph{prompt} seluruh konfigurasi berkonteks identik kecuali pada isi konteksnya. \\
-\hline
-T2 & \emph{Persona / role prompting} & Giliran 1 (kalimat pertama), giliran 2 dan 3 & Mereplikasi struktur \textcite{DaSilva2025} dan dipakai sama pada Kondisi A sampai C, sehingga persona tidak menjadi pembeda antarkonfigurasi. \\
-\hline
-T3 & \emph{Retrieval-augmented prompting} (\emph{context injection}) & Giliran 4: blok konteks \texttt{\{context\_block\}} berlabel \texttt{[SO-\textless id\textgreater]} & Konteks terpilih merupakan bagian dari perlakuan pada Kondisi B dan C. Label pada setiap item membuat sumber setiap klaim dapat ditelusuri. \\
-\hline
-T4 & \emph{Constraint prompting} (\emph{grounding} dan kutipan) & Giliran 1 (kalimat tambahan), giliran 4 (tiga aturan), dan pengingat di akhir & Membatasi jawaban pada konteks dan mewajibkan kutipan label, sehingga halusinasi dan ketiadaan dukungan sumber dapat diukur pada evaluasi. Aturan diulang di tiga tempat agar tidak terlupakan pada jawaban yang panjang. \\
-\hline
-\end{longtable}
-\endgroup
-
-\begin{lstlisting}[caption={Teks \emph{prompt} Kondisi B dan C.}, label={lst:prompt-grounded}, frame=single, captionpos=t, language={}, basicstyle=\ttfamily\scriptsize]
-# (T1) Seluruh prompt: zero-shot, tanpa contoh jawaban
-[Giliran 1 | system]
-# (T2) Persona
-You are an expert in software engineering with much experience on
-programming.
-# (T4) Constraint: grounding dan kutipan
-When context is provided, you MUST cite the source thread
-label shown next to it for every claim it supports. If the context does
-not support a claim needed to answer, do not make that claim -- state that
-the retrieved sources do not cover that part instead. Never cite a label
-that isn't literally present in that context.
-
-[Giliran 2 | user]
-# (T2) Persona dari tag pertanyaan
-Please, act as you have solid experience on these topics: {tags} .
-
-[Giliran 3 | assistant]
-# (T2) Konfirmasi persona
-Okay, I have a solid background on {tags} .
-
-[Giliran 4 | user]
-# (T3) Retrieval-augmented: blok konteks berlabel
-Here is context retrieved from the Stack Overflow community that may help
-you answer, each labeled with its own source thread id in square brackets
-(format: the letters SO, a hyphen, then the thread's numeric id -- no
-colon, no space, and not the word 'thread'):
-
-{context_block}
-
-# (T4) Constraint: tiga aturan
-IMPORTANT -- follow these constraints strictly:
-1. Ground your answer ONLY in the context above. Do not introduce facts,
-APIs, or claims that are not supported by the given context.
-2. For EVERY factual claim or piece of advice in your answer, cite the
-source thread it came from using the EXACT label shown next to that
-context item above, immediately after the claim. If a claim draws on
-multiple sources, cite each one, back to back.
-3. If the context does not support a claim needed to answer, do not make
-that claim; instead briefly state that the retrieved sources do not cover
-that part. Only cite a label literally present in the context above that
-actually supports the claim. Never invent or output a placeholder label.
-
-# Pertanyaan yang dijawab (diambil dari data evaluasi)
-Please, explain how to fix the problem below. {title}. Below, you can find
-more details. {body}.
-
-# (T4) Constraint: pengingat
-Reminder: cite the exact source label shown above immediately after every
-factual claim it supports. If the context doesn't support a claim needed
-to answer, don't make that claim -- say the retrieved sources don't cover
-it instead.
-\end{lstlisting}
-
-Beberapa ketentuan pembentukan \emph{prompt} berikut ditetapkan pada implementasi.
-\begin{enumerate}
-    \item \textbf{Format blok konteks.} Setiap item konteks disajikan sebagai label \texttt{[SO-\textless id pertanyaan\textgreater]} diikuti teks item berbentuk \texttt{Q: \textless judul\textgreater} dan \texttt{A: \textless jawaban\textgreater}. Seluruh teks item dipotong pada 400 token dengan \emph{tokenizer} \texttt{cl100k\_base} (\texttt{tiktoken}), dan antaritem dipisahkan satu baris kosong. Persona dibentuk dari tag pertanyaan dengan tanda kurung sudut dihapus; apabila pertanyaan tidak memiliki tag, digunakan frasa \emph{software development}.
-    \item \textbf{Tanpa metadata pengambilan konteks.} Bobot, jumlah \emph{hop}, tahap pengambilan konteks, dan jalur pengambilan tidak pernah dimasukkan ke teks \emph{prompt}. Metadata tersebut hanya tersimpan pada rekaman hasil, sehingga model generatif tidak menerima informasi eksplisit tentang metode pengambilan konteks. \emph{Prompt} B-Vec, B-Acc, C-Acc, dan C-Acc+Vote tidak memuat petunjuk apa pun tentang status jawaban diterima maupun skor suara.
-    \item \textbf{Konteks kosong.} Apabila pengambilan konteks tidak menghasilkan konteks sama sekali, bagian konteks diganti dengan instruksi pada Listing~\ref{lst:prompt-kosong}, dan pengingat di akhir giliran keempat tidak ditambahkan. Instruksi tersebut meminta model tidak menjawab berdasarkan pengetahuan parametrik apabila konteks tidak tersedia. Pada sampel uji, kasus ini tidak terjadi (Subbab~\ref{subsec:profil-retrieval}).
-\end{enumerate}
-
-\begin{lstlisting}[caption={Pengganti blok konteks pada giliran keempat apabila \emph{retrieval} tidak menghasilkan konteks.}, label={lst:prompt-kosong}, frame=single, captionpos=t, language={}, basicstyle=\ttfamily\scriptsize]
-No relevant context was found in the Stack Overflow community for this
-question. State clearly that no relevant sources were found for this
-question, and do not attempt to answer from your own general knowledge.
-\end{lstlisting}
+Setiap item konteks diberi label sumber \texttt{[SO-\textless id\textgreater]} dan memuat judul pertanyaan asal serta isi jawaban. Teks dipotong pada 400 token menggunakan \texttt{cl100k\_base}. Bobot, asal kandidat, dan jumlah \emph{hop} disimpan dalam rekaman hasil. Instruksi untuk konteks kosong tersedia, dan seluruh kueri uji menghasilkan lima konteks pada konfigurasi berkonteks. Struktur lengkap, teknik penyusunan, dan teks \emph{prompt} disajikan pada Lampiran~\ref{sec:revisi-prompt}.
 
 \subsection{Parameter Pembangkitan Jawaban}
 \label{subsec:kutipan-generasi}
@@ -716,7 +555,7 @@ Pembangkitan jawaban pada A, B-Vec, B-Acc, C-Acc, dan C-Acc+Vote menggunakan mod
 \label{sec:justifikasi-parameter}
 %============================================================
 
-Parameter implementasi terbagi menjadi tiga kelompok menurut dasar penetapannya, yaitu parameter yang mengikuti rujukan, parameter yang dihitung dari data, dan parameter heuristik. Tabel~\ref{tab:justifikasi-parameter} merangkum parameter beserta nilai dan dasar penetapannya. Simbol parameter tersebut didefinisikan pada Tabel~\ref{tab:parameter-pengambilan} di Bab~\ref{chap:analisis-desain}.
+Nilai parameter mengikuti rujukan, dihitung dari data, atau ditetapkan secara heuristik. Penelusuran dua \emph{hop} mempertahankan paling banyak 50 kandidat, dan $k=5$ digunakan untuk konteks akhir. Tabel~\ref{tab:justifikasi-parameter} merangkum nilai dan dasar penetapannya. Definisi simbol tersedia pada Tabel~\ref{tab:parameter-pengambilan} pada Bab~\ref{chap:analisis-desain}.
 
 \begin{table}[!htbp]
 \centering
@@ -767,6 +606,7 @@ $N_{\mathrm{anchor}}$, $N_{\mathrm{exp}}$, $n_{\mathrm{nb}}$, $k$, batas teks it
 \end{tabularx}
 \end{table}
 
+
 \subsection{Pemilihan $\alpha$ pada Himpunan Pengembangan}
 \label{subsec:pemilihan-alpha}
 
@@ -788,7 +628,7 @@ Nilai $\alpha$ dipilih pada himpunan pengembangan terpisah dari sampel uji. Tabe
 \end{tabular}
 \end{table}
 
-Nilai $\alpha=0{,}25$ menghasilkan HR dan FR yang lebih rendah, dengan selisih HR sebesar 6,3 poin persentase, serta penolakan menjawab yang lebih sedikit (21 terhadap 26 pertanyaan). Nilai tersebut dipilih pada konfigurasi C-Acc dan digunakan juga pada B-Acc, C-0, dan C-Acc+Vote tanpa pemilihan terpisah. Pemilihan ini terbatas pada dua nilai yang diuji dan tidak menunjukkan bahwa $\alpha=0{,}25$ merupakan nilai optimum.
+Nilai $\alpha=0{,}25$ menghasilkan HR dan FR yang lebih rendah, dengan selisih HR sebesar 6,3\%, serta penolakan menjawab yang lebih sedikit (21 terhadap 26 pertanyaan). Nilai tersebut dipilih pada konfigurasi C-Acc dan digunakan juga pada B-Acc, C-0, dan C-Acc+Vote tanpa pemilihan terpisah. Pemilihan ini terbatas pada dua nilai yang diuji dan tidak menunjukkan bahwa $\alpha=0{,}25$ merupakan nilai optimum.
 
 Parameter pelaksanaan tambahan disajikan pada Lampiran~\ref{sec:lamp-d-param}.
 
@@ -896,8 +736,8 @@ Beberapa batasan implementasi perlu dicatat karena memengaruhi interpretasi hasi
 
 Artefak akhir terdiri atas dua bagian.
 \begin{enumerate}
-    \item \textbf{Graf pengetahuan berbobot.} Simpul pertanyaan, jawaban, dan tag; sisi struktural dan sisi densifikasi; atribut status jawaban diterima dan skor suara sebagai dasar perhitungan bobot jawaban saat kueri diproses; serta indeks vektor untuk \emph{entity anchoring} dan \emph{semantic expansion}.
-    \item \textbf{Mekanisme pengambilan konteks berbobot.} Tiga tahap (\emph{entity anchoring}, penelusuran graf, dan \emph{semantic expansion}). Kandidat diurutkan dengan skor akhir $(1-\alpha)\,\mathrm{sim}_{\mathrm{norm}}+\alpha\,w_{\mathrm{path}}$ dengan $\alpha=0{,}25$, dan lima konteks teratas diberikan kepada LLM.
+    \item \textbf{Graf pengetahuan berbobot.} Simpul pertanyaan, jawaban, dan tag; sisi struktural dan sisi densifikasi; atribut status jawaban diterima dan skor suara sebagai dasar perhitungan bobot jawaban saat kueri diproses; serta indeks vektor untuk \emph{entity anchoring} dan ekspansi semantik.
+    \item \textbf{Mekanisme pengambilan konteks berbobot.} Tiga tahap (\emph{entity anchoring}, penelusuran graf, dan ekspansi semantik). Kandidat diurutkan dengan skor akhir $(1-\alpha)\,\mathrm{sim}_{\mathrm{norm}}+\alpha\,w_{\mathrm{path}}$ dengan $\alpha=0{,}25$, dan lima konteks teratas diberikan kepada LLM.
 \end{enumerate}
 
 Dua skema pembobotan berdasarkan penilaian pengguna tersedia, yaitu C-Acc dan C-Acc+Vote, dengan C-0 sebagai pembanding GraphRAG tanpa pembobotan berbasis penilaian pengguna dan B-Acc sebagai pembanding RAG berbobot tanpa penelusuran graf.

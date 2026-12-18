@@ -1,18 +1,41 @@
-\chapter*{ABSTRAK}
+\cleardoublepage
+\phantomsection
 \addcontentsline{toc}{chapter}{ABSTRAK}
 
+\begin{spacing}{1.0}
+
 \begin{center}
-    \textbf{Pengembangan GraphRAG dengan Pembobotan Graf Pengetahuan Berbasis Penilaian Pengguna untuk Mengurangi Halusinasi pada LLM} \\
-    \vspace{0.4cm}
-    oleh \\
-    \vspace{0.4cm}
+    {\fontsize{14}{14}\selectfont\bfseries ABSTRAK\par}
+
+    \vspace{1\baselineskip}
+
+    {\fontsize{14}{14}\selectfont\bfseries
+    PENGEMBANGAN GRAPHRAG DENGAN PEMBOBOTAN GRAF PENGETAHUAN BERBASIS PENILAIAN PENGGUNA UNTUK MENGURANGI HALUSINASI PADA LLM\par}
+
+    \vspace{1\baselineskip}
+
+    {\fontsize{12}{12}\selectfont
+    Oleh\\
     Dartika Anie Marian\\
-    23524319\\
+    NIM: 23524319\\
+    (Program Studi Magister Informatika)\par}
 \end{center}
 
-\begin{spacing}{1.0}
-\emph{Large Language Model} (LLM) rentan menghasilkan halusinasi. \emph{Retrieval-Augmented Generation} (RAG) dan \emph{Graph-based RAG} (GraphRAG) dapat mengurangi permasalahan tersebut, tetapi umumnya belum mempertimbangkan keandalan sumber berdasarkan penilaian pengguna. Menggunakan \emph{Design Science Research Methodology} (DSRM), penelitian ini merancang mekanisme pembobotan pada GraphRAG berdasarkan status \emph{accepted answer} dan skor suara, yang mencakup graf pengetahuan dan pengambilan konteks berbobot. Evaluasi menggunakan data Stack Overflow sebagai studi kasus dengan 384 pertanyaan uji, GPT-4o-mini sebagai \emph{generator}, dan panel tiga LLM sebagai \emph{judge}. Lima konfigurasi dibandingkan, yaitu LLM murni (A), RAG vektor (B-Vec), RAG berbobot \emph{accepted} tanpa graf (B-Acc), GraphRAG berbobot \emph{accepted} (C-Acc), dan GraphRAG berbobot \emph{accepted} dan skor suara (C-Acc+Vote). Dengan mengecualikan penolakan menjawab, \emph{hallucination rate} (HR) masing-masing sebesar 25,8\%; 24,8\%; 19,4\%; 18,8\%; dan 17,0\%. Pembobotan \emph{accepted answer} tanpa graf diikuti penurunan HR sebesar 5,4\%, sedangkan penambahan mekanisme graf dan skor suara masing-masing sebesar 0,6\% dan 1,8\%. Hasil ini bersifat deskriptif dengan satu kali penilaian per konfigurasi. \emph{Faithfulness} dan relevansi konteks konfigurasi berbobot lebih rendah dibandingkan B-Vec. Jika penolakan menjawab dihitung sebagai kegagalan, C-Acc+Vote memperoleh tingkat kegagalan terendah di antara konfigurasi berkonteks (31,3\%), dibandingkan B-Vec (39,8\%), tetapi masih lebih tinggi daripada LLM murni (25,8\%). Kontribusi penelitian ini berupa mekanisme pembobotan GraphRAG berbasis penilaian pengguna dengan evaluasi yang memisahkan pengaruh pembobotan dari mekanisme pengambilan konteks. Hasil studi kasus menunjukkan bahwa pemanfaatan penilaian pengguna sebagai bobot, terutama pada tahap pemeringkatan konteks, menghasilkan HR yang lebih rendah dibandingkan RAG vektor.
+\vspace{3\baselineskip}
 
-\vspace{0.3cm}
-\noindent Kata kunci: halusinasi LLM, GraphRAG, penilaian pengguna, pembobotan graf pengetahuan, \emph{retrieval-augmented generation}, Stack Overflow
+\begingroup
+\fontsize{12}{12}\selectfont
+\normalfont
+
+\noindent
+\emph{Large Language Model} (LLM) rentan menghasilkan halusinasi. \emph{Retrieval-Augmented Generation} (RAG) dan \emph{Graph-based RAG} (GraphRAG) dapat mengurangi permasalahan tersebut, tetapi belum selalu mempertimbangkan indikator keandalan sumber berdasarkan penilaian pengguna. Dengan menggunakan \emph{Design Science Research Methodology} (DSRM), penelitian ini mengembangkan mekanisme pembobotan graf pengetahuan berdasarkan status jawaban diterima (\emph{accepted answer}) dan skor suara yang diintegrasikan dengan kemiripan semantik dalam pemeringkatan konteks GraphRAG. Evaluasi dilakukan pada 384 pertanyaan uji Stack Overflow menggunakan GPT-4o-mini sebagai model pembangkit jawaban dan panel tiga LLM sebagai penilai. Lima konfigurasi dievaluasi, yaitu LLM murni (A), RAG vektor (B-Vec), RAG berbobot tanpa graf (B-Acc), GraphRAG berbobot berdasarkan status jawaban diterima (C-Acc), dan GraphRAG berbobot berdasarkan status jawaban diterima dan skor suara (C-Acc+Vote). GraphRAG tanpa pembobotan (C-0) menghasilkan konteks identik dengan B-Vec sehingga tidak dievaluasi pada tingkat jawaban. Laju halusinasi (\emph{Hallucination Rate}, HR) dengan mengecualikan penolakan menjawab pada kelima konfigurasi masing-masing sebesar 25,8\%; 24,8\%; 19,4\%; 18,8\%; dan 17,0\%. Selisih absolut HR antara B-Vec dan B-Acc sebesar 5,4\%, sedangkan antara B-Acc dan C-Acc sebesar 0,6\%. Perubahan skema pembobotan pada C-Acc+Vote menghasilkan selisih HR sebesar 1,8\% terhadap C-Acc, tetapi arah perbedaannya tidak konsisten antarpenilai. Jika penolakan menjawab diperhitungkan sebagai kegagalan, C-Acc+Vote menghasilkan laju kegagalan terendah di antara konfigurasi berkonteks (31,3\%), tetapi masih lebih tinggi daripada LLM murni (25,8\%). Penurunan HR pada C-Acc dan C-Acc+Vote dibandingkan B-Vec disertai penurunan skor relevansi konteks dari 0,342 menjadi 0,317 dan 0,322, serta penurunan kesetiaan jawaban terhadap konteks. Temuan ini menunjukkan bahwa penurunan laju halusinasi tidak selalu sejalan dengan peningkatan relevansi konteks. Relevansi dan keandalan sumber merupakan aspek berbeda yang perlu dipertimbangkan dalam pengambilan konteks. Hasil evaluasi bersifat deskriptif. Kontribusi penelitian ini berupa mekanisme pembobotan graf pengetahuan berbasis penilaian pengguna dalam pengambilan konteks GraphRAG. Hasil studi kasus menunjukkan potensi pemanfaatan penilaian pengguna, terutama dalam pemeringkatan konteks, untuk mengurangi halusinasi pada domain pengetahuan yang memiliki indikator keandalan sumber.
+
+\par
+\endgroup
+
+\vspace{2\baselineskip}
+
+\noindent
+Kata kunci: halusinasi LLM, GraphRAG, penilaian pengguna, graf pengetahuan, pembobotan, relevansi konteks, keandalan sumber.
+
 \end{spacing}

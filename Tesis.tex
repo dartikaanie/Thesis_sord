@@ -71,7 +71,8 @@
 % --- Main packages ---
 % \usepackage[utf8]{inputenc} % for UTF-8 encoding
 \usepackage{fontspec} % for font selection
-\usepackage[indonesian]{babel} % untuk bahasa Indonesia
+%\usepackage[indonesian]{babel} % untuk bahasa Indonesia
+\usepackage[english,indonesian]{babel}
 \usepackage{csquotes} % for context-sensitive quotation facilities
 \usepackage{setspace} % for line spacing
 \usepackage{graphicx} % for images
@@ -340,7 +341,43 @@
 \renewcommand{\cftchappresnum}{BAB~}
 \settowidth{\cftchapnumwidth}{BAB~12\quad}
 
+% ==========================================
+% DAFTAR LAMPIRAN
+% ==========================================
 
+\newlistof{myappendices}{lap}{DAFTAR LAMPIRAN}
+
+\setlength{\cftmyappendicesindent}{0pt}
+\setlength{\cftmyappendicesnumwidth}{6.5em}
+
+\renewcommand{\cftmyappendicespresnum}{Lampiran~}
+\renewcommand{\cftmyappendicesaftersnum}{\hspace{0.5em}}
+
+\renewcommand{\cftmyappendicesfont}{\normalfont}
+\renewcommand{\cftmyappendicespagefont}{\normalfont}
+
+% Format anak lampiran
+\newlistentry[myappendices]{myappendixsection}{lap}{1}
+
+\setlength{\cftmyappendixsectionindent}{2em}
+\setlength{\cftmyappendixsectionnumwidth}{3em}
+\renewcommand{\cftmyappendixsectionaftersnum}{.}
+\setcounter{lapdepth}{1}
+
+% Format judul daftar lampiran
+\makeatletter
+\renewcommand{\listofmyappendices}{%
+    \cleardoublepage
+    \phantomsection
+    \addcontentsline{toc}{chapter}{DAFTAR LAMPIRAN}
+    \begin{center}
+        {\fontsize{14}{14}\selectfont\bfseries
+        DAFTAR LAMPIRAN\par}
+    \end{center}
+    \vspace{2\baselineskip}
+    \@starttoc{lap}
+}
+\makeatother
 
 % ==========================================
 % AWAL DOKUMEN
@@ -360,12 +397,21 @@
 
 
 % ==========================================
-
+\pagenumbering{gobble}
 \input{1 Halaman Judul.tex}
+
+\cleardoublepage
+\pagenumbering{roman}
+\input{4 Abstrak.tex}
+\input{4a Abstract.tex}
 \input{2 Lembar Pengesahan.tex}
+\input{4b Pedoman Penggunaan Tesis.tex}
+
+\input{4c Halaman Peruntukan.tex}
 \input{3 Pernyataan Orisinalitas.tex}
 \input{3a Pernyataan Penggunaan AI.tex}
-\input{4 Abstrak.tex}
+
+
 \input{5 Kata Pengantar.tex}
 % ==========================================
 % --- Atur margin halaman untuk double-sided format (bolak-balik) ---
@@ -384,6 +430,8 @@
 
 
 \input{6 Daftar Isi.tex}
+
+\listofmyappendices
 \input{7 Daftar Gambar.tex}
 \input{8 Daftar Tabel.tex}
 \input{9 Daftar Persamaan.tex}
@@ -428,20 +476,30 @@
 % ==========================================
 % LAMPIRAN (optional)
 % ==========================================
+\cleardoublepage
 \appendix
-%\renewcommand{\cftchappresnum}{}%
-%\settowidth{\cftchapnumwidth}{A\quad}
-% Uncomment baris di bawah ini jika ada lampiran
-\begin{appendices}
-  %\makeatletter 
-  %\renewcommand{\thechapter}{\@Alph\c@chapter} 
-  %\makeatother
-\addtocontents{toc}{\protect\renewcommand{\protect\cftchappresnum}{}}
-\addtocontents{toc}{\protect\settowidth{\protect\cftchapnumwidth}{A\quad}}
+\renewcommand{\thechapter}{\Alph{chapter}}
+\renewcommand{\thesection}{\thechapter\arabic{section}}
 
-% \input{Lampiran-A.tex}
-% \input{Lampiran-B.tex}
+% Alihkan entri lampiran ke daftar khusus (.lap).
+% Daftar gambar, tabel, algoritma, dan lainnya tetap terpisah.
+\begingroup
+\let\originaladdcontentsline\addcontentsline
+\renewcommand{\addcontentsline}[3]{%
+    \ifstrequal{#1}{toc}{%
+        \ifstrequal{#2}{chapter}{%
+            \originaladdcontentsline{lap}{myappendices}{#3}%
+        }{%
+            \ifstrequal{#2}{section}{%
+                \originaladdcontentsline{lap}{myappendixsection}{#3}%
+            }{}%
+        }%
+    }{%
+        \originaladdcontentsline{#1}{#2}{#3}%
+    }%
+}
 \input{Lampiran_Tesis.tex}
-\end{appendices}
+\clearpage
+\endgroup
 \backmatter
 \end{document}

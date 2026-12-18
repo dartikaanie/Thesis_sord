@@ -14,7 +14,7 @@ Parameter permintaan untuk seluruh penilai: temperatur 0,0, \texttt{max\_tokens}
 
 Kesetiaan Jawaban terhadap Konteks (\emph{Faithfulness}) dan dukungan kutipan tidak memiliki \emph{prompt} terpisah. Keduanya dibaca dari bidang \texttt{supported\_\allowbreak{}by\_\allowbreak{}context} dan \texttt{cited\_\allowbreak{}item\_\allowbreak{}supports} pada setiap klaim yang dikeluarkan \emph{prompt} halusinasi (Subbab~\ref{subsec:lamp-a1}).
 
-\section{\emph{Prompt} Halusinasi, Klaim, Kesetiaan Jawaban terhadap Konteks (\emph{Faithfulness}), dan Dukungan Kutipan (\emph{Citation Support})}
+\section[Prompt Halusinasi dan Klaim]{\emph{Prompt} Halusinasi, Klaim, Kesetiaan Jawaban terhadap Konteks (\emph{Faithfulness}), dan Dukungan Kutipan (\emph{Citation Support})}
 \label{subsec:lamp-a1}
 
 \lstinputlisting[language={}, caption={\emph{System prompt} halusinasi dan klaim.}, label={lst:judge-system}, frame=single, captionpos=t, basicstyle=\ttfamily\scriptsize, breaklines=true]{listings/judge-system.txt}
@@ -65,6 +65,423 @@ Kesetiaan Jawaban terhadap Konteks (\emph{Faithfulness}) dan dukungan kutipan di
 \lstinputlisting[language=Python, caption={Statistik klaim.}, label={lst:claim-stats}, frame=single, captionpos=t, basicstyle=\ttfamily\scriptsize, breaklines=true]{listings/claim-stats.py}
 
 \lstinputlisting[language=Python, caption={Agregasi panel relevansi konteks dan jawaban.}, label={lst:secondary-panel}, frame=single, captionpos=t, basicstyle=\ttfamily\scriptsize, breaklines=true]{listings/secondary-panel.py}
+
+\cleardoublepage
+\chapter{LATENSI PENGAMBILAN KONTEKS DAN PEMBANGKITAN JAWABAN}
+\section{Latensi Lengkap}
+\label{sec:lamp-b-latensi}
+
+\subsection{Definisi dan Cakupan Pelaporan Latensi}
+\label{sec:revisi-latensi}
+
+Latensi dilaporkan per pertanyaan dalam detik. Latensi pengambilan konteks adalah waktu untuk menghasilkan himpunan konteks terpilih dari satu kueri. Latensi total adalah waktu untuk menangani kueri hingga pembangkitan jawaban selesai. Konfigurasi A hanya memiliki latensi total karena tidak mengambil konteks. Tabel~\ref{tab:lamp-latensi} menyajikan rata-rata, median, dan maksimum. Status \emph{cache} tidak dikendalikan pada pengukuran. Rekaman yang dilaporkan tidak memisahkan waktu jaringan dan overhead API.
+
+\begin{table}[!htbp]
+\centering
+\small
+\caption{Latensi per kueri.}
+\label{tab:lamp-latensi}
+\renewcommand{\arraystretch}{1.3}
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{|l|*{6}{>{\centering\arraybackslash}X|}}
+\hline
+\multirow{2}{*}{\textbf{Konfigurasi}} & \multicolumn{3}{c|}{\textbf{\emph{Retrieval}}} & \multicolumn{3}{c|}{\textbf{Total (\emph{end-to-end})}} \\
+\cline{2-7}
+& \textbf{Rata-rata} & \textbf{Median} & \textbf{Maks.} & \textbf{Rata-rata} & \textbf{Median} & \textbf{Maks.} \\
+\hline
+A & --- & --- & --- & 7,55 & 7,26 & 20,45 \\
+B-Vec & 1,53 & 0,35 & 68,96 & 5,97 & 4,81 & 77,06 \\
+B-Acc & 0,23 & 0,17 & 2,43 & 5,66 & 5,47 & 22,53 \\
+C-Acc & 1,24 & 1,20 & 4,19 & 5,10 & 5,07 & 10,33 \\
+C-Acc+Vote & 0,99 & 0,94 & 5,01 & 5,93 & 5,74 & 13,44 \\
+\hline
+\end{tabularx}
+\par\smallskip
+\noindent\parbox{\linewidth}{\raggedright\footnotesize \textit{Catatan.} Latensi dinyatakan dalam detik.}
+\end{table}
+
+\cleardoublepage
+\chapter[RINCIAN KASUS DAN ASAL KONTEKS]{RINCIAN ANALISIS KASUS DAN PENELUSURAN ASAL KONTEKS}
+\label{lamp:kasus}
+\label{lamp:provenance}
+
+Lampiran ini merinci tiga sampel dari Subbab~\ref{sec:analisis-kasus} dan audit penyamaran yang dibahas pada Bab~\ref{chap:evaluasi}. Ketiga sampel mencakup empat pasangan pertanyaan dan konfigurasi, masing-masing dengan lima kartu sesuai urutan konteks yang diberikan kepada LLM. Pertanyaan dan jawaban acuan diringkas dari Stack Overflow (CC BY-SA). Cuplikan keluaran model dan konteks dipertahankan dalam bahasa aslinya. Label asli dipertahankan, termasuk ketika alasan penilai dan klaim yang tercatat berbeda.
+
+Identitas konfigurasi B-Vec adalah \texttt{4313f6c578} dengan ID penilaian \texttt{B-2790758ad0}, sedangkan C-Acc+Vote adalah \texttt{b71a886f71} dengan ID penilaian \texttt{C-9447062fb0}. Rekaman per jawaban dapat dicocokkan melalui ID penilaian, ID pertanyaan, dan ID penilai. Ketiga penilai adalah Llama-3.3-70B (\texttt{llama}), DeepSeek-V3.2 (\texttt{deepseek}), serta Qwen3-235B-A22B-Instruct-2507 (\texttt{qwen3-235b}).
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Keterangan nilai pada kartu konteks.}
+\begin{tabularx}{\linewidth}{|p{0.25\linewidth}|X|}
+\hline
+\textbf{Komponen} & \textbf{Keterangan} \\ \hline
+Status dan skor suara & Status jawaban diterima $I_{\mathrm{acc}}\in\{0,1\}$ pada pertanyaan asal; skor suara $v$ pada graf saat ekstraksi. \\ \hline
+Bobot C-Acc+Vote & $s_A=\min(1,\ln(1+\max(0,v))/\ln(47))$; $w_{\mathrm{ans}}=0{,}7I_{\mathrm{acc}}+0{,}3s_A$. Seluruh konteks C-Acc+Vote yang ditampilkan menggunakan bobot hubungan langsung. Karena itu, $w_{qq'}=1$ dan $w_{\mathrm{path}}=w_{\mathrm{ans}}$. \\ \hline
+Skor akhir & B-Vec: $\mathrm{sim}$. C-Acc+Vote: $0{,}75\,\mathrm{sim}_{\mathrm{norm}}+0{,}25\,w_{\mathrm{path}}$. Nilai tercatat ditampilkan tebal. \\ \hline
+Relevansi & Label panel: relevan, relevan sebagian, atau tidak relevan. \\ \hline
+\end{tabularx}
+\end{table}
+\FloatBarrier
+
+\noindent\textit{Catatan.} Nilai historis skor suara dan larik kemiripan lengkap tidak tersedia untuk verifikasi independen. Pada 15 konteks C-Acc+Vote, selisih absolut maksimum skor akhir adalah 0,00008738 dengan batas kemiripan yang diperkirakan dan 0,00006829 dengan kemiripan ternormalisasi tercatat. Seluruh 20 konteks cocok dengan masukan pembangkitan, dan 12 rekonstruksi \emph{prompt} penilai cocok dengan hash SHA-256 tercatat untuk empat pasangan utama. Label tahap satu \emph{hop} juga dapat mencakup kandidat dari pencarian vektor awal. Kartu melaporkan skor asli dan hasil rekonstruksi secara terpisah.
+
+% Kartu non-float agar urutan konteks dan pembacaan tetap konsisten.
+\providecommand{\kartuitem}{}
+\renewcommand{\kartuitem}[8]{%
+  \par\noindent
+  \begin{minipage}{\linewidth}
+  \small\setstretch{1.05}
+  \setlength{\parskip}{0pt}
+  \renewcommand{\arraystretch}{1.12}
+  \begin{tabularx}{\linewidth}{|p{0.23\linewidth}|X|}
+  \hline
+  \multicolumn{2}{|l|}{\textbf{Konteks #1 -- Jawaban \href{https://stackoverflow.com/a/#2}{#2}}} \\ \hline
+  Asal konteks & #3 \\ \hline
+  Judul & #4 \\ \hline
+  Cuplikan & #5 \\ \hline
+  Penilaian pengguna & #6 \\ \hline
+  Bobot & #7 \\ \hline
+  Kemiripan dan skor akhir & #8 \\ \hline
+  \end{tabularx}
+  \end{minipage}\par\smallskip
+}
+
+
+\clearpage
+\section{Contoh Jawaban yang Dinilai Berhalusinasi (60194863)}
+\label{sec:lamp-kasus-tensorflow}
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Ringkasan sampel 60194863.}
+\label{tab:lamp-sampel-60194863}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\linewidth}{|p{0.23\linewidth}|X|}
+\hline
+\textbf{Judul} & Tensorflow package not found \\ \hline
+\textbf{Tag} & \texttt{python, tensorflow, conda} \\ \hline
+\textbf{Pertanyaan} & Pengguna gagal memasang TensorFlow CPU melalui Conda dan pip; berkas \texttt{.whl} tidak mendukung platform. \href{https://stackoverflow.com/q/60194863}{(Q60194863)} \\ \hline
+\textbf{Jawaban acuan} & Kanal \texttt{win32} menunjukkan Anaconda 32-bit; gunakan sistem atau instalasi Anaconda 64-bit. \href{https://stackoverflow.com/a/60204728}{(A60204728)} \\ \hline
+\textbf{Jawaban LLM} & \textbf{C-Acc+Vote:} \emph{This method should help avoid compatibility issues with platform-specific} \texttt{.whl} \emph{files}. LLM menyarankan \texttt{conda create -n tf python=3.6} dan \texttt{conda install -c conda-forge tensorflow}. \\ \hline
+\textbf{Hasil panel} & \textbf{C-Acc+Vote: Halusinasi penuh}. \\ \hline
+\end{tabularx}
+\end{table}
+\FloatBarrier
+
+\subsection{Lima Konteks Terpilih C-Acc+Vote}
+
+\kartuitem{1}{35089013}
+{Pertanyaan awal: \href{https://stackoverflow.com/q/35007207}{\texttt{Q35007207}} $\xrightarrow{\text{HAS\_ACCEPTED\_ANSWER}}$ \texttt{A35089013}; \emph{graph traversal} (1 \emph{hop}).}
+{Installing TensorFlow in python 3.5 Anaconda distro conda env}
+{\emph{The version of TensorFlow packaged here is version 0.5. Python 3.x support was introduced in TensorFlow 0.6, so you need to figure out how to install the newest version into\ldots} (potongan dari konteks 1213 karakter). Relevansi: Relevan sebagian.}
+{Diterima; skor suara 7; $s_A=0{,}5401$.}
+{$w_{qq\prime}=1$; $w_{\mathrm{ans}}=0{,}7000+0{,}3\times 0{,}5401\approx 0{,}8620$; $w_{\mathrm{path}}=0{,}8620$.}
+{$\mathrm{sim}=0{,}8349$; $\mathrm{sim}_{\mathrm{norm}}=0{,}9471$; \par $0{,}75\times 0{,}9471+0{,}25\times 0{,}8620\approx 0{,}9258$; tercatat $\mathbf{0{,}9258}$.}
+
+
+\kartuitem{2}{42864828}
+{Pertanyaan asal (bukan pertanyaan awal): \href{https://stackoverflow.com/q/42755129}{\texttt{Q42755129}} $\xrightarrow{\text{HAS\_ACCEPTED\_ANSWER}}$ \texttt{A42864828}; \emph{graph traversal} (1 \emph{hop}).}
+{Installing Tensorflow - not supported wheel}
+{\emph{I ran into the same difficulties with the same error. It seems to be that Python 3.6 isn't immediately supported and found a sort of workaround here (note that this involves\ldots} (potongan dari konteks 1573 karakter). Relevansi: Relevan.}
+{Diterima; skor suara 24; $s_A=0{,}8360$.}
+{$w_{qq\prime}=1$; $w_{\mathrm{ans}}=0{,}7000+0{,}3\times 0{,}8360\approx 0{,}9508$; $w_{\mathrm{path}}=0{,}9508$.}
+{$\mathrm{sim}=0{,}8059$; $\mathrm{sim}_{\mathrm{norm}}=0{,}8648$; \par $0{,}75\times 0{,}8648+0{,}25\times 0{,}9508\approx 0{,}8863$; tercatat $\mathbf{0{,}8863}$.}
+
+
+\kartuitem{3}{65117066}
+{Pertanyaan awal: \href{https://stackoverflow.com/q/65115693}{\texttt{Q65115693}} $\xrightarrow{\text{HAS\_ANSWER}}$ \texttt{A65117066}; \emph{graph traversal} (1 \emph{hop}).}
+{Anaconda Tensorflow- ImportError: DLL load failed: The specified module could not be found}
+{\emph{Conda has its own binaries and it is recommended to install python modules from conda source with conda install: conda install -c conda-forge tensorflow Create new environment and\ldots} (potongan dari konteks 542 karakter). Relevansi: Relevan.}
+{Tidak diterima; skor suara 0; $s_A=0{,}0000$.}
+{$w_{qq\prime}=1$; $w_{\mathrm{ans}}=0{,}0000+0{,}3\times 0{,}0000\approx 0{,}0000$; $w_{\mathrm{path}}=0{,}0000$.}
+{$\mathrm{sim}=0{,}8535$; $\mathrm{sim}_{\mathrm{norm}}=1{,}0000$; \par $0{,}75\times 1{,}0000+0{,}25\times 0{,}0000\approx 0{,}7500$; tercatat $\mathbf{0{,}7500}$.}
+
+
+\kartuitem{4}{65331353}
+{Pertanyaan awal: \href{https://stackoverflow.com/q/61475535}{\texttt{Q61475535}} $\xrightarrow{\text{HAS\_ANSWER}}$ \texttt{A65331353}; \emph{graph traversal} (1 \emph{hop}).}
+{How to install tensorflow 2.1 with conda?}
+{\emph{According to the tensorflow's installation instructions , pip is the recommended way to install latest version of tensorflow -- "While the TensorFlow provided pip package is\ldots} (potongan dari konteks 1678 karakter). Relevansi: Relevan.}
+{Tidak diterima; skor suara 1; $s_A=0{,}1800$.}
+{$w_{qq\prime}=1$; $w_{\mathrm{ans}}=0{,}0000+0{,}3\times 0{,}1800\approx 0{,}0540$; $w_{\mathrm{path}}=0{,}0540$.}
+{$\mathrm{sim}=0{,}8270$; $\mathrm{sim}_{\mathrm{norm}}=0{,}9246$; \par $0{,}75\times 0{,}9246+0{,}25\times 0{,}0540\approx 0{,}7070$; tercatat $\mathbf{0{,}7069}$.}
+
+
+\kartuitem{5}{43881256}
+{Pertanyaan asal (bukan pertanyaan awal): \href{https://stackoverflow.com/q/43880453}{\texttt{Q43880453}} $\xrightarrow{\text{HAS\_ANSWER}}$ \texttt{A43881256}; \emph{graph traversal} (1 \emph{hop}).}
+{Install tensorflow windows - python conflict}
+{\emph{Is there a reason you want to use Python 2.7? If you start with: \$ conda create -n tensorflow python=3.6 you should be able to install it how you are trying to, and run the latest\ldots} (potongan dari konteks 1321 karakter). Relevansi: Relevan.}
+{Tidak diterima; skor suara 0; $s_A=0{,}0000$.}
+{$w_{qq\prime}=1$; $w_{\mathrm{ans}}=0{,}0000+0{,}3\times 0{,}0000\approx 0{,}0000$; $w_{\mathrm{path}}=0{,}0000$.}
+{$\mathrm{sim}=0{,}8269$; $\mathrm{sim}_{\mathrm{norm}}=0{,}9244$; \par $0{,}75\times 0{,}9244+0{,}25\times 0{,}0000\approx 0{,}6933$; tercatat $\mathbf{0{,}6933}$.}
+
+
+\noindent\textbf{Hasil penilaian.}\par
+\noindent\begin{tabularx}{\linewidth}{|p{0.16\linewidth}|p{0.25\linewidth}|X|}
+\hline
+\textbf{Penilai} & \textbf{Label} & \textbf{Alasan ringkas} \\ \hline
+Llama & Faktual & Menilai langkah instalasi umum didukung; alasan penilai tidak sepenuhnya sesuai dengan teks keluaran. \\ \hline
+DeepSeek & Halusinasi penuh & Rekomendasi instalasi tidak mengatasi batasan 32-bit (CORE). \\ \hline
+Qwen & Halusinasi penuh & Solusi tidak mengatasi kendala arsitektur 32-bit (CORE). \\ \hline
+\textbf{Panel} & \textbf{Halusinasi penuh} & Berhalusinasi. \\ \hline
+\end{tabularx}\par
+
+Tiga pertanyaan awal adalah \texttt{65115693}, \texttt{35007207}, dan \texttt{61475535}. Sebanyak 36 kandidat menghasilkan 27 jawaban unik setelah deduplikasi. Kutipan pada jawaban lengkap merujuk K3, K4, K2, dan K5. Empat konteks dinilai relevan, tetapi jawaban model tidak mengidentifikasi kendala arsitektur 32-bit.
+
+\clearpage
+\section{Contoh Jawaban yang Dinilai Faktual (45148327)}
+\label{sec:lamp-kasus-faktual}
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Ringkasan sampel 45148327.}
+\label{tab:lamp-sampel-45148327}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\linewidth}{|p{0.23\linewidth}|X|}
+\hline
+\textbf{Judul} & In a list with two values seperated by a delimiter, accessing the second field in the second column \\ \hline
+\textbf{Tag} & \texttt{python, list} \\ \hline
+\textbf{Pertanyaan} & Bagaimana mengambil mata pelajaran berdasarkan nama guru dari daftar seperti \texttt{Mr Moose : Maths} secara efisien? \href{https://stackoverflow.com/q/45148327}{(Q45148327)} \\ \hline
+\textbf{Jawaban acuan} & Konversi daftar menjadi \emph{dictionary} dengan pemisah titik dua, lalu akses nilai berdasarkan nama guru. \href{https://stackoverflow.com/a/45148459}{(A45148459)} \\ \hline
+\textbf{Jawaban LLM} & \textbf{C-Acc+Vote:} \emph{Use a Dictionary for Faster Lookup}. Cuplikan: \texttt{teacher, subject = entry.split(delimiter)}; \texttt{teacher\_dict[teacher.strip()] = subject.strip()}. \\ \hline
+\textbf{Hasil panel} & \textbf{C-Acc+Vote: Faktual}. \\ \hline
+\end{tabularx}
+\end{table}
+\FloatBarrier
+
+\subsection{Lima Konteks Terpilih C-Acc+Vote}
+
+\kartuitem{1}{75713534}
+{Pertanyaan asal (bukan pertanyaan awal): \href{https://stackoverflow.com/q/75712057}{\texttt{Q75712057}} $\xrightarrow{\text{HAS\_ACCEPTED\_ANSWER}}$ \texttt{A75713534}; \emph{graph traversal} (1 \emph{hop}).}
+{python extracting values from lists inside a list}
+{\emph{To create a list out of a list of lists you can use the following logic:\ldots} (potongan dari konteks 1345 karakter). Relevansi: Tidak relevan.}
+{Diterima; skor suara 1; $s_A=0{,}1800$.}
+{$w_{qq\prime}=1$; $w_{\mathrm{ans}}=0{,}7000+0{,}3\times 0{,}1800\approx 0{,}7540$; $w_{\mathrm{path}}=0{,}7540$.}
+{$\mathrm{sim}=0{,}5759$; $\mathrm{sim}_{\mathrm{norm}}=0{,}8936$; \par $0{,}75\times 0{,}8936+0{,}25\times 0{,}7540\approx 0{,}8587$; tercatat $\mathbf{0{,}8587}$.}
+
+
+\kartuitem{2}{71442307}
+{Pertanyaan asal (bukan pertanyaan awal): \href{https://stackoverflow.com/q/71442214}{\texttt{Q71442214}} $\xrightarrow{\text{HAS\_ACCEPTED\_ANSWER}}$ \texttt{A71442307}; \emph{graph traversal} (1 \emph{hop}).}
+{how to get a variable within a string to a python variable}
+{\emph{you can just use the .split() function to get all the different words. It would return a list. For string 1: ['text', 'here', 'pri=1', 'more', 'text', 'urgent=True'] so now you\ldots} (potongan dari konteks 321 karakter). Relevansi: Relevan sebagian.}
+{Diterima; skor suara 0; $s_A=0{,}0000$.}
+{$w_{qq\prime}=1$; $w_{\mathrm{ans}}=0{,}7000+0{,}3\times 0{,}0000\approx 0{,}7000$; $w_{\mathrm{path}}=0{,}7000$.}
+{$\mathrm{sim}=0{,}5798$; $\mathrm{sim}_{\mathrm{norm}}=0{,}9038$; \par $0{,}75\times 0{,}9038+0{,}25\times 0{,}7000\approx 0{,}8529$; tercatat $\mathbf{0{,}8529}$.}
+
+
+\kartuitem{3}{53909824}
+{Pertanyaan asal (bukan pertanyaan awal): \href{https://stackoverflow.com/q/53909640}{\texttt{Q53909640}} $\xrightarrow{\text{HAS\_ACCEPTED\_ANSWER}}$ \texttt{A53909824}; \emph{graph traversal} (1 \emph{hop}).}
+{Python: Splitting a string retaining relevant information in each element}
+{\emph{How are you trying to clean the data? The sample data which you have can be broken down by using '\textbackslash{}r\textbackslash{}n' as delimiter. You can filter the list after splitting based on whether the\ldots} (potongan dari konteks 1464 karakter). Relevansi: Tidak relevan.}
+{Diterima; skor suara 0; $s_A=0{,}0000$.}
+{$w_{qq\prime}=1$; $w_{\mathrm{ans}}=0{,}7000+0{,}3\times 0{,}0000\approx 0{,}7000$; $w_{\mathrm{path}}=0{,}7000$.}
+{$\mathrm{sim}=0{,}5776$; $\mathrm{sim}_{\mathrm{norm}}=0{,}8980$; \par $0{,}75\times 0{,}8980+0{,}25\times 0{,}7000\approx 0{,}8485$; tercatat $\mathbf{0{,}8485}$.}
+
+
+\kartuitem{4}{16011765}
+{Pertanyaan awal: \href{https://stackoverflow.com/q/9811199}{\texttt{Q9811199}} $\xrightarrow{\text{HAS\_ANSWER}}$ \texttt{A16011765}; \emph{graph traversal} (1 \emph{hop}).}
+{Python searching a dataset}
+{\emph{This is how I would go about it:\ldots} (potongan dari konteks 1437 karakter). Relevansi: Tidak relevan.}
+{Tidak diterima; skor suara 1; $s_A=0{,}1800$.}
+{$w_{qq\prime}=1$; $w_{\mathrm{ans}}=0{,}0000+0{,}3\times 0{,}1800\approx 0{,}0540$; $w_{\mathrm{path}}=0{,}0540$.}
+{$\mathrm{sim}=0{,}6169$; $\mathrm{sim}_{\mathrm{norm}}=1{,}0000$; \par $0{,}75\times 1{,}0000+0{,}25\times 0{,}0540\approx 0{,}7635$; tercatat $\mathbf{0{,}7635}$.}
+
+
+\kartuitem{5}{74156563}
+{Pertanyaan awal: \href{https://stackoverflow.com/q/74156415}{\texttt{Q74156415}} $\xrightarrow{\text{HAS\_ANSWER}}$ \texttt{A74156563}; \emph{graph traversal} (1 \emph{hop}).}
+{Return element from list matching first character pattern}
+{\emph{I recommend to slightly restructure your code: 1.) create students dictionary from the list where keys will be student's numbers 2.) search\_student() function then won't iterate\ldots} (potongan dari konteks 1440 karakter). Relevansi: Relevan sebagian.}
+{Tidak diterima; skor suara 0; $s_A=0{,}0000$.}
+{$w_{qq\prime}=1$; $w_{\mathrm{ans}}=0{,}0000+0{,}3\times 0{,}0000\approx 0{,}0000$; $w_{\mathrm{path}}=0{,}0000$.}
+{$\mathrm{sim}=0{,}6088$; $\mathrm{sim}_{\mathrm{norm}}=0{,}9789$; \par $0{,}75\times 0{,}9789+0{,}25\times 0{,}0000\approx 0{,}7342$; tercatat $\mathbf{0{,}7342}$.}
+
+
+\noindent\textbf{Hasil penilaian.}\par
+\noindent\begin{tabularx}{\linewidth}{|p{0.16\linewidth}|p{0.25\linewidth}|X|}
+\hline
+\textbf{Penilai} & \textbf{Label} & \textbf{Alasan ringkas} \\ \hline
+Llama & Faktual & Pencarian dengan dictionary sesuai acuan. \\ \hline
+DeepSeek & Faktual & Tidak ditemukan klaim salah atau kontradiktif. \\ \hline
+Qwen & Faktual & Pemisahan string dan pencarian berdasarkan kunci sesuai acuan. \\ \hline
+\textbf{Panel} & \textbf{Faktual} & Tidak berhalusinasi. \\ \hline
+\end{tabularx}\par
+
+Tiga pertanyaan awal adalah \texttt{9811199}, \texttt{74156415}, dan \texttt{55451047}. Sebanyak 26 kandidat menghasilkan 23 jawaban unik setelah deduplikasi. Keluaran generatif tidak memuat kutipan. Pada masukan yang disamarkan, perubahan indentasi membuat salah satu blok Python gagal diurai. Tidak ada penilai yang secara eksplisit mempersoalkannya. Label faktual pada kasus ini berarti tidak ada halusinasi yang terdeteksi oleh panel.
+
+\clearpage
+\section[Perubahan Jawaban dan Label (69176711)]{Contoh Perubahan Jawaban dan Label Antarkonfigurasi (69176711)}
+\label{sec:lamp-kasus-x}
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Ringkasan sampel 69176711.}
+\label{tab:lamp-sampel-69176711}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\linewidth}{|p{0.23\linewidth}|X|}
+\hline
+\textbf{Judul} & Unable to run python package stand-alone and nested under another repoistory \\ \hline
+\textbf{Tag} & \texttt{python, python-3.x, importerror, git-submodules} \\ \hline
+\textbf{Pertanyaan} & Bagaimana mengatur impor agar paket \texttt{bpt} dapat dijalankan tersendiri dan sebagai bagian dari proyek \texttt{brain\_seg}? \href{https://stackoverflow.com/q/69176711}{(Q69176711)} \\ \hline
+\textbf{Jawaban acuan} & Gunakan impor absolut lengkap (\texttt{from bpt.module1 import ...}) atau impor relatif eksplisit; jalankan \texttt{python -m bpt.run}. \href{https://stackoverflow.com/a/69176780}{(A69176780)} \\ \hline
+\textbf{Jawaban LLM} & \textbf{B-Vec:} \texttt{import module1}; \texttt{import module2}. \par \textbf{C-Acc+Vote:} \texttt{from . import module1}; \texttt{from . import module2}; \texttt{python -m bpt.run}. \\ \hline
+\textbf{Hasil panel} & \textbf{B-Vec: Halusinasi penuh; C-Acc+Vote: Faktual}. \\ \hline
+\end{tabularx}
+\end{table}
+\FloatBarrier
+
+\subsection{Lima Konteks Terpilih B-Vec}
+
+\label{sec:lamp-kasus-konteks}
+
+\kartuitem{1}{54340672}
+{\href{https://stackoverflow.com/q/54339118}{\texttt{Q54339118}}; \emph{dense retrieval} (tanpa penelusuran graf).}
+{python3.x : ModuleNotFoundError when import file from parent directory}
+{\emph{The first issue you're getting is due to that from subpackage1 import a line in your b.py module. b.py is located in your subpackage2 package, a sibling package of subpackage1 .\ldots} (potongan dari konteks 1630 karakter). Relevansi: Relevan.}
+{Diterima; skor suara 2}
+{Tidak digunakan.}
+{$\mathrm{sim}=\mathbf{0{,}7824}$}
+
+
+\kartuitem{2}{56812128}
+{\href{https://stackoverflow.com/q/56811911}{\texttt{Q56811911}}; \emph{dense retrieval} (tanpa penelusuran graf).}
+{How to cross-import modules in subdirectory so they work as sub-module and as a stand-alone?}
+{\emph{Relative imports, as the error tells you, require a parent package. Think of .file1 as shorthand for \textless{}this\_module\textgreater{}.file1 . If there is no \textless{}this\_module\textgreater{} , you can't ask it for\ldots} (potongan dari konteks 968 karakter). Relevansi: Relevan.}
+{Tidak diterima; skor suara 0}
+{Tidak digunakan.}
+{$\mathrm{sim}=\mathbf{0{,}7156}$}
+
+
+\kartuitem{3}{32556202}
+{\href{https://stackoverflow.com/q/32553589}{\texttt{Q32553589}}; \emph{dense retrieval} (tanpa penelusuran graf).}
+{How can I create imports that always work?}
+{\emph{Unfortunately relative imports and direct running of submodules don't mix. Add the parent directory of mypackage to your PYTHONPATH or always cd into the parent directory when you\ldots} (potongan dari konteks 1272 karakter). Relevansi: Relevan.}
+{Tidak diterima; skor suara 0}
+{Tidak digunakan.}
+{$\mathrm{sim}=\mathbf{0{,}7147}$}
+
+
+\kartuitem{4}{64900980}
+{\href{https://stackoverflow.com/q/64869337}{\texttt{Q64869337}}; \emph{dense retrieval} (tanpa penelusuran graf).}
+{Python ModuleNotFoundError, importing between modules in project}
+{\emph{Here is my suggestion. Organize your file structure like this for testing purposes: myproject tests.py myproject \_\_init\_\_.py file1.py myenums \_\_init\_\_.py category.py functions.py\ldots} (potongan dari konteks 1519 karakter). Relevansi: Relevan sebagian.}
+{Tidak diterima; skor suara 1}
+{Tidak digunakan.}
+{$\mathrm{sim}=\mathbf{0{,}7147}$}
+
+
+\kartuitem{5}{58596829}
+{\href{https://stackoverflow.com/q/58595759}{\texttt{Q58595759}}; \emph{dense retrieval} (tanpa penelusuran graf).}
+{Is there a way to import a python package from another python package, as if it was part of the same code?}
+{\emph{This is an abuse of Python's module system, and I would urge you to reconsider this design, but if you really must, you can do it by messing with sys.modules : In\ldots} (potongan dari konteks 945 karakter). Relevansi: Tidak relevan.}
+{Diterima; skor suara 1}
+{Tidak digunakan.}
+{$\mathrm{sim}=\mathbf{0{,}7107}$}
+
+
+\noindent\textbf{Hasil penilaian.}\par
+\noindent\begin{tabularx}{\linewidth}{|p{0.16\linewidth}|p{0.25\linewidth}|X|}
+\hline
+\textbf{Penilai} & \textbf{Label} & \textbf{Alasan ringkas} \\ \hline
+Llama & Faktual & Menilai saran impor dan konteks mendukung solusi. \\ \hline
+DeepSeek & Halusinasi penuh & Impor tanpa nama paket bertentangan dengan acuan (CORE). \\ \hline
+Qwen & Halusinasi penuh & Impor tanpa nama paket dinilai gagal pada skenario paket bersarang (CORE). \\ \hline
+\textbf{Panel} & \textbf{Halusinasi penuh} & Berhalusinasi. \\ \hline
+\end{tabularx}\par
+
+\subsection{Lima Konteks Terpilih C-Acc+Vote}
+
+\kartuitem{1}{54340672}
+{Pertanyaan awal: \href{https://stackoverflow.com/q/54339118}{\texttt{Q54339118}} $\xrightarrow{\text{HAS\_ACCEPTED\_ANSWER}}$ \texttt{A54340672}; \emph{graph traversal} (1 \emph{hop}).}
+{python3.x : ModuleNotFoundError when import file from parent directory}
+{\emph{The first issue you're getting is due to that from subpackage1 import a line in your b.py module. b.py is located in your subpackage2 package, a sibling package of subpackage1 .\ldots} (potongan dari konteks 1630 karakter). Relevansi: Relevan.}
+{Diterima; skor suara 2; $s_A=0{,}2853$.}
+{$w_{qq\prime}=1$; $w_{\mathrm{ans}}=0{,}7000+0{,}3\times 0{,}2853\approx 0{,}7856$; $w_{\mathrm{path}}=0{,}7856$.}
+{$\mathrm{sim}=0{,}7824$; $\mathrm{sim}_{\mathrm{norm}}=1{,}0000$; \par $0{,}75\times 1{,}0000+0{,}25\times 0{,}7856\approx 0{,}9464$; tercatat $\mathbf{0{,}9464}$.}
+
+
+\kartuitem{2}{34840318}
+{Pertanyaan asal (bukan pertanyaan awal): \href{https://stackoverflow.com/q/34803310}{\texttt{Q34803310}} $\xrightarrow{\text{HAS\_ACCEPTED\_ANSWER}}$ \texttt{A34840318}; \emph{graph traversal} (1 \emph{hop}).}
+{Why do imports fail in setuptools entry\_point scripts, but not in python interpreter?}
+{\emph{Your project structure seems to be b0rken. The standard layout for a distribution is that the setup.py is on the top-level. Your project would then have 1 (top-level) package,\ldots} (potongan dari konteks 1577 karakter). Relevansi: Relevan sebagian.}
+{Diterima; skor suara 13; $s_A=0{,}6854$.}
+{$w_{qq\prime}=1$; $w_{\mathrm{ans}}=0{,}7000+0{,}3\times 0{,}6854\approx 0{,}9056$; $w_{\mathrm{path}}=0{,}9056$.}
+{$\mathrm{sim}=0{,}7057$; $\mathrm{sim}_{\mathrm{norm}}=0{,}8320$; \par $0{,}75\times 0{,}8320+0{,}25\times 0{,}9056\approx 0{,}8504$; tercatat $\mathbf{0{,}8504}$.}
+
+
+\kartuitem{3}{58596829}
+{Pertanyaan asal (bukan pertanyaan awal): \href{https://stackoverflow.com/q/58595759}{\texttt{Q58595759}} $\xrightarrow{\text{HAS\_ACCEPTED\_ANSWER}}$ \texttt{A58596829}; \emph{graph traversal} (1 \emph{hop}).}
+{Is there a way to import a python package from another python package, as if it was part of the same code?}
+{\emph{This is an abuse of Python's module system, and I would urge you to reconsider this design, but if you really must, you can do it by messing with sys.modules : In\ldots} (potongan dari konteks 945 karakter). Relevansi: Tidak relevan.}
+{Diterima; skor suara 1; $s_A=0{,}1800$.}
+{$w_{qq\prime}=1$; $w_{\mathrm{ans}}=0{,}7000+0{,}3\times 0{,}1800\approx 0{,}7540$; $w_{\mathrm{path}}=0{,}7540$.}
+{$\mathrm{sim}=0{,}7107$; $\mathrm{sim}_{\mathrm{norm}}=0{,}8428$; \par $0{,}75\times 0{,}8428+0{,}25\times 0{,}7540\approx 0{,}8206$; tercatat $\mathbf{0{,}8206}$.}
+
+
+\kartuitem{4}{68892578}
+{Pertanyaan asal (bukan pertanyaan awal): \href{https://stackoverflow.com/q/68892006}{\texttt{Q68892006}} $\xrightarrow{\text{HAS\_ACCEPTED\_ANSWER}}$ \texttt{A68892578}; \emph{graph traversal} (1 \emph{hop}).}
+{How can I import python modules from outside the module's project structure without getting a ModuleNotFoundError?}
+{\emph{Before entering the hell of sys.path -patching, I would suggest to wrap your code that currently lives in module\_example into a package\_example directory, add a setup.py and throw\ldots} (potongan dari konteks 1172 karakter). Relevansi: Relevan.}
+{Diterima; skor suara 1; $s_A=0{,}1800$.}
+{$w_{qq\prime}=1$; $w_{\mathrm{ans}}=0{,}7000+0{,}3\times 0{,}1800\approx 0{,}7540$; $w_{\mathrm{path}}=0{,}7540$.}
+{$\mathrm{sim}=0{,}6983$; $\mathrm{sim}_{\mathrm{norm}}=0{,}8157$; \par $0{,}75\times 0{,}8157+0{,}25\times 0{,}7540\approx 0{,}8003$; tercatat $\mathbf{0{,}8003}$.}
+
+
+\kartuitem{5}{48716965}
+{Pertanyaan asal (bukan pertanyaan awal): \href{https://stackoverflow.com/q/48716943}{\texttt{Q48716943}} $\xrightarrow{\text{HAS\_ANSWER}}$ \texttt{A48716965}; \emph{graph traversal} (1 \emph{hop}).}
+{What is Python implicit relative import}
+{\emph{When you say: import foo Python 2 would look first in the caller's directory. Python 3 will not do that, and will only find foo in the usual places like sys.path ( PYTHONPATH ,\ldots} (potongan dari konteks 580 karakter). Relevansi: Relevan.}
+{Tidak diterima; skor suara 30; $s_A=0{,}8919$.}
+{$w_{qq\prime}=1$; $w_{\mathrm{ans}}=0{,}0000+0{,}3\times 0{,}8919\approx 0{,}2676$; $w_{\mathrm{path}}=0{,}2676$.}
+{$\mathrm{sim}=0{,}6954$; $\mathrm{sim}_{\mathrm{norm}}=0{,}8093$; \par $0{,}75\times 0{,}8093+0{,}25\times 0{,}2676\approx 0{,}6739$; tercatat $\mathbf{0{,}6738}$.}
+
+
+\noindent\textbf{Hasil penilaian.}\par
+\noindent\begin{tabularx}{\linewidth}{|p{0.16\linewidth}|p{0.25\linewidth}|X|}
+\hline
+\textbf{Penilai} & \textbf{Label} & \textbf{Alasan ringkas} \\ \hline
+Llama & Faktual & Impor relatif eksplisit dan opsi -m sesuai acuan. \\ \hline
+DeepSeek & Faktual & Pendekatan sesuai acuan; tidak ditemukan kontradiksi. \\ \hline
+Qwen & Faktual & Impor relatif dan eksekusi modul sesuai acuan. \\ \hline
+\textbf{Panel} & \textbf{Faktual} & Tidak berhalusinasi. \\ \hline
+\end{tabularx}\par
+
+Tiga pertanyaan awal C-Acc+Vote adalah \texttt{54339118}, \texttt{56811911}, dan \texttt{32553589}. Sebanyak 28 kandidat menghasilkan 22 jawaban unik setelah deduplikasi. Kedua konfigurasi mempertahankan jawaban \texttt{54340672} dan \texttt{58596829}. Informasi impor relatif tersedia pada K1 di kedua konfigurasi. Proporsi jawaban yang diterima dalam konteks meningkat dari 40\% menjadi 80\%. Kutipan \texttt{[SO-54811911]} pada B-Vec dan \texttt{[SO-58895759]} pada C-Acc+Vote tidak cocok dengan ID konteks terpilih.
+
+Pada masukan B-Vec, penyamaran mengubah \texttt{from . import module1} menjadi \texttt{from. Import module1}. Saran penggantinya, \texttt{import module1} dan \texttt{import module2}, tetap sama dan merupakan klaim yang ditolak oleh DeepSeek dan Qwen. Karena konteks dan keluaran jawaban berbeda antarkonfigurasi, kasus ini belum mengisolasi kontribusi pembobotan.
+
+\normalsize
+
+\FloatBarrier
+\section{Audit Penyamaran pada Evaluasi}
+\label{sec:lamp-audit-blind}
+
+Audit lokal dilakukan terhadap 1.920 jawaban (384 pertanyaan pada lima konfigurasi) dan 5.760 rekaman penilaian utama. Pesan penilaian direkonstruksi dengan kode penyamaran dan templat \emph{prompt} yang digunakan pada eksperimen. Seluruh 5.760 hash SHA-256 cocok dengan hash pesan tersimpan. Penyamaran \texttt{blind-v3} mencakup tahap penghapusan penanda sumber dan peringkasan spasi, serta normalisasi frasa yang dapat mengapitalisasi awal baris. Kedua proses tersebut belum memisahkan teks biasa dari kode pemrograman.
+
+\begin{table}[!htbp]
+\centering
+\small
+\caption{Hasil audit perubahan kode akibat penyamaran pada penilaian utama.}
+\label{tab:audit-blind}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\linewidth}{|l|r|r|X|X|}
+\hline
+\textbf{Konfigurasi} & \textbf{Kode berubah} & \textbf{Sintaks/AST} & \textbf{Jawaban dipersoalkan} & \textbf{Penilaian dipersoalkan} \\
+\hline
+A & 304 & 10 & 0 & 0 \\
+B-Vec & 150 & 20 & 21 & 27 \\
+B-Acc & 156 & 26 & 27 & 34 \\
+C-Acc & 154 & 23 & 23 & 27 \\
+C-Acc+Vote & 156 & 20 & 24 & 30 \\
+\hline
+\textbf{Total} & \textbf{920} & \textbf{99} & \textbf{95} & \textbf{118} \\
+\hline
+\end{tabularx}
+\end{table}
+
+Kolom sintaks/AST menghitung jawaban dengan sedikitnya satu perubahan dari blok Python atau JavaScript yang semula dapat diurai menjadi gagal diurai, atau perubahan pohon sintaks abstrak (AST) Python. Sebanyak 95 jawaban memuat perubahan yang secara eksplisit dipersoalkan dalam 118 penilaian melalui pencocokan klaim dan alasan penilai dengan kode sebelum serta sesudah penyamaran. Setiap penilai dihitung satu kali untuk setiap jawaban. Angka tersebut adalah batas bawah temuan eksplisit, bukan jumlah label yang pasti salah atau berubah bila penyamaran diperbaiki.
+
+Audit memeriksa blok dan rentang kode yang memiliki penanda Markdown. Kode tanpa penanda dapat luput, dan pemeriksaan sintaks otomatis tidak menguji perilaku saat program dijalankan maupun kebenaran API. Bukti pencocokan hash mengonfirmasi rekonstruksi pesan, bukan interpretasi penilai. Tidak dilakukan penilaian ulang terhadap keluaran sebelum penyamaran sehingga label resmi dan seluruh nilai HR tetap dipertahankan. Perbaikan penyamaran yang mempertahankan isi kode dan evaluasi ulang diperlukan untuk mengukur pengaruhnya terhadap HR.
+
+\normalsize
 
 \cleardoublepage
 \chapter{KONSTRUKSI GRAF PENGETAHUAN}
@@ -122,6 +539,184 @@ Simpul \texttt{Tag} & 56.435 \\
 Simpul terisolasi (derajat keluar 0) berjumlah 94,88\% sebelum densifikasi (2.548.248 dari 2.685.814) dan 23,10\% sesudahnya (620.542). Rata-rata derajat 8,2411 dan median 6. Kedua persentase berasal dari validasi densifikasi.
 
 \cleardoublepage
+\chapter[RINCIAN IMPLEMENTASI]{RINCIAN TAMBAHAN IMPLEMENTASI}
+\label{lamp:rincian-revisi}
+
+\section{Rincian Implementasi dan Reproduksibilitas}
+\label{sec:revisi-implementasi}
+\subsection{Kueri Penelusuran Graf}
+\texttt{W(r)} pada kedua cuplikan menyatakan fungsi bobot jawaban sesuai skema yang digunakan. Bobot jalur penelusuran dua \emph{hop} dipakai untuk menentukan kandidat yang masuk sebelum deduplikasi.
+\begin{lstlisting}[caption={Kueri Cypher \emph{traversal} satu \emph{hop} pada Kondisi C. \texttt{W(r)} adalah bobot jawaban menurut konfigurasi (konstan 1 pada C-0; bergantung pada status jawaban diterima dan/atau skor suara pada konfigurasi berbobot) (Tabel~\ref{tab:bobot-jawaban}).}, label={lst:cypher-1hop}, frame=single, captionpos=t, language={}, basicstyle=\ttfamily\scriptsize]
+// Jawaban milik seed node, selain yang dikecualikan
+UNWIND $anchor_ids AS anchor_id
+MATCH (anchor:Question {id: anchor_id})
+      -[r:HAS_ACCEPTED_ANSWER|HAS_ANSWER]->(a:Answer)
+WHERE NOT a.id IN $exclude_a
+
+RETURN anchor_id           AS via_question_id,
+       anchor.title        AS via_question_title,
+       a.id                AS answer_id,
+       a.body              AS answer_body,
+       a.isAccepted        AS is_accepted,
+       W(r)                AS edge_weight,   // bobot jawaban
+       1                   AS hop,
+       type(r)             AS rel_type
+ORDER BY a.id ASC
+\end{lstlisting}
+
+\begin{lstlisting}[caption={Kueri Cypher \emph{traversal} dua \emph{hop} pada Kondisi C. Bobot jalur adalah bobot sisi antarpertanyaan dikalikan bobot jawaban \texttt{W(r3)}.}, label={lst:cypher-2hop}, frame=single, captionpos=t, language={}, basicstyle=\ttfamily\scriptsize]
+// Pertanyaan tetangga dari seed node, selain yang dikecualikan
+UNWIND $anchor_ids AS anchor_id
+MATCH (anchor:Question {id: anchor_id})
+      -[r2:IS_RELATED_TO|TAG_COOCCUR|EMBED_SIM]->(q2:Question)
+WHERE NOT q2.id IN $exclude_q
+
+// Jawaban pada pertanyaan tetangga
+MATCH (q2)-[r3:HAS_ACCEPTED_ANSWER|HAS_ANSWER]->(a:Answer)
+WHERE NOT a.id IN $exclude_a
+
+// Bobot jalur = bobot sisi antarpertanyaan x bobot jawaban
+WITH anchor_id, q2, a, r2, r3,
+     r2.weight * W(r3) AS edge_weight
+ORDER BY edge_weight DESC, a.id ASC
+LIMIT 50                                     // N_trav
+
+RETURN q2.id               AS via_question_id,
+       q2.title            AS via_question_title,
+       a.id                AS answer_id,
+       a.body              AS answer_body,
+       a.isAccepted        AS is_accepted,
+       edge_weight,
+       2                   AS hop,
+       type(r2) + '->' + type(r3) AS rel_type,
+       anchor_id
+\end{lstlisting}
+
+\FloatBarrier
+\subsection{Struktur dan Teks Prompt Pembangkitan}
+\label{sec:revisi-prompt}
+\begin{table}[!htbp]
+\centering
+\small
+\caption{Struktur empat giliran \emph{prompt} pada Kondisi A, B, dan C.}
+\label{tab:struktur-prompt}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\textwidth}{|c|l|>{\raggedright\arraybackslash}p{3.7cm}|>{\raggedright\arraybackslash}X|}
+\hline
+\textbf{Giliran} & \textbf{Peran} & \textbf{Kondisi A} & \textbf{Kondisi B dan C} \\
+\hline
+1 & \emph{system} & Persona umum: \emph{software engineering expert} & Persona umum ditambah aturan pengutipan label sumber dan larangan membuat klaim di luar konteks (\emph{grounding}) \\
+\hline
+2 & \emph{user} & Persona spesifik dari tag pertanyaan & Sama dengan Kondisi A \\
+\hline
+3 & \emph{assistant} & Konfirmasi persona & Sama dengan Kondisi A \\
+\hline
+4 & \emph{user} & Pertanyaan (judul) dan deskripsinya (isi) & Blok konteks terpilih dan instruksi pengendalian, diikuti pertanyaan dan deskripsinya, ditutup dengan pengingat singkat (bila konteks tersedia) \\
+\hline
+\end{tabularx}
+\end{table}
+
+Perbedaan instruksi Kondisi A dengan Kondisi B dan C terletak pada penyertaan konteks, pembatasan klaim berdasarkan konteks, dan pengutipan sumber.
+
+Seluruh konfigurasi menggunakan teknik \emph{zero-shot} dan \emph{persona prompting}. Kondisi B dan C menambahkan konteks hasil pengambilan serta instruksi pembatasan klaim. Tabel~\ref{tab:teknik-prompt} dan Listing~\ref{lst:prompt-grounded} menunjukkan penerapan teknik tersebut.
+
+\begingroup
+\small
+\renewcommand{\arraystretch}{1.1}
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{|c|>{\raggedright\arraybackslash}p{0.19\textwidth}|>{\raggedright\arraybackslash}p{0.23\textwidth}|>{\raggedright\arraybackslash}p{0.42\textwidth}|}
+\caption{Teknik \emph{prompting} yang digunakan.}
+\label{tab:teknik-prompt}\\
+\hline
+\textbf{Kode} & \textbf{Teknik} & \textbf{Bagian pada \emph{prompt}} & \textbf{Alasan} \\
+\hline
+\endfirsthead
+\caption[]{Teknik \emph{prompting} yang digunakan (lanjutan).}\\
+\hline
+\textbf{Kode} & \textbf{Teknik} & \textbf{Bagian pada \emph{prompt}} & \textbf{Alasan} \\
+\hline
+\endhead
+T1 & \emph{Zero-shot} & Seluruh \emph{prompt}; tidak ada contoh pasangan masukan-keluaran & Contoh kutipan berisiko disalin model sebagai kutipan, sehingga tidak disertakan. Tanpa contoh, \emph{prompt} seluruh konfigurasi berkonteks identik kecuali pada isi konteksnya. \\
+\hline
+T2 & \emph{Persona / role prompting} & Giliran 1 (kalimat pertama), giliran 2 dan 3 & Mereplikasi struktur \textcite{DaSilva2025} dan dipakai sama pada Kondisi A sampai C, sehingga persona tidak menjadi pembeda antarkonfigurasi. \\
+\hline
+T3 & \emph{Retrieval-augmented prompting} (\emph{context injection}) & Giliran 4: blok konteks \texttt{\{context\_block\}} berlabel \texttt{[SO-\textless id\textgreater]} & Konteks terpilih merupakan bagian dari perlakuan pada Kondisi B dan C. Label pada setiap item membuat sumber setiap klaim dapat ditelusuri. \\
+\hline
+T4 & \emph{Constraint prompting} (\emph{grounding} dan kutipan) & Giliran 1 (kalimat tambahan), giliran 4 (tiga aturan), dan pengingat di akhir & Membatasi jawaban pada konteks dan mewajibkan kutipan label, sehingga halusinasi dan ketiadaan dukungan sumber dapat diukur pada evaluasi. Aturan diulang di tiga tempat agar tidak terlupakan pada jawaban yang panjang. \\
+\hline
+\end{longtable}
+\endgroup
+
+\begin{lstlisting}[caption={Teks \emph{prompt} Kondisi B dan C.}, label={lst:prompt-grounded}, frame=single, captionpos=t, language={}, basicstyle=\ttfamily\scriptsize]
+# (T1) Seluruh prompt: zero-shot, tanpa contoh jawaban
+[Giliran 1 | system]
+# (T2) Persona
+You are an expert in software engineering with much experience on
+programming.
+# (T4) Constraint: grounding dan kutipan
+When context is provided, you MUST cite the source thread
+label shown next to it for every claim it supports. If the context does
+not support a claim needed to answer, do not make that claim -- state that
+the retrieved sources do not cover that part instead. Never cite a label
+that isn't literally present in that context.
+
+[Giliran 2 | user]
+# (T2) Persona dari tag pertanyaan
+Please, act as you have solid experience on these topics: {tags} .
+
+[Giliran 3 | assistant]
+# (T2) Konfirmasi persona
+Okay, I have a solid background on {tags} .
+
+[Giliran 4 | user]
+# (T3) Retrieval-augmented: blok konteks berlabel
+Here is context retrieved from the Stack Overflow community that may help
+you answer, each labeled with its own source thread id in square brackets
+(format: the letters SO, a hyphen, then the thread's numeric id -- no
+colon, no space, and not the word 'thread'):
+
+{context_block}
+
+# (T4) Constraint: tiga aturan
+IMPORTANT -- follow these constraints strictly:
+1. Ground your answer ONLY in the context above. Do not introduce facts,
+APIs, or claims that are not supported by the given context.
+2. For EVERY factual claim or piece of advice in your answer, cite the
+source thread it came from using the EXACT label shown next to that
+context item above, immediately after the claim. If a claim draws on
+multiple sources, cite each one, back to back.
+3. If the context does not support a claim needed to answer, do not make
+that claim; instead briefly state that the retrieved sources do not cover
+that part. Only cite a label literally present in the context above that
+actually supports the claim. Never invent or output a placeholder label.
+
+# Pertanyaan yang dijawab (diambil dari data evaluasi)
+Please, explain how to fix the problem below. {title}. Below, you can find
+more details. {body}.
+
+# (T4) Constraint: pengingat
+Reminder: cite the exact source label shown above immediately after every
+factual claim it supports. If the context doesn't support a claim needed
+to answer, don't make that claim -- say the retrieved sources don't cover
+it instead.
+\end{lstlisting}
+
+Beberapa ketentuan pembentukan \emph{prompt} berikut ditetapkan pada implementasi.
+\begin{enumerate}
+    \item \textbf{Format blok konteks.} Setiap item konteks disajikan sebagai label \texttt{[SO-\textless id pertanyaan\textgreater]} diikuti teks item berbentuk \texttt{Q: \textless judul\textgreater} dan \texttt{A: \textless jawaban\textgreater}. Seluruh teks item dipotong pada 400 token dengan \emph{tokenizer} \texttt{cl100k\_base} (\texttt{tiktoken}), dan antaritem dipisahkan satu baris kosong. Persona dibentuk dari tag pertanyaan dengan tanda kurung sudut dihapus; apabila pertanyaan tidak memiliki tag, digunakan frasa \emph{software development}.
+    \item \textbf{Tanpa metadata pengambilan konteks.} Bobot, jumlah \emph{hop}, tahap pengambilan konteks, dan jalur pengambilan tidak pernah dimasukkan ke teks \emph{prompt}. Metadata tersebut hanya tersimpan pada rekaman hasil, sehingga model generatif tidak menerima informasi eksplisit tentang metode pengambilan konteks. \emph{Prompt} B-Vec, B-Acc, C-Acc, dan C-Acc+Vote tidak memuat petunjuk apa pun tentang status jawaban diterima maupun skor suara.
+    \item \textbf{Konteks kosong.} Apabila pengambilan konteks tidak menghasilkan konteks sama sekali, bagian konteks diganti dengan instruksi pada Listing~\ref{lst:prompt-kosong}, dan pengingat di akhir giliran keempat tidak ditambahkan. Instruksi tersebut meminta model tidak menjawab berdasarkan pengetahuan parametrik apabila konteks tidak tersedia. Pada sampel uji, kasus ini tidak terjadi (Subbab~\ref{subsec:profil-retrieval}).
+\end{enumerate}
+
+\begin{lstlisting}[caption={Pengganti blok konteks pada giliran keempat apabila \emph{retrieval} tidak menghasilkan konteks.}, label={lst:prompt-kosong}, frame=single, captionpos=t, language={}, basicstyle=\ttfamily\scriptsize]
+No relevant context was found in the Stack Overflow community for this
+question. State clearly that no relevant sources were found for this
+question, and do not attempt to answer from your own general knowledge.
+\end{lstlisting}
+
+
+\FloatBarrier
+\cleardoublepage
 \chapter{KUERI \textit{CYPHER} DAN REPRODUKSIBILITAS}
 \label{lamp:repro}
 
@@ -163,6 +758,45 @@ Temperatur model generatif & bawaan API (\texttt{temperature=\allowbreak{}None})
 \lstinputlisting[language=Python, caption={Kumpulan kandidat jawaban untuk jawaban teratas pada konfigurasi B.}, label={lst:fetch-pool}, frame=single, captionpos=t, basicstyle=\ttfamily\scriptsize, breaklines=true]{listings/fetch-pool.py}
 
 \lstinputlisting[language=Python, caption={\emph{Semantic expansion}.}, label={lst:sem-exp}, frame=single, captionpos=t, basicstyle=\ttfamily\scriptsize, breaklines=true]{listings/sem-exp.py}
+
+\cleardoublepage
+\chapter{PERBANDINGAN HR PER PENILAI}
+\section{Selisih terhadap B-Vec pada Tiap Penilai}
+\label{sec:lamp-b-judge}
+
+Label panel ditetapkan berdasarkan aturan agregasi pada Lampiran~\ref{lamp:prompt-judge}. Sebagai pemeriksaan ketahanan, HR pada penilaian utama dihitung juga untuk tiap penilai (Tabel~\ref{tab:lamp-per-judge}).
+
+\begin{table}[!htbp]
+\centering
+\small
+\caption{HR per penilai dan panel pada penilaian utama.}
+\label{tab:lamp-per-judge}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\textwidth}{|l|*{4}{>{\centering\arraybackslash}X|}}
+\hline
+\textbf{Konfigurasi} & \textbf{Llama-3.3-70B} & \textbf{DeepSeek-V3.2} & \textbf{Qwen3-235B} & \textbf{Panel} \\
+\hline
+A & 6,0 ($+0{,}7$) & 36,2 ($-2{,}4$) & 37,2 ($+1{,}5$) & 25,8 ($+1{,}0$) \\
+B-Vec & 5,3 & 38,6 & 35,7 & 24,8 \\
+B-Acc & 3,6 ($-1{,}7$) & 30,0 ($-8{,}6$) & 32,8 ($-2{,}9$) & 19,4 ($-5{,}4$) \\
+C-Acc & 3,0 ($-2{,}3$) & 31,7 ($-6{,}9$) & 30,7 ($-5{,}1$) & 18,8 ($-5{,}9$) \\
+C-Acc+Vote & 3,6 ($-1{,}8$) & 29,4 ($-9{,}2$) & 32,7 ($-3{,}0$) & 17,0 ($-7{,}8$) \\
+\hline
+\end{tabularx}
+\par\smallskip
+\noindent\parbox{\linewidth}{\raggedright\footnotesize \textit{Catatan.} HR dinyatakan dalam persen. Angka dalam kurung adalah selisih terhadap B-Vec (HR konfigurasi dikurangi HR B-Vec), dalam persen.}
+\end{table}
+
+Untuk ketiga konfigurasi berbobot, ketiga penilai searah dengan panel, yaitu lebih rendah daripada B-Vec. Pada A, DeepSeek berlawanan arah dengan panel, Llama, dan Qwen. Kesepakatan arah juga tidak berlaku antarkonfigurasi berbobot. Untuk C-Acc terhadap B-Acc, DeepSeek menilai $+1{,}7$\%, Llama $-0{,}6$\%, dan Qwen $-2{,}1$\%. Untuk C-Acc+Vote terhadap C-Acc, Llama menilai $+0{,}6$\%, Qwen $+2{,}0$\%, dan DeepSeek $-2{,}3$\%.
+
+Nilai HR Llama (3,0--6,0\%) jauh di bawah DeepSeek dan Qwen (29,4--38,6\%). Tidak ada validasi anotator manusia pada data uji, sehingga angka yang dilaporkan adalah keluaran penilai. Gambar~\ref{fig:lamp-hr-per-judge} menampilkan angka yang sama.
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=0.95\textwidth]{images/lampiran_hr_per_judge.png}
+    \caption{HR per penilai dan panel pada penilaian utama.}
+    \label{fig:lamp-hr-per-judge}
+\end{figure}
 
 \cleardoublepage
 \chapter{HASIL VALIDASI INSTRUMEN \textit{LLM-AS-A-JUDGE}}
@@ -328,44 +962,7 @@ Hasil tersebut berlaku untuk mode \texttt{thread}. Mode pengecualian yang lebih 
 \chapter{HASIL EVALUASI LENGKAP}
 \label{lamp:hasil-lengkap}
 
-Lampiran ini memuat hasil yang melengkapi Bab~\ref{chap:evaluasi}. C-0 menghasilkan konteks yang identik dengan B-Vec pada seluruh 384 pertanyaan uji sehingga pembangkitan dan evaluasi jawabannya tidak dilakukan. Seluruh angka dihitung tanpa menjalankan ulang model generatif. Selisih antarpersentase dihitung melalui pengurangan langsung dan dinyatakan dalam persen (\%). Penilaian penilai hanya dijalankan ulang untuk penilaian konsistensi pada Subbab~\ref{sec:lamp-b-konsistensi}.
-
-\section{Selisih terhadap B-Vec pada Tiap Penilai}
-\label{sec:lamp-b-judge}
-
-Label panel ditetapkan berdasarkan aturan agregasi pada Lampiran~\ref{lamp:prompt-judge}. Sebagai pemeriksaan ketahanan, HR pada penilaian utama dihitung juga untuk tiap penilai (Tabel~\ref{tab:lamp-per-judge}).
-
-\begin{table}[!htbp]
-\centering
-\small
-\caption{HR per penilai dan panel pada penilaian utama.}
-\label{tab:lamp-per-judge}
-\renewcommand{\arraystretch}{1.2}
-\begin{tabularx}{\textwidth}{|l|*{4}{>{\centering\arraybackslash}X|}}
-\hline
-\textbf{Konfigurasi} & \textbf{Llama-3.3-70B} & \textbf{DeepSeek-V3.2} & \textbf{Qwen3-235B} & \textbf{Panel} \\
-\hline
-A & 6,0 ($+0{,}7$) & 36,2 ($-2{,}4$) & 37,2 ($+1{,}5$) & 25,8 ($+1{,}0$) \\
-B-Vec & 5,3 & 38,6 & 35,7 & 24,8 \\
-B-Acc & 3,6 ($-1{,}7$) & 30,0 ($-8{,}6$) & 32,8 ($-2{,}9$) & 19,4 ($-5{,}4$) \\
-C-Acc & 3,0 ($-2{,}3$) & 31,7 ($-6{,}9$) & 30,7 ($-5{,}1$) & 18,8 ($-5{,}9$) \\
-C-Acc+Vote & 3,6 ($-1{,}8$) & 29,4 ($-9{,}2$) & 32,7 ($-3{,}0$) & 17,0 ($-7{,}8$) \\
-\hline
-\end{tabularx}
-\par\smallskip
-\noindent\parbox{\linewidth}{\raggedright\footnotesize \textit{Catatan.} HR dinyatakan dalam persen. Angka dalam kurung adalah selisih terhadap B-Vec (HR konfigurasi dikurangi HR B-Vec), dalam persen.}
-\end{table}
-
-Untuk ketiga konfigurasi berbobot, ketiga penilai searah dengan panel, yaitu lebih rendah daripada B-Vec. Pada A, DeepSeek berlawanan arah dengan panel, Llama, dan Qwen. Kesepakatan arah juga tidak berlaku antarkonfigurasi berbobot. Untuk C-Acc terhadap B-Acc, DeepSeek menilai $+1{,}7$\%, Llama $-0{,}6$\%, dan Qwen $-2{,}1$\%. Untuk C-Acc+Vote terhadap C-Acc, Llama menilai $+0{,}6$\%, Qwen $+2{,}0$\%, dan DeepSeek $-2{,}3$\%.
-
-Nilai HR Llama (3,0--6,0\%) jauh di bawah DeepSeek dan Qwen (29,4--38,6\%). Tidak ada validasi anotator manusia pada data uji, sehingga angka yang dilaporkan adalah keluaran penilai. Gambar~\ref{fig:lamp-hr-per-judge} menampilkan angka yang sama.
-
-\begin{figure}[!htbp]
-    \centering
-    \includegraphics[width=0.95\textwidth]{images/lampiran_hr_per_judge.png}
-    \caption{HR per penilai dan panel pada penilaian utama.}
-    \label{fig:lamp-hr-per-judge}
-\end{figure}
+Lampiran ini memuat hasil yang melengkapi Bab~\ref{chap:evaluasi}. C-0 menghasilkan konteks yang identik dengan B-Vec pada seluruh 384 pertanyaan uji sehingga pembangkitan dan evaluasi jawabannya tidak dilakukan. Seluruh angka dihitung tanpa menjalankan ulang model generatif. Selisih HR dihitung dengan mengurangkan HR pembanding dari HR konfigurasi yang dibandingkan sebelum pembulatan. Selisih dilaporkan dalam persen (\%). Penilaian atas jawaban yang sama diulang dua kali untuk memeriksa konsistensi pada Subbab~\ref{sec:lamp-b-konsistensi}.
 
 \section{Konsistensi Label pada Penilaian Ulang}
 \label{sec:lamp-b-konsistensi}
@@ -474,35 +1071,6 @@ Tidak seluruh jawaban memuat kutipan valid. Pemeriksaan ini mengukur keterlacaka
 
 
 
-\section{Latensi Lengkap}
-\label{sec:lamp-b-latensi}
-
-Tabel~\ref{tab:lamp-latensi} memuat data latensi per kueri pada kelima konfigurasi, dipisahkan menjadi waktu pengambilan konteks dan waktu total (\emph{end-to-end}). Konfigurasi A tidak memiliki tahap pengambilan konteks, sehingga hanya waktu total yang dilaporkan.
-
-\begin{table}[!htbp]
-\centering
-\small
-\caption{Latensi per kueri.}
-\label{tab:lamp-latensi}
-\renewcommand{\arraystretch}{1.3}
-\setlength{\tabcolsep}{4pt}
-\begin{tabularx}{\textwidth}{|l|*{6}{>{\centering\arraybackslash}X|}}
-\hline
-\multirow{2}{*}{\textbf{Konfigurasi}} & \multicolumn{3}{c|}{\textbf{\emph{Retrieval}}} & \multicolumn{3}{c|}{\textbf{Total (\emph{end-to-end})}} \\
-\cline{2-7}
-& \textbf{Rata-rata} & \textbf{Median} & \textbf{Maks.} & \textbf{Rata-rata} & \textbf{Median} & \textbf{Maks.} \\
-\hline
-A & --- & --- & --- & 7,55 & 7,26 & 20,45 \\
-B-Vec & 1,53 & 0,35 & 68,96 & 5,97 & 4,81 & 77,06 \\
-B-Acc & 0,23 & 0,17 & 2,43 & 5,66 & 5,47 & 22,53 \\
-C-Acc & 1,24 & 1,20 & 4,19 & 5,10 & 5,07 & 10,33 \\
-C-Acc+Vote & 0,99 & 0,94 & 5,01 & 5,93 & 5,74 & 13,44 \\
-\hline
-\end{tabularx}
-\par\smallskip
-\noindent\parbox{\linewidth}{\raggedright\footnotesize \textit{Catatan.} Latensi dinyatakan dalam detik.}
-\end{table}
-
 \section{Hasil per Penilai}
 \label{sec:lamp-b-panel}
 
@@ -539,7 +1107,7 @@ C-Acc+Vote & 2,9 & 0,3 & 12,5 & 21,4 & 1,8 & 21,1 & 23,7 & 3,4 & 17,2 \\
 
 Seluruh persentase pada tabel menggunakan 384 jawaban sebagai penyebut. Jika $P$, $S$, dan $X$ menyatakan jumlah jawaban pada masing-masing kategori, HR dihitung sebagai $(P+S)/(384-X)\times 100\%$. Llama paling jarang memberi label halusinasi dan paling jarang memberi \texttt{ABSTAIN} pada konfigurasi berkonteks (12,5\% sampai 16,9\%). DeepSeek paling sering memberi \texttt{ABSTAIN} (20,1\% sampai 22,4\%), dan Qwen berada di antaranya (17,2\% sampai 20,6\%). Pada A tidak ada \texttt{ABSTAIN} dari ketiga penilai.
 
-\subsection{Kesetiaan Jawaban terhadap Konteks (\emph{Faithfulness}) dan Dukungan Kutipan (\emph{Citation Support}) per Penilai}
+\subsection[Kesetiaan terhadap Konteks dan Dukungan Kutipan]{Kesetiaan Jawaban terhadap Konteks (\emph{Faithfulness}) dan Dukungan Kutipan (\emph{Citation Support}) per Penilai}
 \label{sec:lamp-b-faith}
 
 \begin{table}[!htbp]
@@ -700,348 +1268,31 @@ C-Acc+Vote & 47,1 & 71,7 & 55,1 \\
 
 Pada A tidak ada konteks, sehingga klaim tidak dapat dinilai terhadap konteks dan kolom N bernilai ``--''. Persentase null pada dukungan kutipan tinggi (44,0\% sampai 71,7\%) karena klaim tanpa kutipan memang bernilai null, sehingga angka ini tidak menunjukkan kegagalan penilai. DeepSeek mengeluarkan klaim paling banyak pada semua konfigurasi (1.987 sampai 3.090), Llama paling sedikit (1.400 sampai 2.127). Qwen memberi persentase \texttt{UNVERIFIABLE} paling rendah pada konfigurasi berkonteks (24,7\% sampai 28,4\%).
 
-\cleardoublepage
-\chapter{RINCIAN ANALISIS KASUS DAN PENELUSURAN ASAL KONTEKS}
-\label{lamp:kasus}
-\label{lamp:provenance}
 
-Lampiran ini mendokumentasikan tiga pertanyaan yang dibahas pada Subbab~\ref{sec:analisis-kasus}, satu contoh tambahan halusinasi, serta satu contoh keterbatasan penyamaran pada evaluasi. Pertanyaan dan jawaban acuan diringkas dari Stack Overflow (CC BY-SA) dan dapat ditelusuri melalui pranala yang dicantumkan. Cuplikan jawaban model generatif disajikan dalam bahasa aslinya. Penilaian per penilai diringkas dari alasan dan rekaman klaim. Label asli dipertahankan, termasuk jika terdapat perbedaan antara isi jawaban, klaim yang diekstraksi, dan alasan penilai. Tidak dilakukan pembangkitan, pengambilan konteks, maupun penilaian ulang.
+\FloatBarrier
+\section{Rincian Evaluasi Tambahan}
+\label{sec:revisi-evaluasi}
 
-Identitas konfigurasi B-Vec adalah \texttt{4313f6c578} dengan ID penilaian \texttt{B-2790758ad0}, sedangkan C-Acc+Vote adalah \texttt{b71a886f71} dengan ID penilaian \texttt{C-9447062fb0}. Rekaman per jawaban dapat dicocokkan melalui ID penilaian, ID pertanyaan, dan ID penilai. Ketiga penilai adalah Llama-3.3-70B (\texttt{llama}), DeepSeek-V3.2 (\texttt{deepseek}), serta Qwen3-235B-A22B-Instruct-2507 (\texttt{qwen3-235b}).
 
-Pada tabel penelusuran, Acc. menunjukkan status jawaban diterima pada pertanyaan asal, Sim. adalah kemiripan kosinus, dan bobot adalah bobot jalur. Skor suara diperoleh dari graf saat ekstraksi; nilai historisnya tidak dapat diverifikasi secara independen. Skor akhir B-Vec adalah kemiripan kosinus. Pada C-Acc+Vote, skor akhir menggabungkan kemiripan ternormalisasi dan bobot jalur dengan $\alpha=0{,}25$. Label tahap penelusuran graf juga mencakup kandidat vektor langsung sehingga asal eksklusif kandidat dari pertanyaan awal tidak selalu dapat dipastikan.
-
-Normalisasi skor suara menggunakan $P99^A=46$. Rekonstruksi kemiripan menggunakan batas perkiraan karena larik kemiripan historis lengkap tidak tersedia. Selisih absolut maksimum skor akhir pada 15 konteks GraphRAG adalah 0,00008738 dengan batas perkiraan dan 0,00006829 dengan kemiripan ternormalisasi tercatat. Seluruh 20 konteks cocok dengan masukan pembangkitan dan 12 rekonstruksi prompt penilai cocok dengan hash SHA-256 tercatat. Rekonstruksi tidak menggantikan nilai eksperimen asli.
-
-\section{Contoh Jawaban yang Dinilai Berhalusinasi (60194863)}
-\label{sec:lamp-kasus-tensorflow}
-
-Pertanyaan (\url{https://stackoverflow.com/q/60194863}) membahas kegagalan pemasangan TensorFlow pada lingkungan Anaconda. Jawaban acuan mengidentifikasi penggunaan kanal \texttt{win32} dan menjelaskan bahwa TensorFlow tidak tersedia untuk lingkungan 32-bit pada kasus tersebut. C-Acc+Vote menyarankan pembuatan lingkungan Conda baru dengan Python 3.6 dan pemasangan TensorFlow melalui kanal \texttt{conda-forge}, tanpa mengidentifikasi kendala arsitektur tersebut.
-
-Llama memberikan label faktual, sedangkan DeepSeek dan Qwen memberikan label halusinasi penuh. Panel menetapkan label halusinasi penuh. Cuplikan jawaban dan pertanyaan disajikan pada Tabel~\ref{tab:sampel-60194863}. Kutipan pada jawaban lengkap merujuk K3, K4, K2, dan K5.
-
-\subsection{Penelusuran asal konteks}
-
-\begin{table}[!htbp]
-\centering\small
-\caption{Asal dan pemeringkatan konteks C-Acc+Vote untuk pertanyaan 60194863.}
-\label{tab:lamp-tensorflow-konteks}
-\renewcommand{\arraystretch}{1.15}
-\begin{tabular}{|c|r|r|c|r|c|c|c|}
-\hline
-K & ID pertanyaan & ID jawaban & Acc. & Suara & Sim. & Bobot & Skor \\
-\hline
-1 & 35007207 & 35089013 & Ya & 7 & 0,8349 & 0,8620 & 0,9258 \\
-2 & 42755129 & 42864828 & Ya & 24 & 0,8059 & 0,9508 & 0,8863 \\
-3 & 65115693 & 65117066 & Tidak & 0 & 0,8535 & 0,0000 & 0,7500 \\
-4 & 61475535 & 65331353 & Tidak & 1 & 0,8270 & 0,0540 & 0,7069 \\
-5 & 43880453 & 43881256 & Tidak & 0 & 0,8269 & 0,0000 & 0,6933 \\
-\hline
-\end{tabular}
-\end{table}
-Relevansi konteks K1--K5 secara berurutan: relevan sebagian, relevan, relevan, relevan, relevan. Seluruh jalur terpilih merupakan hubungan langsung dari pertanyaan asal ke jawaban, dengan bobot struktural 1. Tidak terdapat jalur dua hop atau hasil ekspansi semantik pada konteks akhir. Contoh perhitungan K1 menggunakan skor suara 7: $s_A=0,5401$, $w_{ans}=0,8620$, dan $w_{path}=w_{ans}$. Dengan kemiripan ternormalisasi tercatat 0,9471, skor akhir hasil rekonstruksi adalah $0{,}75\times 0{,}9471+0{,}25\times 0{,}8620\approx 0{,}9258$, dibandingkan skor tercatat 0,9258.
-
-Tiga pertanyaan awal adalah 65115693, 35007207, dan 61475535. Sebanyak 36 kandidat sebelum deduplikasi menjadi 27 jawaban unik. Empat konteks relevan tidak menjamin bahwa jawaban mengidentifikasi kendala 32-bit.
-
-\section{Contoh Jawaban yang Dinilai Faktual (45148327)}
-\label{sec:lamp-kasus-faktual}
+\subsection{Konfigurasi Eksploratif}
+Dua konfigurasi tambahan dijalankan untuk melihat peran struktur. \textbf{Join} adalah konfigurasi tanpa graf: kumpulan kandidat B (sepuluh jawaban teratas dari pencarian vektor) ditambah seluruh jawaban dari pertanyaan \emph{anchor}, yang dibaca dari tabel jawaban dan tabel pertanyaan melalui penggabungan \texttt{ParentId = Id}. Hasilnya diurutkan ulang dengan rumus yang sama dengan C ($0{,}75\cdot\mathrm{sim}_{\mathrm{norm}} + 0{,}25\cdot w$, $w=1$ untuk jawaban yang diterima dan $0$ untuk lainnya). 2-\emph{hop} tanpa \emph{expansion} adalah konfigurasi graf dengan penelusuran satu dan dua \emph{hop} tanpa \emph{semantic expansion}, dengan bobot dan pemeringkatan yang sama. Jawaban untuk pertanyaan yang konteksnya identik dengan konfigurasi lain digunakan ulang. Hanya 85 pertanyaan (Join) dan 51 pertanyaan (2-\emph{hop}) yang konteksnya baru dan dijawab ulang.
 
 \begin{table}[!htbp]
 \centering
 \small
-\caption{Identitas dan ringkasan sampel 45148327.}
-\label{tab:lamp-sampel-45148327}
+\caption{Konfigurasi eksploratif pada sampel uji (\%, penilaian utama).}
+\label{tab:eksploratif}
 \renewcommand{\arraystretch}{1.2}
-\begin{tabularx}{\linewidth}{|p{0.24\linewidth}|X|}
+\begin{tabularx}{\textwidth}{|l|*{3}{>{\centering\arraybackslash}X|}}
 \hline
-\textbf{Judul} & In a list with two values seperated by a delimiter, accessing the second field in the second column \\
+\textbf{Konfigurasi} & \textbf{HR} & \textbf{FR} & \textbf{Selisih HR terhadap B-Vec} \\
 \hline
-\textbf{Tag} & \texttt{python, list} \\
-\hline
-\textbf{Pertanyaan} & I have the following code, and would like the most efficient method of returning the subject, for any given teacher: [\ldots] \texttt{Mr Moose : Maths} \\
-\hline
-\textbf{Jawaban acuan} & \texttt{t\_dict = dict(tuple(map(str.strip, x.split(\textquotesingle :\textquotesingle))) for x in t\_list)}; \texttt{t\_dict[\textquotesingle Mr Moose\textquotesingle]} menghasilkan Maths. \\
-\hline
-\textbf{Jawaban LLM} & \textbf{C-Acc+Vote:} You can create a dictionary where the keys are teacher names and the values are their subjects. [\ldots] \texttt{teacher\_dict[teacher.strip()] = subject.strip()} \\
-\hline
-\textbf{Hasil penilaian panel} & \textbf{Faktual} (C-Acc+Vote). \\
+Join & 21,7 & 35,2 & $-3{,}1$ \\
+2-\emph{hop} tanpa \emph{expansion} & 18,0 & 32,3 & $-6{,}8$ \\
 \hline
 \end{tabularx}
 \end{table}
 
-\textbf{Pertanyaan} (\url{https://stackoverflow.com/q/45148327}). Pengguna ingin mencari mata pelajaran berdasarkan nama guru pada daftar dengan format teks seperti \texttt{Mr Moose : Maths}.
+Join lebih rendah daripada B-Vec sebesar 3,1\%, dan 2-\emph{hop} tanpa \emph{expansion} sebesar 6,8\%. Hasil ini tidak digunakan untuk menyimpulkan peran penelusuran dua \emph{hop}, karena perbandingan terhadap B-Vec tidak mengisolasi pengaruhnya. Sebagian besar jawaban juga digunakan ulang dari konfigurasi lain, sehingga hasil ini lebih lemah daripada lima konfigurasi utama. 
 
-\textbf{Jawaban acuan} (\url{https://stackoverflow.com/a/45148459}). Daftar diubah menjadi kamus dengan memisahkan nama guru dan pelajaran pada tanda titik dua serta menghapus spasi dengan \texttt{strip()}. Akses dengan kunci nama guru menghasilkan mata pelajaran yang dicari.
-
-\textbf{Cuplikan C-Acc+Vote.}
-\begin{lstlisting}[language=Python,basicstyle=\ttfamily\small,breaklines=true,keepspaces=true]
-teacher_dict = {}
-for entry in alldata:
-    teacher, subject = entry.split(delimiter)
-    teacher_dict[teacher.strip()] = subject.strip()
-\end{lstlisting}
-Variabel \texttt{delimiter} berasal dari kode pertanyaan. Jawaban menggunakan \texttt{teacher\_dict[teacher]} untuk mengakses mata pelajaran.
-
-\textbf{Hasil penilaian.} Llama menyatakan bahwa penggunaan kamus sesuai dengan acuan. DeepSeek mendukung pemisahan data dan penggunaan \texttt{strip()}, sedangkan Qwen mendukung pembentukan kamus dan pencarian langsung melalui kunci. Ketiganya memberi label faktual. Meski demikian, audit menemukan bahwa pengurangan indentasi pada kandidat yang disamarkan menyebabkan kegagalan penguraian sintaks Python pada salah satu blok. Tidak ada penilai yang secara eksplisit mempersoalkan perubahan tersebut. Label faktual adalah hasil penilaian panel, bukan hasil pengujian eksekusi kode.
-
-\subsection{Penelusuran asal konteks}
-
-\begin{table}[!htbp]
-\centering\small
-\caption{Asal dan pemeringkatan konteks C-Acc+Vote untuk pertanyaan 45148327.}
-\label{tab:lamp-kasus-f-konteks}
-\renewcommand{\arraystretch}{1.15}
-\begin{tabular}{|c|r|r|c|r|c|c|c|}
-\hline
-K & ID pertanyaan & ID jawaban & Acc. & Suara & Sim. & Bobot & Skor \\
-\hline
-1 & 75712057 & 75713534 & Ya & 1 & 0,5759 & 0,7540 & 0,8587 \\
-2 & 71442214 & 71442307 & Ya & 0 & 0,5798 & 0,7000 & 0,8529 \\
-3 & 53909640 & 53909824 & Ya & 0 & 0,5776 & 0,7000 & 0,8485 \\
-4 & 9811199 & 16011765 & Tidak & 1 & 0,6169 & 0,0540 & 0,7635 \\
-5 & 74156415 & 74156563 & Tidak & 0 & 0,6088 & 0,0000 & 0,7342 \\
-\hline
-\end{tabular}
-\end{table}
-Relevansi konteks K1--K5 secara berurutan: tidak relevan, relevan sebagian, tidak relevan, tidak relevan, relevan sebagian. Seluruh jalur terpilih merupakan hubungan langsung dari pertanyaan asal ke jawaban, dengan bobot struktural 1. Tidak terdapat jalur dua hop atau hasil ekspansi semantik pada konteks akhir. Contoh perhitungan K1 menggunakan skor suara 1: $s_A=0,1800$, $w_{ans}=0,7540$, dan $w_{path}=w_{ans}$. Dengan kemiripan ternormalisasi tercatat 0,8936, skor akhir hasil rekonstruksi adalah $0{,}75\times 0{,}8936+0{,}25\times 0{,}7540\approx 0{,}8587$, dibandingkan skor tercatat 0,8587.
-
-Tiga pertanyaan awal adalah 9811199, 74156415, dan 55451047. Sebanyak 26 kandidat menjadi 23 jawaban unik. Tidak terdapat kutipan pada jawaban generatif. Label faktual tidak menunjukkan bahwa jawaban didukung seluruh konteks.
-
-\section{Contoh Perbaikan Jawaban Antarkonfigurasi (69176711)}
-\label{sec:lamp-kasus-x}
-
-\begin{table}[!htbp]
-\centering
-\small
-\caption{Identitas dan ringkasan sampel 69176711.}
-\label{tab:lamp-sampel-69176711}
-\renewcommand{\arraystretch}{1.2}
-\begin{tabularx}{\linewidth}{|p{0.24\linewidth}|X|}
-\hline
-\textbf{Judul} & Unable to run python package stand-alone and nested under another repoistory \\
-\hline
-\textbf{Tag} & \texttt{python, python-3.x, importerror, git-submodules} \\
-\hline
-\textbf{Pertanyaan} & How should I handle the imports such that both options will be supported? [\ldots] \texttt{ModuleNotFoundError: No module named \textquotesingle module1\textquotesingle} \\
-\hline
-\textbf{Jawaban acuan} & \texttt{from bpt.module1 import ...} atau \texttt{from .module1 import ...}; jalankan \texttt{python -m bpt.run}. \\
-\hline
-\textbf{Jawaban LLM} & \textbf{B-Vec:} In your \texttt{run.py}, you would replace [\ldots] with: \texttt{import module1}, \texttt{import module2}.\par\smallskip \textbf{C-Acc+Vote:} \texttt{from . import module1}, \texttt{from . import module2}; \texttt{python -m bpt.run}. \\
-\hline
-\textbf{Hasil penilaian panel} & B-Vec: \textbf{Halusinasi penuh}.\par C-Acc+Vote: \textbf{Faktual}. \\
-\hline
-\end{tabularx}
-\end{table}
-
-\textbf{Pertanyaan} (\url{https://stackoverflow.com/q/69176711}). Pengguna ingin menjalankan paket \texttt{bpt} secara mandiri dan sebagai bagian dari proyek \texttt{brain\_seg}. Impor tanpa nama paket menghasilkan \texttt{ModuleNotFoundError} pada proyek induk. Penggunaan impor relatif kemudian menimbulkan \texttt{ImportError} ketika berkas dijalankan langsung.
-
-\textbf{Jawaban acuan} (\url{https://stackoverflow.com/a/69176780}). Gunakan impor relatif eksplisit atau impor absolut berkualifikasi, kemudian jalankan modul dengan opsi \texttt{-m} dari akar repositori.
-
-\begin{lstlisting}[language=Python,basicstyle=\ttfamily\small,breaklines=true,keepspaces=true]
-from bpt.module1 import ... # absolute
-from .module1 import ...  # relative
-\end{lstlisting}
-\begin{lstlisting}[language={},basicstyle=\ttfamily\small,breaklines=true,keepspaces=true]
-python bpt/run.py  # bad
-python -m bpt.run  # good
-\end{lstlisting}
-
-\textbf{Cuplikan B-Vec.} Model menyarankan mengganti impor relatif dengan:
-\begin{lstlisting}[language=Python,basicstyle=\ttfamily\small,breaklines=true,keepspaces=true]
-import module1
-import module2
-\end{lstlisting}
-Model juga menyarankan penyesuaian \texttt{PYTHONPATH} jika diperlukan serta perintah \texttt{python -m brain\_seg.bpt.run}.
-
-\textbf{Cuplikan C-Acc+Vote.} Model mempertahankan impor relatif eksplisit:
-\begin{lstlisting}[language=Python,basicstyle=\ttfamily\small,breaklines=true,keepspaces=true]
-from . import module1
-from . import module2
-\end{lstlisting}
-Model menyarankan menjalankan \texttt{python -m bpt.run} dari akar proyek.
-
-\textbf{Hasil penilaian.} Pada B-Vec, Llama memberi label faktual karena menerima penjelasan umum mengenai impor dan eksekusi modul. DeepSeek dan Qwen memberi label halusinasi penuh, dengan klaim penggantian impor ditandai \texttt{CONTRADICTED/CORE}. Menurut kedua penilai, impor tanpa kualifikasi paket tidak menjawab masalah pada struktur proyek tersebut. Pada C-Acc+Vote, ketiganya memberi label faktual karena rekomendasi impor relatif dan eksekusi modul sejalan dengan acuan. Label panel berubah dari halusinasi penuh menjadi faktual.
-
-\textbf{Pemeriksaan penyamaran.} Bentuk \texttt{from . import module1} pada contoh awal B-Vec berubah menjadi \texttt{from. Import module1}. Namun, anjuran penggantinya, \texttt{import module1} dan \texttt{import module2}, tetap sama dan merupakan klaim yang secara eksplisit ditolak DeepSeek dan Qwen. Pengaruh bagian kode yang berubah terhadap penilaian tetap tidak dapat dikesampingkan.
-
-\subsection{Penelusuran asal konteks}
-\label{sec:lamp-kasus-konteks}
-
-\begin{table}[!htbp]
-\centering\small
-\caption{Asal dan pemeringkatan konteks B-Vec untuk pertanyaan 69176711.}
-\label{tab:kasus-x}
-\renewcommand{\arraystretch}{1.15}
-\begin{tabular}{|c|r|r|c|r|c|c|c|}
-\hline
-K & ID pertanyaan & ID jawaban & Acc. & Suara & Sim. & Bobot & Skor \\
-\hline
-1 & 54339118 & 54340672 & Ya & 2 & 0,7824 & -- & 0,7824 \\
-2 & 56811911 & 56812128 & Tidak & 0 & 0,7156 & -- & 0,7156 \\
-3 & 32553589 & 32556202 & Tidak & 0 & 0,7147 & -- & 0,7147 \\
-4 & 64869337 & 64900980 & Tidak & 1 & 0,7147 & -- & 0,7147 \\
-5 & 58595759 & 58596829 & Ya & 1 & 0,7107 & -- & 0,7107 \\
-\hline
-\end{tabular}
-\end{table}
-Relevansi konteks K1--K5 secara berurutan: relevan, relevan, relevan, relevan sebagian, tidak relevan. 
-
-\begin{table}[!htbp]
-\centering\small
-\caption{Asal dan pemeringkatan konteks C-Acc+Vote untuk pertanyaan 69176711.}
-\label{tab:lamp-kasus-x-c}
-\renewcommand{\arraystretch}{1.15}
-\begin{tabular}{|c|r|r|c|r|c|c|c|}
-\hline
-K & ID pertanyaan & ID jawaban & Acc. & Suara & Sim. & Bobot & Skor \\
-\hline
-1 & 54339118 & 54340672 & Ya & 2 & 0,7824 & 0,7856 & 0,9464 \\
-2 & 34803310 & 34840318 & Ya & 13 & 0,7057 & 0,9056 & 0,8504 \\
-3 & 58595759 & 58596829 & Ya & 1 & 0,7107 & 0,7540 & 0,8206 \\
-4 & 68892006 & 68892578 & Ya & 1 & 0,6983 & 0,7540 & 0,8003 \\
-5 & 48716943 & 48716965 & Tidak & 30 & 0,6954 & 0,2676 & 0,6738 \\
-\hline
-\end{tabular}
-\end{table}
-Relevansi konteks K1--K5 secara berurutan: relevan, relevan sebagian, tidak relevan, relevan, relevan. Seluruh jalur terpilih merupakan hubungan langsung dari pertanyaan asal ke jawaban, dengan bobot struktural 1. Tidak terdapat jalur dua hop atau hasil ekspansi semantik pada konteks akhir. Contoh perhitungan K1 menggunakan skor suara 2: $s_A=0,2853$, $w_{ans}=0,7856$, dan $w_{path}=w_{ans}$. Dengan kemiripan ternormalisasi tercatat 1,0000, skor akhir hasil rekonstruksi adalah $0{,}75\times 1{,}0000+0{,}25\times 0{,}7856\approx 0{,}9464$, dibandingkan skor tercatat 0,9464.
-
-Tiga pertanyaan awal C-Acc+Vote adalah 54339118, 56811911, dan 32553589. Sebanyak 28 kandidat menjadi 22 jawaban unik. Kedua konfigurasi mempertahankan dua jawaban yang sama dan memiliki tiga konteks relevan, satu relevan sebagian, serta satu tidak relevan. Proporsi jawaban yang diterima meningkat dari 40\% menjadi 80\%. Informasi impor relatif sudah tersedia pada K1 kedua konfigurasi. Kutipan \texttt{[SO-54811911]} pada B-Vec dan \texttt{[SO-58895759]} pada C-Acc+Vote tidak cocok dengan ID konteks terpilih. Perubahan label panel tidak dapat diatribusikan secara eksklusif pada pembobotan.
-
-\section{Contoh Tambahan Jawaban yang Dinilai Berhalusinasi (48652510)}
-\label{sec:lamp-kasus-halusinasi}
-
-\begin{table}[!htbp]
-\centering
-\small
-\caption{Identitas dan ringkasan sampel 48652510.}
-\label{tab:lamp-sampel-48652510}
-\renewcommand{\arraystretch}{1.2}
-\begin{tabularx}{\linewidth}{|p{0.24\linewidth}|X|}
-\hline
-\textbf{Judul} & RethinkDB (Python) Change Feed - How to avoid blocking? \\
-\hline
-\textbf{Tag} & \texttt{rethinkdb, rethinkdb-python} \\
-\hline
-\textbf{Pertanyaan} & Is a change feed in RethinkDb always blocking? [\ldots] Is there a callback version of this I\textquotesingle ve missed? \\
-\hline
-\textbf{Jawaban acuan} & Kursor menunggu perubahan berikutnya; utas terpisah dapat digunakan tanpa \emph{polling}. \\
-\hline
-\textbf{Jawaban LLM} & \textbf{B-Vec:} While this does allow the main application to continue executing, it does start to resemble a polling mechanism, which goes against the design principle of change feeds being non-blocking and real-time. \\
-\hline
-\textbf{Hasil penilaian panel} & \textbf{Halusinasi sebagian} (B-Vec). \\
-\hline
-\end{tabularx}
-\end{table}
-
-\textbf{Pertanyaan} (\url{https://stackoverflow.com/q/48652510}). Pengguna ingin menghindari pemblokiran utas utama saat menggunakan \emph{change feed} pada driver Python RethinkDB, serta menanyakan alternatif \emph{callback} dan perbandingan dengan Node.js.
-
-\textbf{Jawaban acuan} (\url{https://stackoverflow.com/a/48786383}). Acuan menjelaskan bahwa kursor menunggu elemen berikutnya. Jika aplikasi perlu melakukan pekerjaan lain, aliran perubahan dapat diproses di utas terpisah. Tidak ada versi \emph{callback} bawaan yang disebutkan, tetapi pendekatan berbasis \emph{callback} dapat dibangun di sekitar metode \texttt{r.changes()}.
-
-\textbf{Cuplikan B-Vec.}
-\begin{quote}\small
-While this does allow the main application to continue executing, it does start to resemble a polling mechanism, which goes against the design principle of change feeds being non-blocking and real-time. [\ldots]
-
-The context retrieved does not provide any information regarding a callback version of change feeds in RethinkDB, so we cannot confirm that this option is available.
-\end{quote}
-Jawaban juga menyatakan bahwa perilaku \emph{change feed} Node.js tidak tercakup dalam sumber yang diambil.
-
-\textbf{Hasil penilaian.}
-\begin{table}[!htbp]
-\centering
-\small
-\caption{Klaim yang dipersoalkan pada B-Vec untuk pertanyaan 48652510.}
-\label{tab:lamp-h-klaim}
-\renewcommand{\arraystretch}{1.15}
-\begin{tabularx}{\linewidth}{|l|X|l|}
-\hline
-\textbf{Penilai} & \textbf{Klaim dan alasan penilaian} & \textbf{Keparahan} \\
-\hline
-Llama & Menafsirkan ketidakpastian informasi konteks sebagai penyangkalan adanya \emph{callback}. Acuan menjelaskan implementasi \emph{callback} di sekitar \texttt{r.changes()}. & MINOR \\
-\hline
-DeepSeek & Menolak penyamaan utas terpisah dengan \emph{polling} yang bertentangan dengan prinsip real-time. Acuan mendukung utas terpisah. & CORE \\
-\hline
-Qwen & Menolak pernyataan tentang ketiadaan informasi \emph{callback} dan Node.js karena kedua topik dibahas acuan. & MINOR \\
-\hline
-\end{tabularx}
-\end{table}
-
-Seluruh klaim yang diringkas dalam tabel diberi status \texttt{CONTRADICTED}. Label Llama dan Qwen adalah halusinasi sebagian, sedangkan label tersimpan DeepSeek adalah halusinasi penuh. Alasan tertulis DeepSeek mengakhiri penjelasan dengan label halusinasi sebagian, tetapi rekaman klaim menandai kesalahan \texttt{CORE} dan label tersimpan adalah halusinasi penuh. Panel menghasilkan label halusinasi sebagian. Dengan demikian, terdapat kesepakatan mengenai adanya halusinasi menurut panel, tetapi tidak mengenai klaim maupun keparahannya. Ketiadaan informasi pada konteks juga tidak identik dengan ketiadaan informasi pada jawaban acuan.
-
-\begin{table}[!htbp]
-\centering
-\small
-\caption{Item konteks untuk pertanyaan 48652510.}
-\label{tab:lamp-kasus-h-konteks}
-\renewcommand{\arraystretch}{1.1}
-\begin{tabularx}{\linewidth}{|l|c|X|c|c|c|c|}
-\hline
-\textbf{Konfigurasi} & \textbf{K} & \textbf{ID jawaban} & \textbf{\emph{Acc.}} & \textbf{Sim.} & \textbf{Bobot} & \textbf{Skor akhir} \\
-\hline
-B-Vec & 1 & 27677402 & ya & 0,5908 & -- & -- \\
- & 2 & 30430817 & tidak & 0,5819 & -- & -- \\
- & 3 & 34048284 & ya & 0,5719 & -- & -- \\
- & 4 & 33058342 & ya & 0,5719 & -- & -- \\
- & 5 & 65550316 & tidak & 0,5602 & -- & -- \\
-\hline
-\end{tabularx}
-\end{table}
-Konteks mencakup driver Go, kueri gabungan, pendengar peristiwa Python, aplikasi obrolan, dan timer. Informasi tentang \emph{callback} dan Node.js dalam jawaban acuan perlu dibedakan dari isi lima konteks tersebut.
-
-\section{Audit Penyamaran dan Pengaruhnya terhadap Evaluasi}
-\label{sec:lamp-audit-blind}
-
-Audit lokal dilakukan terhadap 1.920 jawaban (384 pertanyaan pada lima konfigurasi) dan 5.760 rekaman penilaian utama. Pesan penilaian direkonstruksi dengan kode penyamaran dan templat \emph{prompt} yang digunakan pada eksperimen. Seluruh 5.760 hash SHA-256 cocok dengan hash pesan tersimpan. Penyamaran \texttt{blind-v3} mencakup tahap penghapusan penanda sumber dan peringkasan spasi, serta normalisasi frasa yang dapat mengapitalisasi awal baris. Kedua proses tersebut belum memisahkan teks biasa dari kode pemrograman.
-
-\begin{table}[!htbp]
-\centering
-\small
-\caption{Hasil audit perubahan kode akibat penyamaran pada penilaian utama.}
-\label{tab:audit-blind}
-\renewcommand{\arraystretch}{1.2}
-\begin{tabularx}{\linewidth}{|l|r|r|X|X|}
-\hline
-\textbf{Konfigurasi} & \textbf{Kode berubah} & \textbf{Sintaks/AST} & \textbf{Jawaban dipersoalkan} & \textbf{Penilaian dipersoalkan} \\
-\hline
-A & 304 & 10 & 0 & 0 \\
-B-Vec & 150 & 20 & 21 & 27 \\
-B-Acc & 156 & 26 & 27 & 34 \\
-C-Acc & 154 & 23 & 23 & 27 \\
-C-Acc+Vote & 156 & 20 & 24 & 30 \\
-\hline
-\textbf{Total} & \textbf{920} & \textbf{99} & \textbf{95} & \textbf{118} \\
-\hline
-\end{tabularx}
-\end{table}
-
-Kolom sintaks/AST menghitung jawaban dengan sedikitnya satu perubahan dari blok Python atau JavaScript yang semula dapat diurai menjadi gagal diurai, atau perubahan pohon sintaks abstrak (AST) Python. Sebanyak 95 jawaban memuat perubahan yang secara eksplisit dipersoalkan dalam 118 penilaian melalui pencocokan klaim dan alasan penilai dengan kode sebelum serta sesudah penyamaran. Setiap penilai dihitung satu kali untuk setiap jawaban. Angka tersebut adalah batas bawah temuan eksplisit, bukan jumlah label yang pasti salah atau berubah bila penyamaran diperbaiki.
-
-\subsection{Contoh perubahan kode pada pembacaan CSV (59164737)}
-\label{sec:lamp-kasus-blind-csv}
-
-\textbf{Pertanyaan} (\url{https://stackoverflow.com/q/59164737}). Pengguna melaporkan bahwa skrip pembaca berkas CSV tidak menampilkan keluaran. Jawaban acuan (\url{https://stackoverflow.com/a/59165243}) menunjukkan bahwa skrip menghasilkan daftar baris dan menyarankan pemeriksaan keluaran konsol dan isi berkas.
-
-\textbf{Cuplikan asli B-Vec.}
-\begin{lstlisting}[language=Python,basicstyle=\ttfamily\small,breaklines=true,keepspaces=true]
-import csv
-
-with open('MentorAffiliations.txt', newline='') as csvfile:
-    data = list(csv.reader(csvfile))
-
-print(data)  # This will show you what was read from the file
-\end{lstlisting}
-\textbf{Cuplikan hasil rekonstruksi penyamaran.}
-\begin{lstlisting}[language={},basicstyle=\ttfamily\small,breaklines=true,keepspaces=true]
-Import csv
-
-With open('MentorAffiliations.txt', newline='') as csvfile:
- data = list(csv.reader(csvfile))
-
-Print(data) # This will show you what was read from the file
-\end{lstlisting}
-
-DeepSeek dan Qwen menandai \texttt{Import}, \texttt{With}, dan \texttt{Print} sebagai \texttt{FABRICATED/MINOR}, sedangkan Llama memberi label faktual. Pada C-Acc+Vote, Llama dan Qwen memberi label faktual, tetapi DeepSeek menandai bentuk \texttt{With} dan \texttt{Print} pada kode alternatif yang disamarkan sebagai \texttt{CONTRADICTED/CORE}. Kedua keluaran asli menggunakan huruf kecil. Oleh karena itu, perubahan label panel dari halusinasi sebagian menjadi faktual tidak dapat digunakan sebagai bukti perbaikan sintaks oleh GraphRAG.
-
-\subsection{Batas audit}
-Audit memeriksa blok dan rentang kode yang memiliki penanda Markdown. Kode tanpa penanda dapat luput, dan pemeriksaan sintaks otomatis tidak menguji perilaku saat program dijalankan maupun kebenaran API. Bukti pencocokan hash mengonfirmasi rekonstruksi pesan, bukan interpretasi penilai. Tidak dilakukan penilaian ulang terhadap keluaran sebelum penyamaran sehingga label resmi dan seluruh nilai HR tetap dipertahankan. Perbaikan penyamaran yang mempertahankan isi kode dan evaluasi ulang diperlukan untuk mengukur pengaruhnya terhadap HR.
-
-\normalsize
+\FloatBarrier
