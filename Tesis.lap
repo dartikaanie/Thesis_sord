@@ -1,0 +1,35 @@
+\contentsline {myappendices}{\numberline {A}\textit {Prompt} Penilaian dan Aturan Penurunan Label}{145}{appendix.A}%
+\contentsline {myappendixsection}{\numberline {A1}Prompt Halusinasi dan Klaim}{145}{section.A.1}%
+\contentsline {myappendixsection}{\numberline {A2}\emph {Prompt} Relevansi Konteks}{150}{section.A.2}%
+\contentsline {myappendixsection}{\numberline {A3}\emph {Prompt} Relevansi Jawaban}{151}{section.A.3}%
+\contentsline {myappendixsection}{\numberline {A4}Aturan Penurunan Label}{152}{section.A.4}%
+\contentsline {myappendixsection}{\numberline {A5}Statistik Klaim dan Agregasi Metrik Pendukung}{155}{section.A.5}%
+\contentsline {myappendices}{\numberline {B}Latensi Pengambilan Konteks dan Pembangkitan Jawaban}{157}{appendix.B}%
+\contentsline {myappendixsection}{\numberline {B1}Latensi Lengkap}{157}{section.B.1}%
+\contentsline {myappendices}{\numberline {C}Rincian Kasus dan Asal Konteks}{159}{appendix.C}%
+\contentsline {myappendixsection}{\numberline {C1}Contoh Jawaban yang Dinilai Berhalusinasi (60194863)}{160}{section.C.1}%
+\contentsline {myappendixsection}{\numberline {C2}Contoh Jawaban yang Dinilai Faktual (45148327)}{163}{section.C.2}%
+\contentsline {myappendixsection}{\numberline {C3}Perubahan Jawaban dan Label (69176711)}{166}{section.C.3}%
+\contentsline {myappendixsection}{\numberline {C4}Audit Penyamaran pada Evaluasi}{171}{section.C.4}%
+\contentsline {myappendices}{\numberline {D}Konstruksi Graf Pengetahuan}{173}{appendix.D}%
+\contentsline {myappendixsection}{\numberline {D1}Parameter Densifikasi}{173}{section.D.1}%
+\contentsline {myappendixsection}{\numberline {D2}Keterhubungan Graf}{173}{section.D.2}%
+\contentsline {myappendices}{\numberline {E}Rincian Implementasi}{175}{appendix.E}%
+\contentsline {myappendixsection}{\numberline {E1}Rincian Implementasi dan Reproduksibilitas}{175}{section.E.1}%
+\contentsline {myappendices}{\numberline {F}Kueri \textit {Cypher} dan Reproduksibilitas}{181}{appendix.F}%
+\contentsline {myappendixsection}{\numberline {F1}Parameter Eksperimen}{181}{section.F.1}%
+\contentsline {myappendixsection}{\numberline {F2}Kode Query dan Pembobot}{181}{section.F.2}%
+\contentsline {myappendices}{\numberline {G}Perbandingan HR per Penilai}{187}{appendix.G}%
+\contentsline {myappendixsection}{\numberline {G1}Selisih terhadap B-Vec pada Tiap Penilai}{187}{section.G.1}%
+\contentsline {myappendices}{\numberline {H}Hasil Validasi Instrumen \textit {LLM-as-a-Judge}}{189}{appendix.H}%
+\contentsline {myappendixsection}{\numberline {H1}Kemampuan Deteksi Halusinasi}{189}{section.H.1}%
+\contentsline {myappendixsection}{\numberline {H2}Kesepakatan Antarpenilai dan Konsistensi}{189}{section.H.2}%
+\contentsline {myappendixsection}{\numberline {H3}Laju Halusinasi yang Terdeteksi}{190}{section.H.3}%
+\contentsline {myappendixsection}{\numberline {H4}Matriks Konfusi Panel Penilai}{190}{section.H.4}%
+\contentsline {myappendices}{\numberline {I}Verifikasi Kebocoran Data}{193}{appendix.I}%
+\contentsline {myappendices}{\numberline {J}Hasil Evaluasi Lengkap}{195}{appendix.J}%
+\contentsline {myappendixsection}{\numberline {J1}Konsistensi Label pada Penilaian Ulang}{195}{section.J.1}%
+\contentsline {myappendixsection}{\numberline {J2}HR menurut Jumlah Jawaban yang Diterima}{195}{section.J.2}%
+\contentsline {myappendixsection}{\numberline {J3}Keterlacakan Kutipan}{196}{section.J.3}%
+\contentsline {myappendixsection}{\numberline {J4}Hasil per Penilai}{197}{section.J.4}%
+\contentsline {myappendixsection}{\numberline {J5}Rincian Evaluasi Tambahan}{200}{section.J.5}%

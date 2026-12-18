@@ -2,8 +2,17 @@
 % BAB III — ANALISIS DAN DESAIN
 %============================================================
 
-\chapter{ANALISIS DAN DESAIN}
+\chapter{Analisis dan Desain}
 \label{chap:analisis-desain}
+
+% Pengaturan lokal gambar Bab III (memerlukan float dan caption).
+\begingroup
+\captionsetup[figure]{font=normalsize,labelfont=normalfont,
+    textfont=normalfont,labelsep=space,format=hang,
+    justification=raggedright,singlelinecheck=false,skip=6pt}
+\setlength{\intextsep}{12pt plus 2pt minus 2pt}
+\setlength{\textfloatsep}{12pt plus 2pt minus 2pt}
+\setlength{\floatsep}{12pt plus 2pt minus 2pt}
 
 Bab ini membahas analisis permasalahan dan desain GraphRAG dengan pembobotan graf pengetahuan berbasis penilaian pengguna untuk mengurangi halusinasi pada LLM. Pembahasan mencakup perancangan mekanisme pembobotan dan pengambilan konteks, rancangan eksperimen, serta rancangan evaluasi dengan laju halusinasi sebagai metrik utama.
 
@@ -18,25 +27,24 @@ Berdasarkan mekanisme perolehan pengetahuan, pendekatan tanya jawab yang dikaji 
 
 LLM murni menghasilkan jawaban berdasarkan pengetahuan parametrik tanpa mengambil informasi dari sumber eksternal pada tahap inferensi. Kualitas jawaban dipengaruhi oleh cakupan, kualitas, dan kemutakhiran data pelatihan \autocite{Huang2025,YizhengHuang2026}. Keterbatasan tersebut dapat meningkatkan risiko halusinasi. Gambar~\ref{fig:model-konseptual-saat-ini} menunjukkan alur kerja LLM murni dan potensi terjadinya halusinasi.
 
-\begin{figure}[!htbp]
+\begin{figure}[H]
 \centering
-\includegraphics[width=0.9\textwidth]{images/bab3_model_konseptual_saat_ini}
+\includegraphics[width=0.9\textwidth,height=0.72\textheight,keepaspectratio]{images/bab3_model_konseptual_saat_ini}
 \caption{Model konseptual sistem tanya jawab berbasis LLM tanpa mekanisme pengambilan konteks eksternal.}
 \label{fig:model-konseptual-saat-ini}
 \end{figure}
 
 RAG menyediakan konteks dari dokumen eksternal pada tahap inferensi \autocite{Lewis2020, Kamalipour2026}. Sumber data diindeks dalam penyimpanan vektor (\emph{vector store}), dan informasi diambil melalui \emph{dense retrieval} berbasis kemiripan kosinus. Pendekatan ini mengatasi sebagian keterbatasan LLM murni, yaitu ketergantungan pada pengetahuan parametrik yang statis \autocite{Zhou2026}. Namun, konteks dipilih hanya berdasarkan kemiripan semantik, dan pengetahuan diperlakukan sebagai potongan teks yang terpisah \autocite{WangXL2026, Syeda2026}. Arsitekturnya diilustrasikan pada Gambar~\ref{fig:arsitektur-rag-konvensional}. Gambar tersebut menyesuaikan taksonomi empat tahap \textcite{Kamalipour2026}. Tahap fusi tidak ditampilkan karena RAG konvensional tanpa pembobotan langsung menggunakan hasil pencarian teratas. Sebagai gantinya ditampilkan tahap \emph{augmentation}, yaitu penyusunan konteks terpilih ke dalam \emph{prompt}.
 
-\begin{figure}[!htbp]
+\begin{figure}[H]
 \centering
-\includegraphics[width=\textwidth]{images/bab3_arsitektur_rag_konvensional.png}
+\includegraphics[width=\textwidth,height=0.72\textheight,keepaspectratio]{images/bab3_arsitektur_rag_konvensional.png}
 \caption[Arsitektur RAG konvensional]{Arsitektur RAG konvensional dengan tahap \emph{indexing}, \emph{retrieval}, \emph{augmentation}, dan \emph{generation}. Disesuaikan dari \autocite{Kamalipour2026}.}
 \label{fig:arsitektur-rag-konvensional}
 \end{figure}
 
 GraphRAG memanfaatkan hubungan antarinformasi melalui penelusuran graf untuk memperluas pengambilan konteks \autocite{WangXL2026,Syeda2026,Zhu2026}. Struktur graf sendiri tidak menjamin keandalan informasi.
 
-\FloatBarrier
 \subsection{Analisis Keterbatasan Pendekatan Terdahulu}
 \label{subsec:analisis-keterbatasan}
 
@@ -92,9 +100,9 @@ Gambar~\ref{fig:arsitektur-framework} memperlihatkan dua bagian metode yang dius
     Pembagian tiga tahap pada fase \emph{retrieval} mengikuti alur umum GraphRAG yang dijelaskan oleh \textcite{Kamalipour2026}, yaitu pemetaan kueri ke simpul awal, penelusuran graf multi-\emph{hop}, dan penggabungan hasilnya dengan pencarian vektor.
 \end{enumerate}
 
-\begin{figure}[!htbp]
+\begin{figure}[H]
 \centering
-\includegraphics[width=\textwidth]{images/bab3_arsitektur_framework.png}
+\includegraphics[width=\textwidth,height=0.72\textheight,keepaspectratio]{images/bab3_arsitektur_framework.png}
 \caption{Mekanisme pembobotan graf pengetahuan berbasis penilaian pengguna}
 \label{fig:arsitektur-framework}
 \end{figure}
@@ -178,9 +186,9 @@ Sisi \texttt{TAGGED\_WITH} tidak dilalui secara langsung dalam penelusuran graf,
 
 Proses konstruksi merealisasikan struktur graf pada Subbab~\ref{subsec:struktur-kg} melalui lima tahap. Proses ini dilakukan sebelum pengambilan konteks. Pembentukan relasi dan penetapan bobot dibedakan, yaitu struktur relasi dibangun pada tahap konstruksi, sedangkan ketentuan bobot dijelaskan pada Subbab~\ref{subsec:bobot-keandalan}.
 
-\begin{figure}[!htbp]
+\begin{figure}[H]
 \centering
-\includegraphics[width=\textwidth]{images/bab3_flowchart_konstruksi_kg}
+\includegraphics[width=\textwidth,height=0.72\textheight,keepaspectratio]{images/bab3_flowchart_konstruksi_kg}
 \caption{Diagram konstruksi graf pengetahuan berbobot dari himpunan data SORD.}
 \label{fig:flowchart-konstruksi-kg}
 \end{figure}
@@ -315,9 +323,9 @@ Bobot sisi antarpertanyaan digunakan untuk mengatur prioritas jalur penelusuran 
 
 \subsubsection{Ilustrasi Pembobotan.}
 
-\begin{figure}[!htbp]
+\begin{figure}[H]
     \centering
-    \includegraphics[width=\textwidth]{images/bab3_contoh_subgraf_kg.png}
+    \includegraphics[width=\textwidth,height=0.72\textheight,keepaspectratio]{images/bab3_contoh_subgraf_kg.png}
     \caption{Ilustrasi subgraf pengetahuan berbobot yang memuat simpul \texttt{Question}, \texttt{Answer}, dan \texttt{Tag} beserta keenam tipe sisi. Nilai yang ditampilkan bersifat ilustratif.}
     \label{fig:contoh-subgraf-kg}
 \end{figure}
@@ -511,9 +519,9 @@ $k$ & Jumlah kandidat teratas yang dipilih dan disusun menjadi konteks bagi LLM.
 
 \subsubsection{Ilustrasi Pengambilan dan Pemeringkatan Konteks.}
 
-\begin{figure}[!htbp]
+\begin{figure}[H]
 \centering
-\includegraphics[width=\textwidth,height=\textheight,keepaspectratio]{images/bab3_hybrid_retrieval.png}
+\includegraphics[width=\textwidth,height=0.72\textheight,keepaspectratio]{images/bab3_hybrid_retrieval.png}
 \caption{Contoh pengambilan dan pemeringkatan konteks pada skema \emph{Accepted} ($\alpha=0{,}25$; nilai skor bersifat ilustratif).}
 \label{fig:bab3_hybrid_retrieval}
 \end{figure}
@@ -679,9 +687,9 @@ Ketiga konfigurasi Kondisi C menggunakan korpus, graf, indeks, parameter penelus
 Evaluasi dirancang untuk membandingkan laju halusinasi pada keenam konfigurasi eksperimen, menganalisis pengaruh penambahan skor suara, serta mengkaji perubahan relevansi konteks dalam kaitannya dengan perubahan laju halusinasi. Variabel eksperimen dikendalikan sesuai Subbab~\ref{subsec:pengendalian-variabel}.
 Alur evaluasi secara keseluruhan ditunjukkan pada Gambar~\ref{fig:alur-evaluasi}.
 
-\begin{figure}[!tbp]
+\begin{figure}[H]
 \centering
-\includegraphics[width=\textwidth,height=0.9\textheight,keepaspectratio]{images/bab3_alur_evaluasi.png}
+\includegraphics[width=\textwidth,height=0.72\textheight,keepaspectratio]{images/bab3_alur_evaluasi.png}
 \caption{Alur evaluasi dari pemilihan sampel hingga perhitungan metrik.}
 \label{fig:alur-evaluasi}
 \end{figure}
@@ -784,9 +792,9 @@ Validasi menggunakan 100 pertanyaan validasi dari SORD yang terpisah dari himpun
 
 Setiap variasi dinilai secara independen oleh ketiga model penilai sebanyak tiga kali pengulangan sehingga diperoleh 3.600 penilaian individual. Pada setiap pengulangan, penilaian ketiga model diagregasi mengikuti aturan pada Subbab~\ref{subsec:agregasi-hasil-penilaian} sehingga diperoleh 1.200 label panel.
 
-\begin{figure}[!tbp]
+\begin{figure}[H]
 \centering
-\includegraphics[width=\textwidth,height=0.9\textheight,keepaspectratio]{images/bab3_validasi_judge.png}
+\includegraphics[width=\textwidth,height=0.72\textheight,keepaspectratio]{images/bab3_validasi_judge.png}
 \caption{Alur validasi kemampuan dan konsistensi panel penilai.}
 \label{fig:validasi-judge-fig}
 \end{figure}
@@ -952,3 +960,6 @@ Analisis perubahan relevansi konteks dalam kaitannya dengan perubahan HR pada ke
 \end{table}
 
 Implementasi metode dijelaskan pada Bab~\ref{chap:implementasi}, sedangkan hasil evaluasi dan analisis berdasarkan pertanyaan penelitian dilaporkan pada Bab~\ref{chap:evaluasi}.
+
+\FloatBarrier
+\endgroup

@@ -1,6 +1,9 @@
 % !TeX root = Tesis.tex
 % 
-% Versi 1.1
+% Versi 1.2 — penyesuaian berdasarkan contoh template yang dilampirkan
+% Perubahan global; berkas isi bab/halaman awal tetap digunakan.
+% Periksa judul bab, abstrak, kata pengantar, dan daftar singkatan/lambang
+% pada berkas masing-masing setelah kompilasi.
 %
 % Template Tesis untuk Program Magister Informatika
 % Sekolah Teknik Elektro dan Informatika
@@ -26,7 +29,7 @@
 %
 % Catatan:
 % - Pastikan Anda telah menginstal paket-paket LaTeX yang diperlukan, termasuk
-%   biblatex-chicago dan fontspec.
+%   biblatex dan fontspec.
 % - Gunakan editor LaTeX yang mendukung XeLaTeX, seperti TeXstudio, Overleaf, atau lainnya.
 % - Jika meenggunakan Visual Studio Code sebagai editor, pastikan mengatur "latex-workshop.latex.tools" dan
 %   "latex-workshop.latex.recipes" untuk mendukung XeLaTeX dan Biber dengan cara menambahkan konfigurasi berikut:
@@ -60,13 +63,13 @@
   %         ]
   %     }
   % ]
-% - Untuk referensi lebih lanjut tentang penggunaan BibLaTeX dengan gaya Chicago, silakan merujuk ke dokumentasi resmi BibLaTeX.
-%   https://ctan.org/pkg/biblatex-chicago
+% - Untuk referensi lebih lanjut tentang penggunaan BibLaTeX dengan gaya nama-tahun, silakan merujuk ke dokumentasi resmi BibLaTeX.
+%   https://ctan.org/pkg/biblatex
 % - Untuk referensi lebih lanjut tentang penggunaan XeLaTeX dan fontspec, silakan merujuk ke dokumentasi resmi fontspec.
 %   https://ctan.org/pkg/fontspec
 % - Selamat menyusun dokumen tesis Anda!
 %
-\documentclass[12pt,a4paper]{book}
+\documentclass[12pt,a4paper,twoside,openright]{book}
 
 % --- Main packages ---
 % \usepackage[utf8]{inputenc} % for UTF-8 encoding
@@ -86,7 +89,7 @@
 \usepackage{amsmath} % for math
 \usepackage{amssymb} % for math symbols
 \usepackage[shortlabels]{enumitem} % for customizing lists
-\usepackage[skip=12pt]{parskip} % for spacing between paragraphs
+\usepackage[skip=12pt,indent=0pt]{parskip} % for spacing between paragraphs
 \usepackage{longtable} % for long tables
 \usepackage{xltabular} 
 \usepackage{booktabs} % for better table rules
@@ -115,47 +118,41 @@
 \usepackage{pifont}
 \usepackage{float}
 \usepackage{placeins}
-\usepackage{listings}
 \usepackage{multirow}
 \usepackage{pdfpages}
 
 \setmainfont{Times New Roman} % set main font to Times New Roman
 \onehalfspacing % spasi 1.5
 
-% --- Bibliography menggunakan BibLaTeX dengan gaya Chicago ---
-\usepackage[
-    backend=biber,
-    authordate,
-    language=english,
-    autolang=other
-]{biblatex-chicago}
+% --- Sitasi dan daftar pustaka: nama-tahun sesuai contoh ITB ---
+\usepackage[backend=biber,style=authoryear,sorting=nyt,
+  maxcitenames=2,mincitenames=1,maxbibnames=999,
+  giveninits=true,uniquelist=false,uniquename=false,
+  dashed=false,language=english]{biblatex}
 \addbibresource{daftar-pustaka.bib}
-
-% --- Terjemahan istilah daftar pustaka ke Bahasa Indonesia ---
-\DefineBibliographyStrings{english}{
-  and          = {dan},
-  andothers    = {dkk.},
-  editor       = {penyunting},
-  editors      = {penyunting},
-  translator   = {penerjemah},
-  byeditor     = {disunting oleh},
-  bytranslator = {diterjemahkan oleh},
-  in           = {dalam},
-  edition      = {edisi},
-  pages        = {hal.},
-  page         = {hal.},
-  volume       = {vol.},
-  number       = {no.},
-  urlseen      = {diakses pada},
-  url          = {tautan},
-}
-
-% --- ubah format sitasi menjadi (Author Year) ---
+\DefineBibliographyStrings{english}{and={dan},andothers={dkk\adddot},
+  editor={penyunting},editors={penyunting},in={dalam},
+  page={hal\adddot},pages={hal\adddot},urlseen={diunduh pada}}
+\DeclareDelimFormat{nameyeardelim}{\addcomma\space}
+\DeclareDelimFormat{multicitedelim}{\addspace dan\space}
+\DeclareDelimFormat{postnotedelim}{\addcolon\space}
+\DeclareDelimFormat{finalnamedelim}{\addspace dan\space}
+\DeclareDelimFormat[bib]{finalnamedelim}{\addcomma\space dan\space}
+\DeclareNameAlias{sortname}{family-given}
+\DeclareFieldFormat[article,inproceedings,incollection,thesis]{title}{#1}
+\DeclareFieldFormat{pages}{#1}
+\DeclareFieldFormat{postnote}{#1}
+\DeclareFieldFormat{volume}{#1}
+\DeclareFieldFormat{number}{#1}
+\DeclareFieldFormat{journaltitle}{\mkbibemph{#1}}
+\renewbibmacro*{in:}{}
+\renewcommand*{\newunitpunct}{\addcomma\space}
+\renewcommand*{\labelnamepunct}{\addcolon\space}
+\setlength{\bibhang}{1.27cm}
+\setlength{\bibitemsep}{0pt}
+\renewcommand*{\bibfont}{\normalfont\normalsize\singlespacing}
 \let\oldcite\cite
 \renewcommand{\cite}{\parencite}
-
-% --- hilangkan koma sebelum 'dan' pada daftar pustaka ---
-\renewcommand*{\finalandcomma}{} 
 
 % --- hyperlinks setup ---
 \hypersetup{
@@ -167,16 +164,22 @@
 
 % -- No Header dan No Footer ---
 \pagestyle{plain}
+\makeatletter
+\renewcommand{\cleardoublepage}{%
+  \clearpage
+  \if@twoside\ifodd\c@page\else
+    \hbox{}\thispagestyle{empty}\newpage
+    \if@twocolumn\hbox{}\newpage\fi
+  \fi\fi}
+\makeatother
 
-% --- Ubah nama list of listing ke "DAFTAR LISTING" ---
-\renewcommand{\lstlistlistingname}{DAFTAR \textit{LISTING}} 
-\renewcommand{\lstlistingname}{\textit{Listing}}
-\lstset{basicstyle=\ttfamily\footnotesize,breaklines=true}
+% --- Nama daftar kode program ---
+\renewcommand{\lstlistlistingname}{DAFTAR KODE PROGRAM}
+\renewcommand{\lstlistingname}{Kode Program}
 
 % --- Ubah nama list of algorithm ke "DAFTAR ALGORITMA" ---
 \renewcommand{\algorithmname}{Algoritma}
 \renewcommand{\listalgorithmname}{DAFTAR ALGORITMA}
-\lstset{basicstyle=\ttfamily\footnotesize,breaklines=true}
 \renewcommand{\thealgorithm}{\thechapter.\arabic{algorithm}}
 
 % Create list of equations
@@ -191,24 +194,16 @@
 }
 \makeatletter
 \renewcommand{\listofmyequations}{%
-  \chapter*{\centering\large\bfseries DAFTAR PERSAMAAN}
+  \chapter*{DAFTAR PERSAMAAN}
   \@starttoc{equ}
 }
 \makeatother
 
-\renewcommand \cftchapdotsep{4.5} % Atur jarak titik-titik pada daftar isi
+\renewcommand \cftchapdotsep{1.5} % Atur jarak titik-titik pada daftar isi
 
-%\cftsetrmarg{4em}  % agar judul subbab tidak mepet ke nomor halaman di daftar isi (optional)
-% -- Atur indentasi judul bab, subbab, dan subsubbab di daftar isi ---
-\setlength{\cftchapindent}{0em}
-\setlength{\cftchapnumwidth}{4.4em}
-\setlength{\cftsecindent}{1.6em} % 2.2
-\setlength{\cftsecnumwidth}{2.8em} % 2.8
-\setlength{\cftsubsecindent}{4.4em} % 5 cftsubsecindent = cftsecindent + cftsecnumwidth, agar nomor subbab sejajar dengan nomor bab di daftar isi
-\setlength{\cftsubsecnumwidth}{3.2em} % 3.2
-\setlength{\cftsubsubsecindent}{7.6em} % 8.2
-\setlength{\cftsubsubsecnumwidth}{3.5em} % 3.2
-
+% Ruang untuk nomor halaman Romawi yang panjang.
+\cftsetpnumwidth{3.2em}
+\cftsetrmarg{4.2em}
 % --- Ubah nama bulan ke Bahasa Indonesia ---
 \renewcommand*{\DTMbahasaimonthname}[1]{%
   \ifcase#1 %
@@ -227,7 +222,7 @@
   \fi
 }
 
-% --- Atur margin halaman untuk single-sided format (satu muka) ---
+% --- Margin cermin untuk seluruh naskah, termasuk halaman awal ---
 \geometry{
       a4paper,
       inner=4cm,
@@ -267,49 +262,70 @@
 \lstset{style=pythonstyle}
 % --- END OF LISTINGS STYLE FOR PYTHON CODE ---
 
-% --- FORMAT TAMPILAN JUDUL BAB, SUBBAB, JUDUL GAMBAR DAN TABEL ---
-\setcounter{tocdepth}{4} % kedalaman daftar isi sampai subsubbab
-\setcounter{secnumdepth}{4} % kedalaman penomoran sampai subsubbab
-% --- Judul Bab ---
-\titleformat{\chapter}[display]
-      {\centering\normalfont\large\bfseries} % Commands for the entire chapter title
-      {\MakeUppercase \chaptertitlename\ \thechapter}{0pt}{\large} % Chapter number format
-      \renewcommand\thechapter{\Roman{chapter}}
-% --- Atur spasi sebelum dan sesudah judul bab/chapter ---  
-\titlespacing{\chapter}{0pt}{0pt}{5pt}
-\titlespacing{\section}{0pt}{6pt}{6pt}
-\titlespacing{\subsection}{0pt}{6pt}{6pt}
-\titlespacing{\subsubsection}{0pt}{6pt}{6pt}
+% ============================================================
+% FORMAT JUDUL BAB, SUBBAB, GAMBAR DAN TABEL (ITB MEI 2019)
+% ============================================================
+\setcounter{tocdepth}{3}
+\setcounter{secnumdepth}{3}
+\renewcommand{\thechapter}{\Roman{chapter}}
+\renewcommand{\thesection}{\thechapter.\arabic{section}}
+\renewcommand{\thesubsection}{\thesection.\arabic{subsection}}
+\renewcommand{\thesubsubsection}{\thesubsection.\arabic{subsubsection}}
+\renewcommand{\thefigure}{\thechapter.\arabic{figure}}
+\renewcommand{\thetable}{\thechapter.\arabic{table}}
+\renewcommand{\theequation}{\thechapter.\arabic{equation}}
 
-% --- Judul Subbab dan Subsubbab ---
-\titleformat{\section}
-	{\normalfont\bfseries}
-	{\thesection}{1em}{}
-\titleformat{\subsection}
-	{\normalfont\bfseries}
-	{\thesubsection}{1em}{}
-\titleformat{\subsubsection}
-	{\normalfont\bfseries}
-	{\thesubsubsection}{1em}{}
+% Nomor dan judul bab sejajar; tulis judul dengan kapitalisasi normal
+% pada argumen \chapter{...} di setiap berkas bab.
+\titleformat{\chapter}[block]
+  {\normalfont\bfseries\centering\fontsize{14}{17}\selectfont\singlespacing}
+  {Bab \thechapter}{1.5em}{}
+\titleformat{name=\chapter,numberless}[block]
+  {\normalfont\bfseries\centering\fontsize{14}{17}\selectfont\singlespacing}
+  {}{0pt}{}
 
-% --- Gambar ---
+\titlespacing*{\chapter}{0pt}{0pt}{2\baselineskip}
+\titlespacing*{\section}{0pt}{\baselineskip}{0pt}
+\titlespacing*{\subsection}{0pt}{\baselineskip}{0pt}
+\titlespacing*{\subsubsection}{0pt}{\baselineskip}{0pt}
+
+\titleformat{\section}[hang]
+  {\normalfont\normalsize\bfseries}{\thesection}{1em}{}
+\titleformat{\subsection}[hang]
+  {\normalfont\normalsize\bfseries}{\thesubsection}{1em}{}
+\titleformat{\subsubsection}[hang]
+  {\normalfont\normalsize\bfseries}{\thesubsubsection}{1em}{}
+\titleformat{\paragraph}[hang]
+  {\normalfont\normalsize\bfseries}{\theparagraph}{1em}{}
+\titlespacing*{\paragraph}{0pt}{\baselineskip}{0pt}
+
+% Caption: tanpa titik dua, spasi tunggal, judul pendek di tengah,
+% judul panjang menggunakan hanging indentation.
 \captionsetup[figure]{
-  labelsep=space, 
-  format=hang
-}  
-\floatsetup[figure]{
-  capposition=bottom
-} 
-% --- Tabel ---
+  font={normalsize,singlespacing},
+  labelfont=normalfont,
+  textfont=normalfont,
+  labelsep=space,
+  format=hang,
+  justification=justified,
+  singlelinecheck=true
+}
+\floatsetup[figure]{capposition=bottom}
 \captionsetup[table]{
-  labelsep=space, 
-  format=hang
-} 
+  font={normalsize,singlespacing},
+  labelfont=normalfont,
+  textfont=normalfont,
+  labelsep=space,
+  format=hang,
+  justification=justified,
+  singlelinecheck=true
+}
 \floatsetup[table]{
-  capposition=top, 
-  objectset=centering, 
+  capposition=top,
+  objectset=centering,
   captionskip=6pt
-} 
+}
+
 % --- Listing ---
 \captionsetup[lstlisting]{
   labelsep=space, 
@@ -333,13 +349,58 @@
 
 % --- Atur indentasi paragraf ---
 \setlength{\parindent}{0pt}
-\setlength{\parskip}{12pt plus 2pt minus 1pt}
+\setlength{\parskip}{\baselineskip}
+\widowpenalty=10000
+\clubpenalty=10000
+\displaywidowpenalty=10000
+\setlist[enumerate]{nosep,topsep=0pt}
+\setlist[itemize]{nosep,topsep=0pt}
 
-\setlist[enumerate]{nosep, topsep=-10pt} % mengurangi spasi antar item dan atas bawah daftar
-\setlist[itemize]{nosep, topsep=-10pt} % mengurangi spasi antar item dan atas bawah daftar
+% Daftar isi: 12 pt, normal, tanpa jarak ekstra antar bab.
+\renewcommand{\cftchappresnum}{Bab~}
+\setlength{\cftchapnumwidth}{5em}
+\setlength{\cftsecindent}{5em}
+\setlength{\cftsecnumwidth}{3.5em}
+\setlength{\cftsubsecindent}{8.5em}
+\setlength{\cftsubsecnumwidth}{4.2em}
+\setlength{\cftsubsubsecindent}{12.7em}
+\setlength{\cftsubsubsecnumwidth}{5em}
+\renewcommand{\cftchapfont}{\normalfont}
+\renewcommand{\cftchappagefont}{\normalfont}
+\renewcommand{\cftchapleader}{\cftdotfill{\cftchapdotsep}}
+\setlength{\cftbeforechapskip}{0pt}
+\renewcommand{\cftdotsep}{1.5}
 
-\renewcommand{\cftchappresnum}{BAB~}
-\settowidth{\cftchapnumwidth}{BAB~12\quad}
+% ============================================================
+% FORMAT DAFTAR GAMBAR
+% ============================================================
+\renewcommand{\cftfigpresnum}{Gambar\space}
+\renewcommand{\cftfigaftersnum}{}
+\renewcommand{\cftfigaftersnumb}{}
+\setlength{\cftfigindent}{0pt}
+\setlength{\cftfignumwidth}{3.3cm}
+\renewcommand{\cftfigfont}{\normalfont}
+\renewcommand{\cftfigpagefont}{\normalfont}
+\setlength{\cftbeforefigskip}{0pt}
+
+% ============================================================
+% FORMAT DAFTAR TABEL
+% ============================================================
+
+\renewcommand{\cfttabpresnum}{Tabel\space}
+\renewcommand{\cfttabaftersnum}{}
+\renewcommand{\cfttabaftersnumb}{}
+
+% Indentasi dan lebar kolom nomor tabel
+\setlength{\cfttabindent}{0pt}
+\setlength{\cfttabnumwidth}{3.3cm}
+
+% Font normal
+\renewcommand{\cfttabfont}{\normalfont}
+\renewcommand{\cfttabpagefont}{\normalfont}
+
+% Jarak antarentri
+\setlength{\cftbeforetabskip}{0pt}
 
 % ==========================================
 % DAFTAR LAMPIRAN
@@ -348,10 +409,10 @@
 \newlistof{myappendices}{lap}{DAFTAR LAMPIRAN}
 
 \setlength{\cftmyappendicesindent}{0pt}
-\setlength{\cftmyappendicesnumwidth}{6.5em}
+\setlength{\cftmyappendicesnumwidth}{7em}
 
 \renewcommand{\cftmyappendicespresnum}{Lampiran~}
-\renewcommand{\cftmyappendicesaftersnum}{\hspace{0.5em}}
+\renewcommand{\cftmyappendicesaftersnum}{}
 
 \renewcommand{\cftmyappendicesfont}{\normalfont}
 \renewcommand{\cftmyappendicespagefont}{\normalfont}
@@ -359,25 +420,48 @@
 % Format anak lampiran
 \newlistentry[myappendices]{myappendixsection}{lap}{1}
 
-\setlength{\cftmyappendixsectionindent}{2em}
+\setlength{\cftmyappendixsectionindent}{7em}
 \setlength{\cftmyappendixsectionnumwidth}{3em}
-\renewcommand{\cftmyappendixsectionaftersnum}{.}
-\setcounter{lapdepth}{1}
+\renewcommand{\cftmyappendixsectionaftersnum}{}
+\setcounter{lapdepth}{2}
+\setlength{\cftbeforemyappendicesskip}{0pt}
+\setlength{\cftbeforemyappendixsectionskip}{0pt}
+\renewcommand{\cftmyappendixsectionfont}{\normalfont}
+\renewcommand{\cftmyappendixsectionpagefont}{\normalfont}
 
-% Format judul daftar lampiran
+% Judul daftar dibuat langsung di Tesis.tex agar tidak tertimpa
+% oleh terjemahan Babel atau judul hard-coded pada file daftar lama.
+% Tetap menggunakan berkas .toc, .lap, .lof, .lot yang dibangkitkan LaTeX.
 \makeatletter
-\renewcommand{\listofmyappendices}{%
+\newcommand{\ITBList}[2]{%
     \cleardoublepage
+    \begingroup
+    \normalfont\normalsize\singlespacing
+    \setlength{\parskip}{0pt}%
+    \chapter*{#1}%
     \phantomsection
-    \addcontentsline{toc}{chapter}{DAFTAR LAMPIRAN}
-    \begin{center}
-        {\fontsize{14}{14}\selectfont\bfseries
-        DAFTAR LAMPIRAN\par}
-    \end{center}
-    \vspace{2\baselineskip}
-    \@starttoc{lap}
+    \addcontentsline{toc}{chapter}{#1}%
+    % Abaikan pemisah vertikal antar bab yang ditulis ke .lof/.lot.
+    \let\addvspace\@gobble
+    \@starttoc{#2}%
+    \clearpage
+    \endgroup
 }
+\renewcommand{\listofmyappendices}{\ITBList{DAFTAR LAMPIRAN}{lap}}
 \makeatother
+
+% Judul standar juga ditetapkan kembali setiap bahasa Indonesia dipilih.
+\addto\captionsindonesian{%
+    \renewcommand{\contentsname}{DAFTAR ISI}%
+    \renewcommand{\listfigurename}{DAFTAR GAMBAR DAN ILUSTRASI}%
+    \renewcommand{\listtablename}{DAFTAR TABEL}%
+    \renewcommand{\figurename}{Gambar}%
+    \renewcommand{\tablename}{Tabel}%
+}
+% List tambahan tidak terdapat dalam contoh template Mei 2019.
+% Ganti false menjadi true bila prodi mengharuskan daftar ini.
+\newif\ifITBExtraLists
+\ITBExtraListsfalse
 
 % ==========================================
 % AWAL DOKUMEN
@@ -389,14 +473,6 @@
 % HALAMAN AWAL (FRONTMATTER)
 % ==========================================
 \frontmatter
-% --- Atur format daftar isi untuk bagian frontmatter ---
-\addtocontents{toc}{\protect\setlength{\cftbeforechapskip}{0pt}}
-\addtocontents{toc}{\protect\renewcommand{\protect\cftchapfont}{\protect\normalfont}}
-\addtocontents{toc}{\protect\renewcommand{\protect\cftchappagefont}{\protect\normalfont}}
-\renewcommand{\cftchapleader}{\cftdotfill{\cftchapdotsep}}
-
-
-% ==========================================
 \pagenumbering{gobble}
 \input{1 Halaman Judul.tex}
 
@@ -413,43 +489,33 @@
 
 
 \input{5 Kata Pengantar.tex}
-% ==========================================
-% --- Atur margin halaman untuk double-sided format (bolak-balik) ---
-% --- Comment baris di bawah ini jika ingin tetap menggunakan single-sided format ---
-% --- atau pindahkan ke bagian setelah \mainmatter jika hanya ingin halaman utama saja yang bolak-balik ---
 
-\newgeometry{
-      twoside,
-      a4paper,
-      inner=4cm,
-      outer=3cm,
-      top=3cm,
-      bottom=3cm
-}
-% ==========================================
-
-
-\input{6 Daftar Isi.tex}
-
+% ============================================================
+% DAFTAR BAGIAN AWAL
+% ============================================================
+\ITBList{DAFTAR ISI}{toc}
 \listofmyappendices
-\input{7 Daftar Gambar.tex}
-\input{8 Daftar Tabel.tex}
-\input{9 Daftar Persamaan.tex}
-% \input{10 Daftar Algoritma.tex}
-\input{11 Daftar Listing.tex}
+\ITBList{DAFTAR GAMBAR DAN ILUSTRASI}{lof}
+\ITBList{DAFTAR TABEL}{lot}
+
+\ifITBExtraLists
+    \ITBList{DAFTAR PERSAMAAN}{equ}
+    \ITBList{DAFTAR KODE PROGRAM}{lol}
+    % \ITBList{DAFTAR ALGORITMA}{loa}
+\fi
+
+% File singkatan dan simbol tetap dipakai sampai isi keduanya
+% digabungkan menjadi satu daftar tiga kolom pada berkas terpisah.
 \input{12 Daftar Singkatan.tex}
 \input{13 Daftar Simbol.tex}
 
-% ==========================================
+% ============================================================
 % BAGIAN UTAMA DOKUMEN
-% ==========================================
+% ============================================================
 \mainmatter
-% --- Atur format daftar isi untuk bagian mainmatter ---
-\addtocontents{toc}{\protect\setlength{\cftbeforechapskip}{10pt}}
-\addtocontents{toc}{\protect\renewcommand{\protect\cftchapfont}{\protect\bfseries}}
-\addtocontents{toc}{\protect\renewcommand{\protect\cftchappagefont}{\protect\bfseries}}
-\renewcommand{\cftchapleader}{\bfseries\cftdotfill{\cftchapdotsep}}
-% ==========================================
+\onehalfspacing
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{\baselineskip}
 
 \input{Bab I - Pendahuluan.tex}
 
@@ -472,14 +538,34 @@
 \cleardoublepage
 \phantomsection
 \addcontentsline{toc}{chapter}{DAFTAR PUSTAKA}
+\begingroup
+\singlespacing
+\setlength{\parskip}{0pt}
 \printbibliography[title={DAFTAR PUSTAKA}, heading=bibliography]
+\endgroup
 % ==========================================
 % LAMPIRAN (optional)
 % ==========================================
+% Halaman khusus pembatas lampiran, bernomor halaman.
 \cleardoublepage
+\thispagestyle{plain}
+\phantomsection
+\addcontentsline{toc}{chapter}{LAMPIRAN}
+\null\vfill
+\begin{center}
+    {\normalfont\bfseries\fontsize{14}{17}\selectfont LAMPIRAN\par}
+\end{center}
+\vfill\null
+\cleardoublepage
+
 \appendix
 \renewcommand{\thechapter}{\Alph{chapter}}
 \renewcommand{\thesection}{\thechapter\arabic{section}}
+\titleformat{\chapter}[hang]
+  {\normalfont\normalsize\bfseries\singlespacing}
+  {Lampiran \thechapter}{1em}{}
+\titleformat{\section}[hang]
+  {\normalfont\normalsize\bfseries}{\thesection.}{1em}{}
 
 % Alihkan entri lampiran ke daftar khusus (.lap).
 % Daftar gambar, tabel, algoritma, dan lainnya tetap terpisah.

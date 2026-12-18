@@ -3,7 +3,7 @@
 %============================================================
 
 \cleardoublepage
-\chapter{\textit{PROMPT} PENILAIAN DAN ATURAN PENURUNAN LABEL}
+\chapter[\textit{Prompt} Penilaian dan Aturan Penurunan Label]{\textit{PROMPT} PENILAIAN DAN ATURAN PENURUNAN LABEL}
 \label{lamp:prompt-judge}
 
 Lampiran ini memuat teks lengkap \emph{prompt} yang dipakai panel penilai (Llama-3.3-70B-Instruct, DeepSeek-V3.2, dan Qwen3-235B-A22B-Instruct-2507) serta kode yang menurunkan label akhir. Teks diambil langsung dari \emph{prompt} dan kode yang dijalankan pada eksperimen, bukan diketik ulang.
@@ -67,7 +67,7 @@ Kesetiaan Jawaban terhadap Konteks (\emph{Faithfulness}) dan dukungan kutipan di
 \lstinputlisting[language=Python, caption={Agregasi panel relevansi konteks dan jawaban.}, label={lst:secondary-panel}, frame=single, captionpos=t, basicstyle=\ttfamily\scriptsize, breaklines=true]{listings/secondary-panel.py}
 
 \cleardoublepage
-\chapter{LATENSI PENGAMBILAN KONTEKS DAN PEMBANGKITAN JAWABAN}
+\chapter[Latensi Pengambilan Konteks dan Pembangkitan Jawaban]{LATENSI PENGAMBILAN KONTEKS DAN PEMBANGKITAN JAWABAN}
 \section{Latensi Lengkap}
 \label{sec:lamp-b-latensi}
 
@@ -101,7 +101,7 @@ C-Acc+Vote & 0,99 & 0,94 & 5,01 & 5,93 & 5,74 & 13,44 \\
 \end{table}
 
 \cleardoublepage
-\chapter[RINCIAN KASUS DAN ASAL KONTEKS]{RINCIAN ANALISIS KASUS DAN PENELUSURAN ASAL KONTEKS}
+\chapter[Rincian Kasus dan Asal Konteks]{RINCIAN ANALISIS KASUS DAN PENELUSURAN ASAL KONTEKS}
 \label{lamp:kasus}
 \label{lamp:provenance}
 
@@ -484,7 +484,7 @@ Audit memeriksa blok dan rentang kode yang memiliki penanda Markdown. Kode tanpa
 \normalsize
 
 \cleardoublepage
-\chapter{KONSTRUKSI GRAF PENGETAHUAN}
+\chapter[Konstruksi Graf Pengetahuan]{KONSTRUKSI GRAF PENGETAHUAN}
 \label{lamp:kg}
 
 Hitungan simpul dan sisi dibaca langsung dari basis data Neo4j (hanya baca).
@@ -539,7 +539,7 @@ Simpul \texttt{Tag} & 56.435 \\
 Simpul terisolasi (derajat keluar 0) berjumlah 94,88\% sebelum densifikasi (2.548.248 dari 2.685.814) dan 23,10\% sesudahnya (620.542). Rata-rata derajat 8,2411 dan median 6. Kedua persentase berasal dari validasi densifikasi.
 
 \cleardoublepage
-\chapter[RINCIAN IMPLEMENTASI]{RINCIAN TAMBAHAN IMPLEMENTASI}
+\chapter[Rincian Implementasi]{RINCIAN TAMBAHAN IMPLEMENTASI}
 \label{lamp:rincian-revisi}
 
 \section{Rincian Implementasi dan Reproduksibilitas}
@@ -717,7 +717,7 @@ question, and do not attempt to answer from your own general knowledge.
 
 \FloatBarrier
 \cleardoublepage
-\chapter{KUERI \textit{CYPHER} DAN REPRODUKSIBILITAS}
+\chapter[Kueri \textit{Cypher} dan Reproduksibilitas]{KUERI \textit{CYPHER} DAN REPRODUKSIBILITAS}
 \label{lamp:repro}
 
 \section{Parameter Eksperimen}
@@ -760,7 +760,7 @@ Temperatur model generatif & bawaan API (\texttt{temperature=\allowbreak{}None})
 \lstinputlisting[language=Python, caption={\emph{Semantic expansion}.}, label={lst:sem-exp}, frame=single, captionpos=t, basicstyle=\ttfamily\scriptsize, breaklines=true]{listings/sem-exp.py}
 
 \cleardoublepage
-\chapter{PERBANDINGAN HR PER PENILAI}
+\chapter[Perbandingan HR per Penilai]{PERBANDINGAN HR PER PENILAI}
 \section{Selisih terhadap B-Vec pada Tiap Penilai}
 \label{sec:lamp-b-judge}
 
@@ -799,7 +799,7 @@ Nilai HR Llama (3,0--6,0\%) jauh di bawah DeepSeek dan Qwen (29,4--38,6\%). Tida
 \end{figure}
 
 \cleardoublepage
-\chapter{HASIL VALIDASI INSTRUMEN \textit{LLM-AS-A-JUDGE}}
+\chapter[Hasil Validasi Instrumen \textit{LLM-as-a-Judge}]{HASIL VALIDASI INSTRUMEN \textit{LLM-AS-A-JUDGE}}
 \label{lamp:validasi-judge}
 
 Lampiran ini melengkapi Subbab~\ref{sec:validasi-instrumen-evaluasi}. Himpunan validasi terdiri atas 100 pertanyaan SORD dengan 400 variasi jawaban, yaitu 200 jawaban faktual, 100 jawaban dengan halusinasi sebagian, dan 100 jawaban dengan halusinasi penuh. Pertanyaan yang dipilih cenderung memuat klaim yang dapat diverifikasi secara objektif sehingga tidak mewakili seluruh SORD. Setiap variasi dinilai tiga kali (satu penilaian utama dan dua penilaian ulang), sehingga terdapat 1.200 keputusan untuk setiap penilai. Penilaian bersifat biner (faktual atau halusinasi), dengan halusinasi sebagai kelas positif.
@@ -929,7 +929,7 @@ Gambar~\ref{fig:matriks-konfusi-panel} menyajikan matriks konfusi panel \emph{LL
 Panel menghasilkan akurasi sebesar 74,3\%, sensitivitas 50,3\%, spesifisitas 98,2\%, dan presisi 96,5\%. Hasil tersebut menunjukkan bahwa panel cenderung konservatif dalam menetapkan label halusinasi.
 
 \cleardoublepage
-\chapter{VERIFIKASI KEBOCORAN DATA}
+\chapter[Verifikasi Kebocoran Data]{VERIFIKASI KEBOCORAN DATA}
 \label{lamp:kebocoran}
 
 Mode pengecualian yang dipakai adalah \texttt{thread}. Mode ini mengecualikan pertanyaan uji itu sendiri, seluruh jawaban pada \emph{thread}-nya, dan jawaban yang diterima, tanpa yang lain.
@@ -959,7 +959,7 @@ A tidak memiliki konteks. Pemeriksaan mencakup \texttt{owner\_\allowbreak{}quest
 Hasil tersebut berlaku untuk mode \texttt{thread}. Mode pengecualian yang lebih ketat (duplikat, pertanyaan tertaut, dan hampir-duplikat dengan kemiripan 0,95) mencatat 13 pertanyaan beririsan pada konteks B dan C, sehingga duplikat atau pertanyaan hampir identik di luar \emph{thread} yang sama tidak sepenuhnya tertutup.
 
 \cleardoublepage
-\chapter{HASIL EVALUASI LENGKAP}
+\chapter[Hasil Evaluasi Lengkap]{HASIL EVALUASI LENGKAP}
 \label{lamp:hasil-lengkap}
 
 Lampiran ini memuat hasil yang melengkapi Bab~\ref{chap:evaluasi}. C-0 menghasilkan konteks yang identik dengan B-Vec pada seluruh 384 pertanyaan uji sehingga pembangkitan dan evaluasi jawabannya tidak dilakukan. Seluruh angka dihitung tanpa menjalankan ulang model generatif. Selisih HR dihitung dengan mengurangkan HR pembanding dari HR konfigurasi yang dibandingkan sebelum pembulatan. Selisih dilaporkan dalam persen (\%). Penilaian atas jawaban yang sama diulang dua kali untuk memeriksa konsistensi pada Subbab~\ref{sec:lamp-b-konsistensi}.

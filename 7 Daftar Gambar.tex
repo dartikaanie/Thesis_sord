@@ -1,6 +1,28 @@
+% \cleardoublepage
+% \renewcommand{\cftloftitlefont}{\hfill\large\bfseries\MakeUppercase}
+% \renewcommand{\cftafterloftitle}{\hfill}
+% \phantomsection
+% \addcontentsline{toc}{chapter}{DAFTAR GAMBAR}
+% \listoffigures
+
 \cleardoublepage
-\renewcommand{\cftloftitlefont}{\hfill\large\bfseries\MakeUppercase}
-\renewcommand{\cftafterloftitle}{\hfill}
 \phantomsection
-\addcontentsline{toc}{chapter}{DAFTAR GAMBAR}
-\listoffigures
+\addcontentsline{toc}{chapter}{DAFTAR GAMBAR DAN ILUSTRASI}
+
+\begin{center}
+    {\fontsize{14}{14}\selectfont\bfseries
+    DAFTAR GAMBAR DAN ILUSTRASI\par}
+\end{center}
+
+\vspace{2\baselineskip}
+
+\begingroup
+\setlength{\parskip}{0pt}
+
+\begin{spacing}{1.0}
+    \makeatletter
+    \@starttoc{lof}
+    \makeatother
+\end{spacing}
+
+\endgroup
