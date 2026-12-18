@@ -5,7 +5,7 @@
 \chapter{STUDI LITERATUR}
 \label{chap:studi-literatur}
 
-Bab ini membahas teori dan penelitian terdahulu yang menjadi dasar penelitian. Pembahasan dimulai dari \emph{Large Language Model} (LLM) dan masalah halusinasi (Subbab~\ref{sec:llm-halusinasi}), pendekatan dalam mengurangi halusinasi (Subbab~\ref{sec:mitigasi}), lalu \emph{Retrieval-Augmented Generation} (RAG) dan GraphRAG (Subbab~\ref{sec:rag} dan~\ref{sec:graphrag}). Setelah itu, bab ini menelaah penelitian yang menggunakan keandalan sumber sebagai bobot (Subbab~\ref{sec:keandalan}), penilaian pengguna pada platform tanya jawab (Subbab~\ref{sec:penilaian-pengguna}), dan cara mengevaluasi halusinasi (Subbab~\ref{sec:evaluasi}). Subbab terakhir merangkum kesenjangan penelitian dan posisi penelitian ini (Subbab~\ref{sec:sintesis}).
+Bab ini membahas landasan teori mengenai LLM dan halusinasi, pendekatan mitigasi melalui RAG dan GraphRAG, keandalan sumber pengetahuan, penilaian pengguna, serta evaluasi halusinasi. Pembahasan diakhiri dengan sintesis telaah literatur, kesenjangan, dan posisi penelitian.
 
 % =========================================================
 \section{\emph{Large Language Model} dan Halusinasi}
@@ -20,7 +20,7 @@ Bab ini membahas teori dan penelitian terdahulu yang menjadi dasar penelitian. P
 
 Sebagian besar LLM modern dibangun menggunakan arsitektur Transformer yang diperkenalkan oleh \textcite{Vaswani2017}. Berdasarkan struktur dan mekanisme pemrosesan token, \textcite{Zhao2026} mengelompokkan arsitektur utama LLM generatif berbasis Transformer menjadi tiga jenis, yaitu \emph{encoder--decoder}, \emph{causal decoder}, dan \emph{prefix decoder}.
 
-Arsitektur \emph{causal decoder} merupakan varian \emph{decoder-only Transformer} yang banyak digunakan pada LLM generatif, seperti GPT-3. Model dengan arsitektur ini dilatih untuk memprediksi token berikutnya berdasarkan token-token sebelumnya \autocite{Brown2020,Zhao2026}. Setelah tahap pelatihan awal (\emph{pretraining}), model dapat disesuaikan untuk meningkatkan kemampuannya dalam mengikuti instruksi melalui \emph{supervised fine-tuning} dan pembelajaran penguatan berdasarkan umpan balik manusia (\emph{reinforcement learning from human feedback}, RLHF) \autocite{Ouyang2022}.
+Arsitektur \emph{causal decoder} merupakan varian \emph{decoder-only Transformer} yang banyak digunakan pada LLM generatif, seperti GPT-3. Model dengan arsitektur ini dilatih untuk memprediksi token berikutnya berdasarkan token-token sebelumnya \autocite{Brown2020,Zhao2026}. Setelah tahap prapelatihan (\emph{pretraining}), model dapat disesuaikan untuk meningkatkan kemampuannya dalam mengikuti instruksi melalui \emph{supervised fine-tuning} dan pembelajaran penguatan berdasarkan umpan balik manusia (\emph{reinforcement learning from human feedback}, RLHF) \autocite{Ouyang2022}.
 
 % =========================================================
 \subsection{Arsitektur dan Mekanisme Kerja LLM}
@@ -37,7 +37,6 @@ Gambar~\ref{fig:arsitektur-decoder-only} menunjukkan arsitektur \emph{decoder-on
 
 Pada arsitektur \emph{causal decoder}, mekanisme \emph{multi-head self-attention} memungkinkan setiap token memperhatikan dirinya sendiri dan token-token sebelumnya untuk memahami konteks dari berbagai aspek. Adapun FFN yang berbentuk \emph{multilayer perceptron} (MLP) mengolah representasi setiap token berdasarkan pola dan informasi yang telah dipelajari model. Hasil pemrosesan diubah menjadi skor untuk setiap token dalam kosakata model. Fungsi \emph{softmax} mengubah skor tersebut menjadi distribusi probabilitas yang digunakan untuk menentukan token berikutnya \autocite{Vaswani2017,Park2026}.
 
-
 Proses pembangkitan jawaban pada LLM terdiri atas dua tahap, yaitu \emph{prefill} dan \emph{decode}, sebagaimana ditunjukkan pada Gambar~\ref{fig:alur-inferensi-llm}. Pada tahap \emph{prefill}, model memproses seluruh token masukan untuk memprediksi token keluaran pertama. Pada tahap \emph{decode}, model menghasilkan token berikutnya berdasarkan masukan dan token yang telah dihasilkan sebelumnya. Proses ini berlangsung secara berulang hingga pembangkitan jawaban selesai \autocite{Park2026}.
 
 \begin{figure}[!htbp]
@@ -47,10 +46,11 @@ Proses pembangkitan jawaban pada LLM terdiri atas dua tahap, yaitu \emph{prefill
     \label{fig:alur-inferensi-llm}
 \end{figure}
 
+\subsubsection{Pengetahuan Parametrik LLM}
 \label{sec:pengetahuan-parametrik-llm}
 Pengetahuan yang diperoleh LLM selama pelatihan tersimpan secara implisit dalam parameter model dan disebut pengetahuan parametrik. \textcite{Geva2021} menunjukkan bahwa FFN pada model Transformer yang diteliti dapat berperan sebagai memori \emph{key--value}, yang menghubungkan pola masukan dengan informasi yang telah dipelajari.
 
-Pengetahuan parametrik bergantung pada cakupan dan kualitas data latih. Model cenderung lebih akurat dalam menjawab pertanyaan mengenai informasi yang sering muncul dalam data latih \autocite{Kandpal2023}. Sebaliknya, informasi yang jarang muncul atau belum tersedia saat pelatihan dapat menyebabkan model menghasilkan jawaban yang keliru. Pengetahuan parametrik juga tidak menyediakan rujukan eksplisit terhadap sumber informasi yang digunakan \autocite{Lewis2020,Huang2025}.
+Pengetahuan parametrik bergantung pada cakupan dan kualitas data pelatihan. Model cenderung lebih akurat dalam menjawab pertanyaan mengenai informasi yang sering muncul dalam data pelatihan \autocite{Kandpal2023}. Sebaliknya, informasi yang jarang muncul atau belum tersedia saat pelatihan dapat menyebabkan model menghasilkan jawaban yang keliru. Pengetahuan parametrik juga tidak menyediakan rujukan eksplisit terhadap sumber informasi yang digunakan \autocite{Lewis2020,Huang2025}.
 
 Dengan demikian, keterbatasan pengetahuan parametrik dan mekanisme pembangkitan jawaban berdasarkan prediksi token menyebabkan kebenaran informasi yang dihasilkan LLM tidak selalu terjamin.
 
@@ -63,24 +63,24 @@ Dengan demikian, keterbatasan pengetahuan parametrik dan mekanisme pembangkitan 
 Halusinasi merupakan fenomena ketika LLM menghasilkan informasi yang bertentangan dengan fakta, tidak memiliki dasar pendukung, atau menyimpang dari konteks masukan \autocite{Ji2023,Huang2025}. \textcite{Huang2025} membedakan halusinasi menjadi dua jenis, yaitu:
 
 \begin{enumerate}
-    \item Halusinasi faktualitas (\emph{factuality hallucination}), yaitu keluaran yang bertentangan dengan fakta atau memuat klaim yang tidak dapat diverifikasi.
+    \item Halusinasi faktual (\emph{factuality hallucination}), yaitu keluaran yang bertentangan dengan fakta atau memuat klaim yang tidak dapat diverifikasi.
     \item Halusinasi kesetiaan (\emph{faithfulness hallucination}), yaitu keluaran yang tidak konsisten dengan instruksi, konteks masukan, atau bagian jawaban sebelumnya.
 \end{enumerate}
 
-Halusinasi dan kesalahan (\emph{error}) merupakan konsep yang berkaitan, tetapi tidak identik. \textcite{Atakishiyev2027} memandang halusinasi sebagai bentuk kesalahan dalam proses prediksi dan penalaran LLM. Namun, \textcite{Waqas2026} membedakan halusinasi sebagai karakteristik proses pembangkitan informasi, sedangkan kesalahan faktual (\emph{factual error}) merupakan ketidaksesuaian suatu klaim terhadap fakta yang dapat diverifikasi. Sejalan dengan hal tersebut, \textcite{Huang2025} mengategorikan kesalahan entitas (\emph{entity-error}) dan kesalahan hubungan antarentitas (\emph{relation-error}) sebagai bentuk halusinasi faktualitas.
+Halusinasi dan kesalahan (\emph{error}) merupakan konsep yang berkaitan, tetapi tidak identik. \textcite{Atakishiyev2027} memandang halusinasi sebagai bentuk kesalahan dalam proses prediksi dan penalaran LLM. Namun, \textcite{Waqas2026} membedakan halusinasi sebagai karakteristik proses pembangkitan informasi, sedangkan kesalahan faktual (\emph{factual error}) merupakan ketidaksesuaian suatu klaim terhadap fakta yang dapat diverifikasi. Sejalan dengan hal tersebut, \textcite{Huang2025} mengategorikan kesalahan entitas (\emph{entity-error}) dan kesalahan hubungan antarentitas (\emph{relation-error}) sebagai bentuk halusinasi faktual.
 
-Dengan demikian, halusinasi dapat dipandang sebagai salah satu bentuk kesalahan keluaran LLM, tetapi tidak semua kesalahan merupakan halusinasi. Dalam domain pemrograman, kesalahan sintaks atau ketidaklengkapan jawaban belum tentu merupakan halusinasi, sedangkan penyebutan fungsi pemrograman yang sebenarnya tidak tersedia merupakan contoh halusinasi faktualitas.
+Dengan demikian, halusinasi dapat dipandang sebagai salah satu bentuk kesalahan keluaran LLM, tetapi tidak semua kesalahan merupakan halusinasi. Dalam domain pemrograman, kesalahan sintaks atau ketidaklengkapan jawaban belum tentu merupakan halusinasi, sedangkan penyebutan fungsi pemrograman yang sebenarnya tidak tersedia merupakan contoh halusinasi faktual.
 
-Faktualitas dan kesetiaan terhadap konteks merupakan dua aspek yang berbeda. Jawaban dapat setia terhadap konteks, tetapi salah secara faktual apabila sumber informasi yang digunakan mengandung kesalahan. Penelitian ini berfokus pada pengurangan halusinasi faktualitas, bukan seluruh bentuk kesalahan keluaran LLM, sedangkan kesetiaan terhadap konteks dievaluasi secara terpisah.
+Kebenaran faktual dan kesetiaan terhadap konteks merupakan dua aspek yang berbeda. Jawaban dapat setia terhadap konteks, tetapi salah secara faktual apabila sumber pengetahuan yang digunakan mengandung kesalahan. Penelitian ini berfokus pada pengurangan halusinasi faktual, bukan seluruh bentuk kesalahan keluaran LLM. Kesetiaan jawaban terhadap konteks dievaluasi secara terpisah sebagai metrik pendukung.
 
 \subsubsection{Penyebab Halusinasi}
 \label{sec:penyebab-halusinasi}
 Menurut \textcite{Huang2025}, halusinasi dapat dipengaruhi oleh tiga aspek utama, yaitu:
 
 \begin{enumerate}
-    \item Data latih. Keterbatasan cakupan, kualitas, dan kebaruan data latih dapat menyebabkan pengetahuan parametrik yang tidak lengkap atau keliru \autocite{Huang2025,Kandpal2023}.
+    \item Data pelatihan. Keterbatasan cakupan, kualitas, dan kebaruan data pelatihan dapat menyebabkan pengetahuan parametrik yang tidak lengkap atau keliru \autocite{Huang2025,Kandpal2023}.
 
-    \item Pelatihan. Tujuan pelatihan awal berfokus pada prediksi token berikutnya, bukan secara langsung pada verifikasi kebenaran fakta. Skema evaluasi yang lebih menghargai jawaban benar daripada pengakuan ketidaktahuan juga dapat mendorong model untuk menebak \autocite{Huang2025,Kalai2025}.
+    \item Pelatihan. Tujuan prapelatihan berfokus pada prediksi token berikutnya, bukan secara langsung pada verifikasi kebenaran fakta. Skema evaluasi yang lebih menghargai jawaban benar daripada pengakuan ketidaktahuan juga dapat mendorong model untuk menebak \autocite{Huang2025,Kalai2025}.
 
     \item Inferensi. Token yang telah dihasilkan menjadi bagian dari konteks untuk memprediksi token berikutnya. Akibatnya, kesalahan pada awal pembangkitan jawaban dapat memengaruhi dan memperluas kesalahan pada bagian berikutnya \autocite{Huang2025}.
 \end{enumerate}
@@ -98,12 +98,12 @@ Temuan tersebut menunjukkan bahwa halusinasi tidak hanya disebabkan oleh keterba
 \section{Mitigasi Halusinasi pada LLM}
 \label{sec:mitigasi} 
 
-Mitigasi halusinasi dapat disesuaikan dengan sumber penyebabnya \autocite{Huang2025}. Pertama, halusinasi yang berkaitan dengan data latih yang keliru atau kurang lengkap dapat dikurangi melalui kurasi data dan penyediaan pengetahuan eksternal saat model menjawab. Kedua, halusinasi yang berkaitan dengan proses pelatihan dapat ditangani dengan menyesuaikan perilaku model, misalnya melalui \emph{fine-tuning} agar model lebih mampu mengikuti instruksi atau menggunakan bukti yang diberikan. Ketiga, halusinasi pada tahap inferensi dapat dikurangi dengan memberikan konteks yang relevan, mengarahkan pemilihan token saat pembangkitan jawaban, atau memeriksa klaim setelah jawaban dihasilkan. Satu pendekatan dapat membantu menangani lebih dari satu penyebab. Tabel~\ref{tab:kelompok-mitigasi} merangkum cara kerja, kelebihan, dan keterbatasan pendekatan yang dibahas.
+Mitigasi halusinasi dapat disesuaikan dengan sumber penyebabnya \autocite{Huang2025}. Pertama, halusinasi yang berkaitan dengan data pelatihan yang keliru atau kurang lengkap dapat dikurangi melalui kurasi data dan penyediaan pengetahuan eksternal saat model menjawab. Kedua, halusinasi yang berkaitan dengan proses pelatihan dapat ditangani dengan menyesuaikan perilaku model, misalnya melalui \emph{fine-tuning} agar model lebih mampu mengikuti instruksi atau menggunakan bukti yang diberikan. Ketiga, halusinasi pada tahap inferensi dapat dikurangi dengan memberikan konteks yang relevan, mengarahkan pemilihan token saat pembangkitan jawaban, atau memeriksa klaim setelah jawaban dihasilkan. Satu pendekatan dapat membantu menangani lebih dari satu penyebab. Tabel~\ref{tab:kelompok-mitigasi} merangkum cara kerja, kelebihan, dan keterbatasan pendekatan yang dibahas.
 
-\subsection{Pelatihan lanjutan (\emph{fine-tuning})}
-Kurasi data bertujuan mengurangi informasi yang keliru dalam data latih, sedangkan \emph{fine-tuning} menggunakan data tambahan untuk menyesuaikan parameter dan perilaku model dengan kebutuhan suatu tugas atau domain \autocite{Patil2024, Hendawi2026}. Pendekatan ini memerlukan data yang sesuai dan biaya komputasi yang dapat menjadi tinggi, terutama ketika sebagian besar parameter model diperbarui. Jika pengetahuan domain berubah, pembaruan yang mengandalkan parameter model dapat memerlukan pelatihan tambahan \autocite{WangXL2026}.
+\subsection{Pelatihan Lanjutan (\emph{fine-tuning})}
+Kurasi data bertujuan mengurangi informasi yang keliru dalam data pelatihan, sedangkan \emph{fine-tuning} menggunakan data tambahan untuk menyesuaikan parameter dan perilaku model dengan kebutuhan suatu tugas atau domain \autocite{Patil2024, Hendawi2026}. Pendekatan ini memerlukan data yang sesuai dan biaya komputasi yang dapat menjadi tinggi, terutama ketika sebagian besar parameter model diperbarui. Jika pengetahuan domain berubah, pembaruan yang mengandalkan parameter model dapat memerlukan pelatihan tambahan \autocite{WangXL2026}.
 
-\subsection{Pemberian konteks melalui \emph{prompt}}
+\subsection{Pemberian Konteks melalui \emph{Prompt}}
 Instruksi, contoh, dan informasi pendukung dapat disertakan dalam \emph{prompt} untuk mengarahkan jawaban tanpa memperbarui parameter model. Contoh dapat diberikan melalui \emph{few-shot prompting} atau digunakan untuk memperagakan langkah penalaran melalui \emph{chain-of-thought prompting} \autocite{Brown2020, Wei2022}. Instruksi juga dapat meminta model untuk menolak menjawab ketika tidak yakin. Sebagai contoh, \textcite{Abedu2026} meminta model memberikan respons ``I don't know'' ketika tidak yakin dan mencatat respons tersebut secara terpisah dari jawaban yang salah. Jika jawaban memerlukan informasi pendukung, konteks yang relevan perlu disertakan pada setiap permintaan yang membutuhkannya. Contoh dan instruksi dapat mengarahkan cara model menjawab, tetapi model tetap dapat menghasilkan klaim yang keliru apabila bukti yang diperlukan tidak tersedia. Mitigasi pada tahap inferensi juga dapat dilakukan dengan mengarahkan pemilihan token berdasarkan bukti yang tersedia atau dengan memverifikasi klaim setelah jawaban dihasilkan. Verifikasi menambah waktu pemrosesan karena jawaban perlu diperiksa kembali \autocite{Huang2025}.
 
 \subsection{\emph{Retrieval-Augmented Generation} (RAG)}
@@ -112,13 +112,14 @@ RAG mengotomatiskan penyediaan konteks dengan mengambil informasi dari basis pen
 \subsection{\emph{Graph-based Retrieval-Augmented Generation} (GraphRAG)}
 GraphRAG memanfaatkan struktur graf untuk merepresentasikan entitas dan relasinya. Setelah menemukan simpul awal yang relevan dengan pertanyaan, sistem dapat menelusuri relasi untuk memperoleh informasi terkait, termasuk bukti yang tersebar pada beberapa simpul \autocite{Shi2026, Zhu2026}. Penelusuran ini memperluas kandidat konteks yang dapat ditemukan. Meski demikian, pada RAG dan GraphRAG yang menggunakan relevansi semantik dan keterhubungan sebagai dasar pengambilan konteks, keandalan isi sumber belum dinilai secara eksplisit. Sumber yang relevan atau terhubung dengan sumber lain masih dapat memuat informasi yang keliru atau sudah usang.
 
-\subsection{RAG dan GraphRAG dengan pembobotan keandalan}
-Keandalan sumber dapat dipertimbangkan bersama relevansi semantik dalam pemilihan konteks. Pada RAG berbasis graf, bobot juga dapat digunakan untuk menentukan jalur bukti yang diprioritaskan. Tabel~\ref{tab:penelitian-bobot} merangkum penelitian terkait berdasarkan sumber bobot dan tahap penggunaannya. Dari sisi mekanisme, \textcite{Shi2026} menggunakan otoritas dokumen, versi, dan kondisi sebagai dasar pembobotan pada tahap ekstraksi, penggabungan graf, dan pengambilan konteks. Pendekatan lain menggunakan kontradiksi antarbukti \autocite{Asghari2026} atau skor keyakinan tripel \autocite{Yu2026DoG} untuk memilih jalur bukti. Studi-studi tersebut menunjukkan bahwa pemilihan konteks berbasis graf dapat mempertimbangkan karakteristik sumber maupun mutu bukti yang dilalui.
+\subsection{RAG dan GraphRAG dengan Pembobotan Keandalan}
+Pembobotan keandalan memungkinkan RAG mempertimbangkan kualitas sumber selain kemiripan semantik. Pada GraphRAG, bobot juga dapat digunakan untuk memprioritaskan jalur penelusuran graf. Pendekatan pembobotan terdahulu dibahas pada Subbab~\ref{sec:keandalan}.
 \begin{table}[!htbp]
 \centering
 \caption{Perbandingan pendekatan mitigasi halusinasi pada LLM}
 \label{tab:kelompok-mitigasi}
 \small
+\renewcommand{\arraystretch}{1.2}
 \begin{tabularx}{\linewidth}{|p{2.5cm}|X|X|X|}
 \hline
 \textbf{Pendekatan} & \textbf{Cara kerja} &
@@ -139,6 +140,11 @@ Mengambil konteks berdasarkan kemiripan semantik \autocite{Lewis2020} &
 Mengotomatiskan pengambilan konteks &
 Kemiripan semantik saja belum mencakup relasi dan keandalan sumber \\
 \hline
+RAG berbobot &
+Menggabungkan kemiripan semantik dan bobot keandalan sumber &
+Memprioritaskan konteks berdasarkan relevansi dan keandalan sumber tanpa memanfaatkan struktur graf &
+Bergantung pada kualitas indikator keandalan \\
+\hline
 GraphRAG &
 Menelusuri relasi dalam graf \autocite{Zhu2026} &
 Menemukan bukti yang tersebar antarsimpul &
@@ -147,7 +153,7 @@ Relasi graf saja belum mengukur keandalan sumber \\
 GraphRAG berbobot &
 Memadukan relevansi dan bobot keandalan \autocite{Shi2026} &
 Memprioritaskan konteks berdasarkan kedua kriteria &
-Bergantung pada mutu indikator keandalan \\
+Bergantung pada kualitas indikator keandalan \\
 \hline
 \end{tabularx}
 \end{table}
@@ -159,13 +165,17 @@ Bergantung pada mutu indikator keandalan \\
 
 \subsection{Konsep dan Alur RAG}
 
-RAG menggabungkan pencarian dokumen dengan pembangkitan jawaban oleh LLM \autocite{Lewis2020}. Alur dasarnya terdiri atas tiga tahap \autocite{Vizniuk2024, Kamalipour2026}.
+RAG menggabungkan pengambilan informasi dengan pembangkitan jawaban oleh LLM \autocite{Lewis2020}. Alur dasarnya terdiri atas tiga tahap \autocite{Vizniuk2024, Kamalipour2026}.
+
 \begin{enumerate}
-  \item Pengindeksan. Dokumen dipecah menjadi potongan teks, diubah menjadi vektor (\emph{embedding}), lalu disimpan.
-  \item Pengambilan (\emph{retrieval}). Pertanyaan diubah menjadi vektor dengan cara yang sama, lalu potongan teks yang paling mirip diambil.
-  \item Generasi. Potongan teks yang diambil dimasukkan ke dalam \emph{prompt} bersama pertanyaan, kemudian LLM menjawab berdasarkan konteks tersebut.
+    \item Pengindeksan (\emph{indexing}). Dokumen dibagi menjadi potongan teks, diubah menjadi representasi vektor (\emph{embedding}), dan disimpan dalam indeks.
+
+    \item Pengambilan informasi (\emph{retrieval}). Pertanyaan diubah menjadi representasi vektor menggunakan model yang sama, kemudian kandidat konteks diambil berdasarkan kemiripan semantik dengan pertanyaan.
+
+    \item Pembangkitan jawaban (\emph{generation}). Konteks yang diambil disertakan dalam \emph{prompt} bersama pertanyaan, kemudian LLM membangkitkan jawaban berdasarkan konteks tersebut.
 \end{enumerate}
-\textcite{Kamalipour2026} merinci alur ini menjadi empat tahap, yaitu pengindeksan, pengambilan, fusi, dan generasi, sebagaimana ditunjukkan pada Gambar~\ref{fig:taksonomi-rag}. Tahap fusi mengolah hasil pengambilan sebelum diberikan kepada LLM, misalnya melalui penyaringan dan pemeringkatan ulang.
+
+\textcite{Kamalipour2026} merinci alur tersebut menjadi empat tahap, yaitu pengindeksan, pengambilan informasi, fusi, dan pembangkitan jawaban, sebagaimana ditunjukkan pada Gambar~\ref{fig:taksonomi-rag}. Tahap fusi mengolah hasil pengambilan informasi sebelum diberikan kepada LLM, misalnya melalui penyaringan dan pemeringkatan ulang.
 
 \begin{figure}[!htbp]
   \centering
@@ -176,17 +186,18 @@ RAG menggabungkan pencarian dokumen dengan pembangkitan jawaban oleh LLM \autoci
 
 \subsection{Pencarian Vektor, Pemeringkatan Ulang, dan Fusi Skor}
 
-Pencarian vektor mengukur kemiripan makna antara pertanyaan dan dokumen, umumnya dengan kemiripan kosinus. Kandidat yang diperoleh dapat diurutkan ulang (\emph{re-ranking}) menggunakan skor tambahan sebelum kandidat teratas dipilih. Dua skor dengan skala yang berbeda perlu digabungkan melalui fungsi fusi. \textcite{Bruch2023} menganalisis fungsi fusi untuk pencarian hibrida dan menunjukkan bahwa kombinasi linear dari skor yang dinormalisasi dapat bekerja dengan baik. Penelitian ini menggunakan bentuk kombinasi linear tersebut untuk menggabungkan skor kemiripan dengan bobot jalur (Persamaan~\eqref{eq:final-score}).
+Pencarian vektor mengukur kemiripan semantik antara pertanyaan dan dokumen, salah satunya menggunakan kemiripan kosinus (\emph{cosine similarity}). Kandidat konteks yang diperoleh dapat diperingkat ulang (\emph{re-ranking}) menggunakan skor tambahan sebelum kandidat dengan peringkat tertinggi dipilih. Penggabungan beberapa skor dapat dilakukan melalui fungsi fusi. \textcite{Bruch2023} menganalisis fungsi fusi pada pencarian hibrida dan menunjukkan bahwa kombinasi linear dari skor yang dinormalisasi dapat memberikan hasil yang baik. Pendekatan tersebut menjadi dasar penggabungan skor kemiripan semantik dan bobot keandalan dalam penelitian ini.
 
 \subsection{Keterbatasan RAG Konvensional}
 
 RAG dapat mengurangi halusinasi, tetapi memiliki beberapa keterbatasan berikut.
 \begin{itemize}
-  \item Kemiripan tidak sama dengan kebenaran. Potongan teks yang mirip secara makna belum tentu benar atau sesuai dengan konteks pertanyaan \autocite{Kamalipour2026}.
-  \item Hubungan antardokumen tidak dimanfaatkan. Potongan teks diperlakukan sebagai unit yang berdiri sendiri, sehingga informasi yang tersebar di beberapa dokumen sulit dikumpulkan \autocite{YizhengHuang2026, Zhu2026}.
-  \item Keandalan sumber tidak dibedakan. Mutu, kemutakhiran, dan cakupan sumber eksternal berbeda-beda \autocite{WangXL2026}, dan informasi yang keliru atau usang dapat meningkatkan risiko halusinasi \autocite{Huang2025}. Keandalan dan keberlanjutan data juga masih menjadi tantangan \autocite{Yang2025}.
+  \item Kemiripan semantik tidak menjamin kebenaran faktual. Potongan teks yang mirip secara makna belum tentu benar atau sesuai dengan konteks pertanyaan \autocite{Kamalipour2026}.
+  \item Keterbatasan pemanfaatan hubungan antardokumen. Potongan teks diperlakukan sebagai unit yang berdiri sendiri, sehingga informasi yang tersebar di beberapa dokumen sulit dikumpulkan \autocite{YizhengHuang2026, Zhu2026}.
+  \item Keterbatasan dalam mempertimbangkan keandalan sumber. Kualitas, kemutakhiran, dan cakupan sumber eksternal berbeda-beda \autocite{WangXL2026}, dan informasi yang keliru atau usang dapat meningkatkan risiko halusinasi \autocite{Huang2025}. Keandalan dan keberlanjutan data juga masih menjadi tantangan \autocite{Yang2025}.
 \end{itemize}
-Keterbatasan kedua ditangani oleh GraphRAG (Subbab~\ref{sec:graphrag}), sedangkan keterbatasan ketiga menjadi fokus penelitian ini.
+
+Keterbatasan dalam pemanfaatan hubungan antardokumen dapat ditangani melalui GraphRAG (Subbab~\ref{sec:graphrag}), sedangkan keterbatasan dalam mempertimbangkan keandalan sumber pengetahuan menjadi fokus penelitian ini.
 
 % =========================================================
 \section{Graf Pengetahuan dan GraphRAG}
@@ -195,13 +206,13 @@ Keterbatasan kedua ditangani oleh GraphRAG (Subbab~\ref{sec:graphrag}), sedangka
 
 \subsection{Graf Pengetahuan}
 
-Graf pengetahuan (\emph{knowledge graph}, KG) menyimpan pengetahuan sebagai simpul (entitas) dan sisi (hubungan antarentitas), umumnya dalam bentuk tripel (subjek, relasi, objek) \autocite{Hogan2022}. Karena hubungan disimpan secara eksplisit, graf dapat ditelusuri dari satu simpul ke simpul lain. \textcite{Pan2024} memetakan tiga cara menggabungkan KG dan LLM, salah satunya menggunakan KG untuk memperkaya masukan LLM.
+Graf pengetahuan (\emph{knowledge graph}) menyimpan pengetahuan sebagai simpul (entitas) dan sisi (hubungan antarentitas), umumnya dalam bentuk tripel (subjek, relasi, objek) \autocite{Hogan2022}. Karena hubungan disimpan secara eksplisit, graf dapat ditelusuri dari satu simpul ke simpul lain. \textcite{Pan2024} memetakan tiga cara menggabungkan graf pengetahuan dan LLM, salah satunya menggunakan graf pengetahuan untuk memperkaya masukan LLM.
 
-Membangun KG dari teks bebas biasanya memerlukan ekstraksi entitas dan relasi, sering kali dengan bantuan LLM \autocite{Zhou2026, Cong2026, Oarga2026, Syeda2026}. Cara ini rawan memasukkan kesalahan ekstraksi ke dalam graf. Pada data yang sudah terstruktur, graf dapat dibangun langsung dari metadata. Misalnya, \textcite{Kleybolte2026} membangun graf Stack Overflow dari tabel pertanyaan, jawaban, komentar, \emph{tag}, dan tautan antarposting; \textcite{Abedu2026} membangun graf dari metadata repositori Git (pengguna, \emph{commit}, \emph{issue}, dan berkas). Penelitian ini juga membangun graf dari metadata yang sudah terstruktur, sehingga tidak memerlukan tahap ekstraksi dari teks.
+Konstruksi graf pengetahuan dari teks tidak terstruktur biasanya memerlukan ekstraksi entitas dan relasi, sering kali dengan bantuan LLM \autocite{Zhou2026, Cong2026, Oarga2026, Syeda2026}. Pendekatan ini berisiko memasukkan kesalahan ekstraksi ke dalam graf. Pada data yang sudah terstruktur, graf dapat dibangun langsung dari metadata. Misalnya, \textcite{Kleybolte2026} membangun graf Stack Overflow dari tabel pertanyaan, jawaban, komentar, \emph{tag}, dan keterkaitan antarunggahan. \textcite{Abedu2026} membangun graf dari metadata repositori Git (pengguna, \emph{commit}, \emph{issue}, dan berkas). Penelitian ini juga membangun graf dari metadata terstruktur, sehingga tidak memerlukan tahap ekstraksi dari teks.
 
 \subsection{Alur GraphRAG}
 
-GraphRAG adalah RAG yang menggunakan graf pada tahap pengindeksan atau pengambilan \autocite{Zhu2026}. Pada tahap pengambilan, graf dipakai untuk menemukan simpul awal yang relevan lalu menelusuri simpul di sekitarnya, termasuk penelusuran beberapa lompatan (\emph{multi-hop}) yang tidak dapat dilakukan pencarian vektor biasa \autocite{Zhu2026, Kamalipour2026}. Gambar~\ref{fig:graphrag-pipeline} menunjukkan alur umum GraphRAG, dan Gambar~\ref{fig:taksonomi-rag} menunjukkan komponen arsitektur RAG pada empat tahap. Tabel~\ref{tab:rag_vs_graphrag} membandingkan RAG vektor dan GraphRAG.
+GraphRAG merupakan pendekatan RAG yang memanfaatkan struktur graf pada tahap pengindeksan atau pengambilan konteks \autocite{Zhu2026}. Pada tahap pengambilan konteks, sistem dapat menentukan simpul awal yang relevan dan menelusuri simpul yang saling terhubung \autocite{Zhu2026, Kamalipour2026}. Gambar~\ref{fig:graphrag-pipeline} menunjukkan alur umum GraphRAG, sedangkan Tabel~\ref{tab:rag_vs_graphrag} membandingkan RAG berbasis vektor dan GraphRAG.
 
 \begin{figure}[!htbp]
   \centering
@@ -212,66 +223,64 @@ GraphRAG adalah RAG yang menggunakan graf pada tahap pengindeksan atau pengambil
 
 \input{tables/rag_vs_graphrag}
 
-\subsection{\emph{Hybrid Retrieval} dan Penelusuran Multi-\emph{hop}}
+\subsection{Pengambilan Konteks Hibrida dan Penelusuran \emph{Multi-hop}}
 
-\emph{Hybrid retrieval} adalah pengambilan konteks yang menggabungkan dua sumber sinyal, yaitu kemiripan semantik dari pencarian vektor dan keterhubungan struktural dari graf. Pencarian vektor unggul menemukan teks yang mirip dengan kueri, tetapi memperlakukan setiap potongan secara terpisah. Graf unggul menelusuri hubungan antarinformasi, tetapi memerlukan titik awal yang tepat. Kelebihan satu pendekatan menutupi kelemahan yang lain: pencarian vektor menentukan titik awal, lalu graf memperluas konteks ke informasi yang saling terkait.
+Pengambilan konteks hibrida (\emph{hybrid retrieval}) dalam GraphRAG dapat menggabungkan kemiripan semantik dari pencarian vektor dan keterhubungan struktural dari graf. Pencarian vektor digunakan untuk menemukan informasi yang memiliki kemiripan semantik dengan pertanyaan, sedangkan penelusuran graf digunakan untuk memperoleh informasi yang saling berhubungan. Kombinasi kedua pendekatan memungkinkan pencarian vektor menentukan simpul awal dan penelusuran graf memperluas cakupan kandidat konteks.
 
-Penelusuran \emph{multi-hop} adalah pergerakan dari simpul awal ke simpul tetangga melalui satu atau lebih sisi. Pada satu lompatan (\emph{one-hop}), sistem mengambil simpul yang terhubung langsung dengan simpul awal. Pada dua lompatan, sistem mengambil simpul yang dicapai melalui satu simpul perantara. Dengan cara ini, sistem dapat menemukan informasi yang relevan secara struktural tetapi tidak mirip secara permukaan dengan kueri, yang tidak dapat ditemukan oleh pencarian vektor biasa \parencite{Zhu2026,Kamalipour2026}. Semakin banyak lompatan, semakin luas cakupan konteks, tetapi semakin besar pula jumlah kandidat dan peluang masuknya informasi yang kurang relevan, sehingga penelusuran biasanya dibatasi jumlah lompatan dan jumlah kandidatnya.
+Penelusuran \emph{multi-hop} memungkinkan sistem mencapai simpul melalui beberapa sisi graf. Pada satu lompatan (\emph{one-hop}), simpul yang terhubung langsung dengan simpul awal diambil. Pada dua lompatan (\emph{two-hop}), simpul dicapai melalui satu simpul perantara. Penelusuran ini dapat menemukan informasi yang memiliki keterkaitan struktural, tetapi sulit ditemukan apabila hanya mengandalkan kemiripan semantik \autocite{Zhu2026,Kamalipour2026}. Peningkatan jumlah lompatan memperluas cakupan kandidat, tetapi juga meningkatkan risiko pengambilan konteks yang kurang relevan.
 
-Banyak penelitian menggabungkan pencarian vektor dengan penelusuran graf. \textcite{sarmah2024hybridrag} memadukan KG dan pencarian vektor untuk mengekstrak informasi dari dokumen keuangan. \textcite{Guo2025} dan \textcite{Wang2026} mengembangkan pengambilan berbasis graf yang dibuat lebih efisien, sedangkan \textcite{Zhou2026} menggunakan KG yang dibangun dengan LLM bersama pengambilan hibrida untuk domain manufaktur.
+Banyak penelitian menggabungkan pencarian vektor dengan penelusuran graf. \textcite{sarmah2024hybridrag} memadukan graf pengetahuan dan pencarian vektor untuk mengekstrak informasi dari dokumen keuangan. \textcite{Guo2025} dan \textcite{Wang2026} mengembangkan pengambilan berbasis graf yang dibuat lebih efisien, sedangkan \textcite{Zhou2026} menggunakan graf pengetahuan yang dibangun dengan LLM bersama pengambilan hibrida untuk domain manufaktur.
 
-Setelah kedua sumber menghasilkan kandidat, skornya perlu digabung. \textcite{Bruch2023} menganalisis fungsi fusi untuk pencarian hibrida dan menunjukkan bahwa kombinasi linear dari skor yang sudah dinormalisasi dapat bekerja dengan baik. 
-
-
-\subsection{Bukti Efektivitas GraphRAG}
+\subsection{Kinerja dan Keterbatasan GraphRAG}
 
 GraphRAG telah diterapkan pada berbagai domain, misalnya data multimodal \autocite{Ali2026}, analisis lisensi perangkat lunak \autocite{BenKhalifa2026}, dan manufaktur \autocite{Zhou2026}. Pada pertanyaan seputar repositori perangkat lunak, \textcite{Abedu2026} menunjukkan bahwa LLM yang menyusun kueri graf mencapai akurasi eksekusi 0,65 pada pengujian awal, dan sebagian besar kegagalannya berasal dari kesalahan LLM dalam memodelkan relasi, bukan dari ketiadaan fakta di graf.
 
-Bukti keunggulan GraphRAG tidak seragam. \textcite{Pandilova2026} membandingkan RAG biasa dan GraphRAG pada pertanyaan keamanan siber dan mengukur dua hal terpisah: apakah jawaban didukung konteks (\emph{grounding}) dan apakah jawaban benar (\emph{factual correctness}). Hasilnya, GraphRAG menaikkan \emph{grounding} tetapi kenaikan kebenarannya lebih kecil. Pesan pentingnya, jawaban yang sesuai konteks belum tentu benar. Karena itu graf saja tidak menjamin berkurangnya halusinasi, terutama bila isi graf tidak seluruhnya dapat dipercaya.
+Peningkatan kinerja GraphRAG dibandingkan RAG konvensional tidak selalu konsisten. \textcite{Pandilova2026} membandingkan kedua pendekatan pada tugas tanya jawab dalam domain keamanan siber dengan mengevaluasi keterdukungan jawaban oleh konteks (\emph{grounding}) dan kebenaran faktual (\emph{factual correctness}) secara terpisah. Hasil penelitian menunjukkan bahwa peningkatan keterdukungan jawaban oleh konteks lebih besar daripada peningkatan kebenaran faktual. Temuan tersebut menunjukkan bahwa jawaban yang didukung oleh konteks belum tentu benar secara faktual. Oleh karena itu, pemanfaatan struktur graf belum cukup untuk menjamin pengurangan halusinasi apabila keandalan sumber pengetahuan tidak dipertimbangkan.
 
 % =========================================================
 \section{Keandalan Sumber dan Pembobotan Kepercayaan}
 \label{sec:keandalan}
 % =========================================================
 
-\subsection{Keandalan Sumber sebagai Faktor Mutu RAG}
+\subsection{Keandalan Sumber sebagai Faktor Kualitas RAG}
 
-RAG dan GraphRAG bergantung pada mutu sumber pengetahuannya \autocite{WangXL2026}. Jika graf berisi informasi yang salah atau bertentangan, penelusuran graf dapat membawa informasi itu ke konteks dan memperbesar risiko halusinasi \autocite{Huang2025}. Karena itu, sejumlah penelitian menambahkan bobot kepercayaan pada graf agar informasi yang lebih andal diprioritaskan. Subbab berikut mengelompokkan penelitian tersebut menurut asal bobotnya.
+RAG dan GraphRAG bergantung pada kualitas sumber pengetahuan \autocite{WangXL2026}. Informasi yang keliru atau bertentangan dalam graf dapat meningkatkan risiko halusinasi ketika digunakan sebagai konteks \autocite{Huang2025}. Sejumlah penelitian menggunakan bobot kepercayaan untuk memprioritaskan informasi yang dinilai lebih andal.
 
-\subsection{Bobot dari Sifat Sumber, Keyakinan Informasi, dan Sinyal Terprogram}
+\subsection{Pembobotan Berdasarkan Karakteristik Sumber dan Informasi}
 
-\textbf{Trust-Aware KG-RAG (TAG).} \textcite{Shi2026} memberi bobot kepercayaan pada entitas dan relasi untuk menjawab pertanyaan tentang peralatan teknik. Bobot berasal dari tingkat otoritas dokumen, urutan versi standar, dan koreksi kondisi. Bobot relasi menggabungkan keyakinan hasil ekstraksi dengan bobot dua entitas yang dihubungkannya. Bobot ini dipakai saat ekstraksi, saat penggabungan graf dari berbagai sumber, dan saat pengambilan. Pada bagian jawaban, bukti dari jalur berbobot tinggi digabungkan dengan \emph{evidence voting}, yaitu penjumlahan bobot kepercayaan bukti. Istilah ini tidak berkaitan dengan suara pengguna. Pada tolok ukur tanya jawab yang dibuat dari laporan pengujian trafo daya, TAG mencapai F1 sebesar 0,785, yaitu 54,5\% lebih tinggi daripada \emph{Vanilla GraphRAG}.
+\textbf{Trust-Aware KG-RAG (TAG).} \textcite{Shi2026} memberi bobot kepercayaan pada entitas dan relasi untuk menjawab pertanyaan tentang peralatan teknik. Bobot berasal dari tingkat otoritas dokumen, urutan versi standar, dan koreksi kondisi. Bobot relasi menggabungkan keyakinan hasil ekstraksi dengan bobot dua entitas yang dihubungkannya. Bobot ini digunakan pada tahap ekstraksi, saat penggabungan graf dari berbagai sumber, dan saat pengambilan. Pada bagian jawaban, bukti dari jalur berbobot tinggi digabungkan dengan \emph{evidence voting}, yaitu penjumlahan bobot kepercayaan bukti. Istilah ini tidak berkaitan dengan suara pengguna. Pada tolok ukur tanya jawab yang dibuat dari laporan pengujian trafo daya, TAG mencapai F1 sebesar 0,785, yaitu 54,5\% lebih tinggi daripada \emph{Vanilla GraphRAG}.
 
-\textbf{Reliabilitas jalur lewat optimisasi koloni semut.} \textcite{Asghari2026} mengusulkan HA-MOACO untuk model bahasa kecil. Graf domain dibangun lebih dulu, lalu algoritma koloni semut mencari jalur bukti dengan menimbang relevansi semantik, keterhubungan, dan indikator keandalan. Indikator keandalan itu berasal dari hubungan kontradiksi antarbukti: sisi dengan sinyal kontradiksi kuat mendapat bobot keandalan lebih rendah. Pada BioASQ dan HotpotQA, abstraknya melaporkan kenaikan akurasi sekitar 6\% dibanding \emph{baseline} berbasis graf, penurunan laju halusinasi sekitar 40\%, dan latensi pengambilan sekitar 20\% lebih rendah.
+\textbf{Keandalan jalur melalui optimisasi koloni semut.} \textcite{Asghari2026} mengusulkan HA-MOACO untuk model bahasa kecil. Graf pengetahuan domain dibangun terlebih dahulu, lalu algoritma koloni semut mencari jalur bukti dengan menimbang relevansi semantik, keterhubungan, dan indikator keandalan. Indikator keandalan itu berasal dari hubungan kontradiksi antarbukti: sisi dengan sinyal kontradiksi kuat mendapat bobot keandalan lebih rendah. Pada BioASQ dan HotpotQA, hasil yang dilaporkan dalam abstrak menunjukkan kenaikan akurasi sekitar 6\% dibandingkan dengan \emph{baseline} berbasis graf, penurunan laju halusinasi sekitar 40\%, dan latensi pengambilan sekitar 20\% lebih rendah.
 
 \textbf{Sinyal deterministik.} \textcite{TAMRplus2026} menyusun TAMR+, yaitu alur pengambilan dokumen untuk domain regulasi Uni Eropa. Alur ini menggunakan lima sinyal deterministik untuk menyaring dokumen, dan minimal 60\% skor pengambilan berasal dari sinyal struktural. Uji ablasi pada tolok ukur regulasi menunjukkan skor 38,8\% lebih rendah bila hanya menggunakan pencarian vektor.
 
-\textbf{Keyakinan pada setiap tripel.} \textcite{Yu2026DoG} menggunakan \emph{uncertain knowledge graph}, yaitu graf yang setiap tripelnya memiliki skor keyakinan. Keyakinan satu jalur dihitung sebagai hasil kali keyakinan tripel-tripelnya, dan skor jalur menggabungkan relevansi semantik dengan keyakinan jalur. Jalur yang dipilih kemudian diuji oleh beberapa agen yang berdebat. Eksperimen dilakukan pada empat tolok ukur tanya jawab dengan ConceptNet dan graf medis sebagai graf latar. \textcite{Ren2026Ca2KG} menangani masalah yang berdekatan: KG-RAG sering terlalu percaya diri walaupun subgraf yang diambil tidak lengkap. Mereka mengusulkan Ca2KG, yang mengkalibrasi keyakinan prediksi menggunakan \emph{counterfactual prompting} dan penilaian ulang oleh beberapa panel.
+\textbf{Keyakinan pada setiap tripel.} \textcite{Yu2026DoG} menggunakan \emph{uncertain knowledge graph}, yaitu graf yang setiap tripelnya memiliki skor keyakinan. Keyakinan satu jalur dihitung sebagai hasil kali keyakinan setiap tripel pada jalur tersebut, dan skor jalur menggabungkan relevansi semantik dengan keyakinan jalur. Jalur yang dipilih kemudian diuji oleh beberapa agen melalui mekanisme debat. Eksperimen dilakukan pada empat tolok ukur tanya jawab dengan ConceptNet dan graf medis sebagai graf latar. \textcite{Ren2026Ca2KG} membahas permasalahan serupa, yaitu KG-RAG sering terlalu percaya diri walaupun subgraf yang diambil tidak lengkap. Mereka mengusulkan Ca2KG, yang mengalibrasi keyakinan prediksi menggunakan \emph{counterfactual prompting} dan penilaian ulang oleh beberapa panel.
 
-Pada keempat penelitian di atas, bobot berasal dari sifat dokumen atau dari model, bukan dari penilaian pengguna.
+Pendekatan-pendekatan tersebut mempertimbangkan karakteristik sumber, tingkat keyakinan informasi, atau indikator yang dihasilkan oleh mekanisme komputasional, bukan penilaian pengguna yang tersedia pada platform.
 
-\subsection{Bobot dari Umpan Balik Manusia}
+\subsection{Pembobotan Berdasarkan Umpan Balik Manusia}
 
-\textcite{LiTrustProp2026} mengusulkan TrustPropRAG. Dokumen disusun sebagai graf relasi, lalu sejumlah kecil umpan balik manusia tentang keandalan dokumen disebarkan ke seluruh graf melalui penyelesaian masalah optimisasi untuk menghasilkan skor kepercayaan tiap dokumen. Skor itu dipakai untuk memilih dokumen dan disertakan di \emph{prompt}. Metode ini meningkatkan kualitas pengambilan dan \emph{exact match}, serta tetap bertahan saat umpan balik jarang atau berderau. Pada eksperimennya, dokumen yang bertentangan dibuat secara sintetis dan umpan balik disimulasikan, sehingga tidak berasal dari penilaian pengguna pada platform nyata.
+\textcite{LiTrustProp2026} mengusulkan TrustPropRAG. Dokumen disusun sebagai graf relasi, lalu sejumlah kecil umpan balik manusia tentang keandalan dokumen disebarkan ke seluruh graf melalui penyelesaian masalah optimisasi untuk menghasilkan skor kepercayaan setiap dokumen. Skor tersebut digunakan untuk memilih dokumen dan disertakan dalam \emph{prompt}. Metode ini meningkatkan kualitas pengambilan dan \emph{exact match}, serta tetap menunjukkan kinerja yang baik ketika umpan balik terbatas. Pada eksperimennya, dokumen yang bertentangan dibuat secara sintetis dan umpan balik disimulasikan, sehingga tidak berasal dari penilaian pengguna pada platform nyata.
 
-\subsection{Graf dari Konten Buatan Pengguna dan Platform Tanya Jawab}
+\subsection{Graf Pengetahuan pada Platform Tanya Jawab}
 
-Beberapa penelitian menggunakan data platform tanya jawab komunitas sebagai graf. \textcite{Banerjee2024} membangun graf dari AskUbuntu, Unix, dan ServerFault. Pada graf itu, pertanyaan yang mirip dihubungkan, lalu \emph{personalized PageRank} dipakai untuk memilih pertanyaan terkait. Jawaban yang diterima dipakai sebagai kunci jawaban. Metodenya mengungguli sistem pengambilan berbasis teks, tetapi jawaban yang diterima tidak dipakai sebagai bobot.
+Beberapa penelitian menggunakan data platform tanya jawab komunitas sebagai graf. \textcite{Banerjee2024} membangun graf dari AskUbuntu, Unix, dan ServerFault. Pada graf tersebut, pertanyaan yang mirip dihubungkan, lalu \emph{personalized PageRank} digunakan untuk memilih pertanyaan terkait. Jawaban yang diterima digunakan sebagai kunci jawaban. Metodenya mengungguli sistem pengambilan berbasis teks, tetapi jawaban yang diterima tidak digunakan sebagai bobot.
 
-\textcite{Kleybolte2026} membangun Stack2Graph, yaitu graf pengetahuan Stack Overflow yang digabung dengan basis data vektor. Skor jawaban, jumlah \emph{upvote} dan \emph{downvote}, serta penanda jawaban yang diterima disimpan sebagai properti simpul. Dari properti tersebut, graf menurunkan label seperti \texttt{PossibleBetterAnswer} untuk jawaban dengan skor lebih tinggi daripada jawaban yang diterima. Pada percobaannya, pengambilan dibatasi pada pertanyaan yang punya jawaban diterima. Bagian keterbatasan paper ini menyebut bahwa mutu konten komunitas beragam, dan bahwa penaksiran kredibilitas, pembobotan berdasarkan suara, atau peluruhan waktu dapat dipertimbangkan sebagai pengembangan lanjutan. Pernyataan ini sejalan dengan fokus penelitian ini.
+\textcite{Kleybolte2026} membangun Stack2Graph, yaitu graf pengetahuan Stack Overflow yang digabung dengan basis data vektor. Skor suara, jumlah \emph{upvote} dan \emph{downvote}, serta penanda jawaban yang diterima disimpan sebagai properti simpul. Dari properti tersebut, graf menurunkan label seperti \texttt{PossibleBetterAnswer} untuk jawaban dengan skor lebih tinggi daripada jawaban yang diterima. Pada eksperimen yang dilakukan, pengambilan dibatasi pada  pertanyaan yang memiliki jawaban yang diterima. Keterbatasan penelitian tersebut menyebut bahwa kualitas konten komunitas beragam, dan bahwa estimasi kredibilitas, pembobotan berdasarkan suara, atau peluruhan waktu dapat dipertimbangkan sebagai pengembangan lanjutan. Pernyataan ini sejalan dengan fokus penelitian ini.
 
-\subsection{Fusi Relevansi dan Bobot}
+\subsection{Fusi Relevansi dan Bobot Keandalan}
 
-Penelitian yang menggunakan bobot harus menentukan bagaimana bobot digabung dengan relevansi. \textcite{LiSKER2026} memberi contoh pada prediksi graf temporal: skor dari model graf dan skor dari peringkat ulang LLM digabung secara linear dengan satu parameter bobot yang dicari di antara 0 dan 1, dan ablasi menunjukkan gabungan lebih baik daripada masing-masing sumber. Pola ``skor akhir = campuran linear dua skor'' ini sama dengan fusi skor di Subbab~\ref{sec:rag}, dan dipakai penelitian ini untuk menggabungkan kemiripan semantik dengan bobot jalur.
+Pemanfaatan bobot keandalan dalam pengambilan konteks memerlukan mekanisme penggabungan bobot dengan skor relevansi. \textcite{LiSKER2026} menggunakan kombinasi linear untuk menggabungkan skor model graf dan skor pemeringkatan ulang oleh LLM pada tugas prediksi graf temporal. Hasil uji ablasi menunjukkan bahwa penggabungan kedua skor memberikan kinerja yang lebih baik dibandingkan penggunaan masing-masing skor secara terpisah. Pendekatan kombinasi linear tersebut menjadi salah satu dasar penggabungan kemiripan semantik dan bobot keandalan dalam penelitian ini.
 
 \begin{table}[!htbp]
 \centering
-\caption{Perbandingan penelitian yang menggunakan bobot kepercayaan pada RAG berbasis graf}
+\caption{Perbandingan pemanfaatan indikator keandalan pada penelitian terdahulu}
 \label{tab:penelitian-bobot}
-\footnotesize
-\begin{tabular}{|p{2.5cm}|p{3.4cm}|p{3.5cm}|p{3.3cm}|}
+\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\linewidth}{|p{2.5cm}|X|X|p{2.5cm}|}
 \hline
-\textbf{Penelitian} & \textbf{Sumber bobot} & \textbf{Bobot dipakai pada} & \textbf{Domain} \\
+\textbf{Penelitian} & \textbf{Dasar pembobotan} & \textbf{Tahap penggunaan bobot} & \textbf{Domain} \\
 \hline
 \textcite{Shi2026} &
 Otoritas dokumen, versi, kondisi &
@@ -308,67 +317,95 @@ Tidak ada (skor disimpan sebagai properti) &
 Tidak ada &
 Stack Overflow \\
 \hline
-\end{tabular}
+\textbf{Penelitian ini} &
+Penanda jawaban yang diterima dan skor suara &
+Penelusuran graf dan pemeringkatan konteks &
+Tanya jawab pemrograman \\
+\hline
+\end{tabularx}
 \end{table}
 
-Tabel~\ref{tab:matriks-sota} merangkum penelitian terdekat menurut kategorinya (mitigasi, GraphRAG, pembobotan kepercayaan, dan data platform tanya jawab) beserta tugas, dataset, metrik, dan hasil kuantitatifnya. Tabel ini tidak dimaksudkan sebagai peringkat. Penelitian-penelitian tersebut berbeda dalam tugas, dataset, dan metrik, sehingga angkanya tidak dibandingkan langsung dengan hasil penelitian ini. Kolom terakhir menandai apakah tugas, dataset, dan metriknya sebanding dengan penelitian ini.
+Tabel~\ref{tab:matriks-sota} merangkum pendekatan, temuan utama, dan perbedaan penelitian terdahulu dengan penelitian ini. Perbedaan domain, metrik, dan metode evaluasi membatasi perbandingan langsung hasil kuantitatif.
 
-{\footnotesize
-\setlength{\tabcolsep}{3pt}
-\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
-\begin{longtable}{@{}L{2.3cm}L{2.2cm}L{2.5cm}L{2.4cm}L{3.0cm}L{2.4cm}@{}}
-\caption{Matriks penelitian terdekat: kategori, tugas, dataset, metrik, hasil kuantitatif, dan kesebandingan}
-\label{tab:matriks-sota}\\
-\hline
-\textbf{Penelitian} & \textbf{Kategori} & \textbf{Tugas dan domain} & \textbf{Dataset / tolok ukur} & \textbf{Metrik dan hasil kuantitatif} & \textbf{Sebanding?} \\ \hline
-\endfirsthead
-\caption[]{Matriks penelitian terdekat (lanjutan)}\\
-\hline
-\textbf{Penelitian} & \textbf{Kategori} & \textbf{Tugas dan domain} & \textbf{Dataset / tolok ukur} & \textbf{Metrik dan hasil kuantitatif} & \textbf{Sebanding?} \\ \hline
-\endhead
+\begin{table}[!htbp]
+    \centering
+    \caption{Perbandingan penelitian terdahulu dan posisi penelitian}
+    \label{tab:matriks-sota}
+    \small
+    \renewcommand{\arraystretch}{1.3}
+    \begin{tabularx}{\linewidth}{
+        @{}
+        p{2.5cm}
+        p{3.2cm}
+        X
+        X
+        @{}
+    }
+        \hline
+        \textbf{Penelitian} &
+        \textbf{Pendekatan} &
+        \textbf{Temuan utama} &
+        \textbf{Perbedaan dengan penelitian ini} \\
+        \hline
 
-\textcite{Abedu2026} & Mitigasi (instruksi menolak menjawab) dan GraphRAG & Tanya jawab repositori perangkat lunak & Graf metadata repositori Git & Akurasi eksekusi kueri graf 0,65 (pengujian awal) & Tidak: tugas dan metrik berbeda \\ \hline
-\textcite{Pandilova2026} & GraphRAG vs RAG & Tanya jawab keamanan siber & -- & \emph{Grounding} naik lebih besar daripada kebenaran jawaban (angka: --) & Sebagian: \emph{grounding} setara \emph{faithfulness}; domain berbeda \\ \hline
-\textcite{Shi2026} & Pembobotan kepercayaan (sifat dokumen) & Tanya jawab peralatan teknik & Tolok ukur dari laporan pengujian trafo daya & F1 0,785; 54,5\% lebih tinggi daripada \emph{Vanilla GraphRAG} & Tidak: domain, metrik (F1), dan sumber bobot berbeda \\ \hline
-\textcite{Asghari2026} & Pembobotan kepercayaan (kontradiksi bukti) & Tanya jawab biomedis dan \emph{multi-hop} umum & BioASQ, HotpotQA & Akurasi $\approx$6\% lebih tinggi, laju halusinasi $\approx$40\% lebih rendah, latensi $\approx$20\% lebih rendah (dilaporkan pada abstrak) & Sebagian: ada laju halusinasi, tetapi definisi dan penilaian berbeda \\ \hline
-\textcite{TAMRplus2026} & Pembobotan kepercayaan (sinyal deterministik) & Pengambilan dokumen regulasi Uni Eropa & Tolok ukur regulasi & Tanpa sinyal struktural, skor 38,8\% lebih rendah (ablasi) & Tidak \\ \hline
-\textcite{Yu2026DoG} & Pembobotan kepercayaan (keyakinan tripel) & Tanya jawab umum dan medis & Empat tolok ukur; ConceptNet dan graf medis & -- & Tidak \\ \hline
-\textcite{LiTrustProp2026} & Pembobotan kepercayaan (umpan balik manusia simulasi) & Tanya jawab domain terbuka & Dokumen bertentangan dibuat sintetis & Kualitas pengambilan dan \emph{exact match} meningkat (angka: --) & Tidak: umpan balik disimulasikan \\ \hline
-\textcite{Banerjee2024} & Graf platform tanya jawab & Tanya jawab komunitas & AskUbuntu, Unix, ServerFault & Mengungguli pengambilan berbasis teks (angka: --); jawaban diterima sebagai kunci jawaban & Tidak: bukan bobot, bukan halusinasi \\ \hline
-\textcite{Kleybolte2026} & Graf platform tanya jawab & Pengambilan pada Stack Overflow & Stack Overflow & -- (skor disimpan sebagai properti simpul) & Sebagian: data sama, tanpa evaluasi halusinasi \\ \hline
-\textcite{Nashid2023} & Mitigasi (contoh \emph{few-shot} lewat pencarian) & Tugas terkait kode & -- & Peningkatan kinerja (angka: --) & Tidak \\ \hline
-\hline
-\textbf{Penelitian ini} & Pembobotan penilaian pengguna pada GraphRAG & Tanya jawab pemrograman & SORD (Stack Overflow), 384 pertanyaan uji & HR 25,8\% (A), 24,8\% (B-Vec), 19,4\% (B-Acc), 18,8\% (C-Acc), 17,0\% (C-Acc+Vote) & -- \\
-\hline
-\end{longtable}
-}
+        \textcite{Abedu2026} &
+        GraphRAG dan instruksi penolakan menjawab &
+        Akurasi eksekusi kueri graf sebesar 0,65. &
+        Tidak menggunakan pembobotan berbasis penilaian pengguna. \\
+        \hline
+
+        \textcite{Pandilova2026} &
+        Perbandingan RAG dan GraphRAG &
+        Peningkatan \emph{grounding} lebih besar daripada peningkatan kebenaran faktual. &
+        Tidak berfokus pada pembobotan keandalan sumber. \\
+        \hline
+
+        \textcite{Shi2026} &
+        Pembobotan berdasarkan karakteristik dokumen &
+        F1 sebesar 0,785; 54,5\% lebih tinggi daripada \emph{Vanilla GraphRAG}. &
+        Dasar pembobotan dan metrik evaluasi berbeda. \\
+        \hline
+
+        \textcite{Asghari2026} &
+        Pembobotan berdasarkan kontradiksi antarbukti &
+        Laju halusinasi sekitar 40\% lebih rendah. &
+        Dasar pembobotan dan metode penilaian halusinasi berbeda. \\
+        \hline
+
+        \textbf{Penelitian ini} &
+        Pembobotan graf pengetahuan berbasis penilaian pengguna &
+        -- &
+        Menggunakan penanda jawaban yang diterima dan skor suara sebagai dasar pembobotan. \\
+        \hline
+    \end{tabularx}
+\end{table}
 
 % =========================================================
 \section{Penilaian Pengguna pada Platform Tanya Jawab}
 \label{sec:penilaian-pengguna}
 % =========================================================
 
-\subsection{Struktur Data dan Sinyal Penilaian}
+\subsection{Struktur Data dan Indikator Penilaian Pengguna}
 
-Stack Overflow adalah platform tanya jawab pemrograman. Pengetahuan disusun dalam utas: satu pertanyaan, satu atau lebih jawaban, komentar, \emph{tag}, dan tautan ke posting lain \autocite{Kleybolte2026}. Komunitas memberi dua penilaian atas jawaban:
-\begin{itemize}
-  \item skor jawaban, yaitu selisih \emph{upvote} dan \emph{downvote}
-dari pengguna lain;
-  \item jawaban yang diterima (\emph{accepted answer}), yaitu jawaban
-yang ditandai oleh penanya sebagai solusi.
-\end{itemize}
-Kedua sinyal ini tersedia secara alami di platform dan tidak perlu dibuat atau disimulasikan.
+Stack Overflow merupakan platform tanya jawab dalam domain pemrograman. Pengetahuan pada platform ini disusun dalam bentuk utas yang mencakup pertanyaan, jawaban, komentar, tag, dan keterkaitan antarunggahan \autocite{Kleybolte2026}. Platform ini menyediakan dua indikator penilaian pengguna terhadap jawaban yang dimanfaatkan dalam penelitian, yaitu:
 
+\begin{enumerate}
+    \item Penanda jawaban yang diterima (\emph{accepted answer}), yaitu penanda yang diberikan oleh penanya terhadap jawaban yang dianggap sebagai solusi atas pertanyaan yang diajukan.
 
-Kedua sinyal punya kelemahan yang perlu diingat. Jawaban yang diterima dipilih oleh satu orang, dan ada jawaban lain yang skornya lebih tinggi daripada jawaban yang diterima \autocite{Kleybolte2026}. Skor suara muncul dari penilaian banyak orang, tetapi dapat dipengaruhi oleh waktu posting dan popularitas. Karena itu penelitian ini memperlakukan kedua sinyal sebagai indikator kepercayaan, bukan jaminan kebenaran, dan menguji pengaruh bobot \emph{accepted} serta tambahan skor suara.
+    \item Skor suara (\emph{vote score}), yaitu selisih antara jumlah suara positif (\emph{upvote}) dan suara negatif (\emph{downvote}) yang diberikan oleh pengguna.
+\end{enumerate}
+
+Kedua indikator tersebut berasal dari aktivitas pengguna pada platform sehingga tidak memerlukan pembentukan penilaian secara sintetis atau melalui simulasi.
+
+Meskipun demikian, kedua indikator memiliki keterbatasan. Penanda jawaban yang diterima mencerminkan penilaian penanya terhadap jawaban untuk pertanyaan asalnya, dan jawaban lain dapat memiliki skor suara yang lebih tinggi \autocite{Kleybolte2026}. Skor suara mencerminkan penilaian komunitas, tetapi dapat dipengaruhi oleh waktu publikasi dan popularitas jawaban. Oleh karena itu, penanda jawaban yang diterima dan skor suara digunakan sebagai indikator keandalan sumber pengetahuan, bukan sebagai jaminan kebenaran faktual.
 
 \subsection{Pemanfaatan Stack Overflow untuk LLM}
 
-Sejumlah penelitian menggunakan Stack Overflow untuk membantu LLM. \textcite{Nashid2023} menunjukkan bahwa memilih contoh \emph{few-shot} lewat pencarian dapat membantu tugas terkait kode. \textcite{Mereu2026} menggunakan Stack Overflow bersama sumber komunitas lain sebagai basis pengetahuan RAG untuk domain yang dokumentasinya sedikit. Mereka menemukan bahwa metrik kemiripan teks hampir tidak berubah saat jumlah dokumen ditambah, sedangkan skor dari LLM sebagai penilai naik. \textcite{Weng2026} menggunakan pasangan tanya jawab Stack Overflow dengan jawaban yang diterima untuk membangun penilai kepercayaan atas jawaban kode, dan melaporkan hasil yang lebih baik daripada bertanya langsung ke LLM. Dari penelitian-penelitian ini terlihat bahwa Stack Overflow layak dipakai sebagai sumber pengetahuan dan bahwa penilaian pengguna dapat dipakai sebagai sinyal mutu, tetapi bobot dari penilaian tersebut belum dimasukkan ke dalam pengambilan konteks GraphRAG.
+Sejumlah penelitian menggunakan Stack Overflow untuk membantu LLM. \textcite{Nashid2023} menunjukkan bahwa memilih contoh \emph{few-shot} melalui pencarian dapat membantu tugas terkait kode. \textcite{Mereu2026} menggunakan Stack Overflow bersama sumber komunitas lain sebagai basis pengetahuan RAG untuk domain yang dokumentasinya sedikit. Mereka menemukan bahwa metrik kemiripan teks hampir tidak berubah saat jumlah dokumen ditambah, sedangkan skor dari LLM sebagai penilai naik. \textcite{Weng2026} menggunakan pasangan tanya jawab Stack Overflow dengan jawaban yang diterima untuk membangun penilai kepercayaan atas jawaban kode, dan melaporkan hasil yang lebih baik daripada bertanya langsung ke LLM. Penelitian tersebut menunjukkan potensi Stack Overflow sebagai sumber pengetahuan bagi LLM.
 
-\subsection{Dataset SORD}
+\subsection{Himpunan Data SORD}
 
-Penelitian ini menggunakan \emph{Stack Overflow Recommendations Dataset} (SORD) \autocite{Fatima2026}. Dataset ini memuat pertanyaan, jawaban, dan komentar Stack Overflow, sehingga skor jawaban dan penanda jawaban yang diterima tersedia untuk membangun bobot. 
+Penelitian ini menggunakan \emph{Stack Overflow Recommendations Dataset} (SORD) \autocite{Fatima2026}. Himpunan data ini memuat pertanyaan, jawaban, dan komentar dari Stack Overflow, serta menyediakan informasi skor suara dan penanda jawaban yang diterima. Karakteristik tersebut mendukung konstruksi graf pengetahuan dan pengembangan mekanisme pembobotan berbasis penilaian pengguna.
 
 % =========================================================
 \section{Evaluasi Halusinasi pada RAG dan GraphRAG}
@@ -377,51 +414,46 @@ Penelitian ini menggunakan \emph{Stack Overflow Recommendations Dataset} (SORD) 
 
 \subsection{Laju Halusinasi dan Metrik Pendukung}
 
-Ukuran utama evaluasi adalah laju halusinasi (\emph{hallucination rate}), yaitu proporsi jawaban yang tidak sesuai fakta atau tidak didukung informasi yang tersedia \autocite{Syeda2026}. Selain itu dipakai metrik pendukung untuk sistem RAG, yaitu \emph{faithfulness}, relevansi jawaban, dan relevansi konteks \autocite{Kamalipour2026}. Tabel~\ref{tab:metrik-literatur} menjelaskan metrik yang digunakan. 
+Laju halusinasi (\emph{hallucination rate}, HR) digunakan sebagai metrik utama untuk mengukur proporsi jawaban yang mengandung halusinasi. Penelitian ini berfokus pada halusinasi faktual, yaitu keluaran LLM yang mengandung klaim faktual yang keliru. Relevansi konteks dianalisis untuk mengetahui keterkaitannya dengan perubahan laju halusinasi. Evaluasi juga mencakup metrik pendukung yang digunakan dalam penelitian terkait RAG \autocite{Kamalipour2026}. Tabel~\ref{tab:metrik-literatur} merangkum metrik evaluasi yang digunakan dalam penelitian ini.
 
 \begin{table}[!htbp]
-\centering
-\caption{Metrik evaluasi yang dipakai dalam penelitian}
-\label{tab:metrik-literatur}
-\small
-\begin{tabular}{|p{3.2cm}|p{10.2cm}|}
-\hline
-\textbf{Metrik} & \textbf{Keterangan} \\
-\hline
-\emph{Hallucination rate} (HR) &
-Laju halusinasi di antara jawaban yang diberikan (tidak termasuk penolakan menjawab) \\
-\hline
-\emph{Failure rate} (FR) &
-Laju kegagalan yang juga menghitung penolakan menjawab sebagai kegagalan \\
-\hline
-Laju \emph{ABSTAIN} &
-Proporsi pertanyaan yang ditolak dijawab oleh model \\
-\hline
-\emph{Faithfulness} &
-Seberapa jauh jawaban didukung oleh konteks yang diberikan \\
-\hline
-\emph{Citation support} &
-Seberapa jauh sumber yang dikutip mendukung klaim terkait \\
-\hline
-Keterlacakan kutipan &
-Keberadaan kutipan yang merujuk pada sumber di dalam konteks \\
-\hline
-Relevansi jawaban &
-Seberapa sesuai jawaban dengan pertanyaan \\
-\hline
-Relevansi konteks &
-Seberapa relevan konteks yang diambil terhadap pertanyaan \\
-\hline
-Latensi &
-Waktu pemrosesan per pertanyaan \\
-\hline
-\end{tabular}
+    \centering
+    \caption{Metrik evaluasi penelitian}
+    \label{tab:metrik-literatur}
+    \small
+    \renewcommand{\arraystretch}{1.2}
+    \begin{tabularx}{\linewidth}{|p{4.2cm}|X|}
+        \hline
+        \textbf{Metrik} & \textbf{Keterangan} \\
+        \hline
+        Laju halusinasi (\emph{hallucination rate}) &
+        Proporsi jawaban yang mengandung halusinasi faktual di antara jawaban yang diberikan. \\
+        \hline
+        Laju kegagalan (\emph{failure rate}) &
+        Proporsi pertanyaan yang menghasilkan halusinasi atau penolakan menjawab. \\
+        \hline
+        Laju penolakan menjawab (\emph{abstention rate}) &
+        Proporsi pertanyaan yang ditolak dijawab oleh LLM. \\
+        \hline
+        Relevansi konteks (\emph{context relevance}) &
+        Tingkat kesesuaian konteks yang diambil terhadap pertanyaan. \\
+        \hline
+        Relevansi jawaban (\emph{answer relevance}) &
+        Tingkat kesesuaian jawaban terhadap pertanyaan. \\
+        \hline
+        Kesetiaan jawaban terhadap konteks (\emph{faithfulness}) &
+        Tingkat keterdukungan jawaban oleh konteks yang diberikan. \\
+        \hline
+        Dukungan kutipan (\emph{citation support}) &
+        Tingkat keterdukungan klaim oleh sumber yang dikutip. \\
+        \hline
+    \end{tabularx}
 \end{table}
 
-\subsection{Pelaporan Penolakan Menjawab (\emph{Abstain})}
+\subsection{Pelaporan Penolakan Menjawab}
 \label{sec:abstain}
 
-Jika model boleh menolak menjawab, satu angka akurasi atau laju halusinasi tidak cukup. \textcite{Cetinkaya2026} menguji sepuluh LLM dengan izin menjawab ``tidak tahu''. Model dengan akurasi mentah tertinggi ternyata hampir tidak pernah menolak dan salah pada sekitar seperempat soal, sedangkan model yang paling andal menolak sekitar setengah soal tetapi jarang salah. Korelasi peringkat antara akurasi mentah dan keandalan hampir nol. Kesimpulannya, akurasi, akurasi pada jawaban yang diberikan, laju penolakan, dan laju kesalahan perlu dilaporkan bersama. Prinsip ini sejalan dengan pelaporan HR, FR, dan laju \emph{ABSTAIN} pada Bab~\ref{chap:evaluasi}. Penolakan menjawab juga dapat berarti model sadar tidak tahu atau terlalu berhati-hati \autocite{Cetinkaya2026}, sehingga banyaknya penolakan tidak otomatis berarti lebih baik.
+Apabila LLM dapat menolak menjawab, laju halusinasi perlu ditafsirkan dengan mempertimbangkan laju penolakan menjawab. \textcite{Cetinkaya2026} menunjukkan bahwa model dengan akurasi tertinggi pada seluruh pertanyaan belum tentu paling andal pada pertanyaan yang dijawab. Penolakan menjawab dapat mencerminkan keterbatasan pengetahuan atau kecenderungan model untuk terlalu berhati-hati. Oleh karena itu, penurunan laju halusinasi perlu dianalisis bersama laju penolakan menjawab.
 
 \subsection{\emph{LLM-as-a-Judge}}
 
@@ -433,7 +465,7 @@ Penilaian manual terhadap ribuan jawaban membutuhkan banyak waktu dan biaya. Sal
   \item \textbf{Perbedaan dengan penilaian manusia.} Penilaian LLM dapat berbeda dari penilaian manusia. Label yang diberikan oleh penilai manusia dapat digunakan sebagai acuan untuk mengukur tingkat kesesuaian keduanya \autocite{Gu2026,Thakur2025}.
 \end{itemize}
 
-Cara yang disarankan adalah menggunakan beberapa penilai dari keluarga model yang berbeda dan tidak mengikutsertakan keluarga model pembangkit jawaban \autocite{Solca2026}, serta membandingkan urutan kondisi, bukan hanya nilai mutlaknya. Penelitian ini mengikuti saran tersebut dengan tiga penilai dari keluarga model yang berbeda (Llama, DeepSeek, dan Qwen) dan \emph{gpt-4o-mini} sebagai pembangkit jawaban. Keputusan akhir diambil dengan suara terbanyak. \textcite{Mereu2026} dan \textcite{Weng2026} juga menggunakan LLM sebagai penilai pada tugas yang menggunakan data Stack Overflow. \textcite{Farzi2025} menguji apakah penilai relevansi berbasis LLM tetap bekerja bila model penilainya diganti, yang menjadi alasan tambahan menggunakan lebih dari satu penilai.
+Salah satu pendekatan untuk mengurangi ketergantungan hasil evaluasi terhadap satu model penilai adalah menggunakan panel yang terdiri atas beberapa LLM dari keluarga model yang berbeda. Penggunaan model penilai dari keluarga yang berbeda dengan model pembangkit jawaban juga dapat membantu mengurangi risiko preferensi terhadap keluaran sendiri \autocite{Solca2026}. \textcite{Mereu2026} dan \textcite{Weng2026} menggunakan LLM sebagai penilai pada tugas yang memanfaatkan data Stack Overflow. Adapun \textcite{Farzi2025} mengkaji ketahanan penilaian relevansi terhadap perubahan model penilai. Temuan-temuan tersebut menjadi dasar penggunaan panel LLM sebagai penilai dalam penelitian ini.
 
 \textcite{ZhuHydro2026} menggunakan penilai berbasis LLM untuk menghitung \emph{hallucination rate} pada laporan penilaian keselamatan konstruksi, dengan membandingkan kesimpulan yang dihasilkan terhadap bukti yang diambil. Sebelum digunakan, penilai tersebut divalidasi terhadap anotasi seorang ahli. Pada deteksi halusinasi, DeepSeek-V4-Pro dan Qwen3-Max memperoleh \emph{quadratic weighted kappa} sebesar 0,721 dan 0,662, sedangkan GPT-4o hanya 0,143.
 
@@ -450,13 +482,13 @@ Cara yang disarankan adalah menggunakan beberapa penilai dari keluarga model yan
 Dalam evaluasi halusinasi, \emph{LLM-as-a-Judge} digunakan sebagai instrumen untuk mengidentifikasi kesalahan faktual pada jawaban LLM. Akan tetapi, instrumen ini memiliki keterbatasan berupa kesalahan klasifikasi, inkonsistensi penilaian, serta perbedaan kemampuan dan bias antarmodel \autocite{HaldarHockenmaier2025,KumarRathoreMoitra2026,Zhang2026JudgeBias}. Oleh karena itu, diperlukan pemeriksaan terhadap validitas, reliabilitas, dan ketahanan hasil evaluasi terhadap pemilihan model penilai. Beberapa pendekatan yang dapat digunakan adalah sebagai berikut.
 
 \begin{enumerate}
-    \item \emph{Controlled Hallucination Injection} (Injeksi Halusinasi Terkontrol).
+    \item Injeksi halusinasi terkontrol (\emph{controlled hallucination injection}).
 
     Pendekatan ini menguji kemampuan penilai dalam mendeteksi kesalahan faktual melalui penyisipan informasi yang sengaja dibuat keliru. \textcite{SelvamGhosh2026} mengembangkan \emph{Eval-Pair Matrix} dengan menyisipkan kontradiksi terkontrol ke dalam sumber pengetahuan RAG. Jawaban yang dihasilkan berdasarkan sumber yang telah dimodifikasi kemudian dievaluasi menggunakan sumber asli sebagai acuan.
 
     Apabila label acuan dapat diverifikasi secara independen, ketepatan penilai dapat diukur menggunakan sensitivitas, spesifisitas, akurasi, presisi, dan \emph{F1-score}. Sensitivitas mengukur kemampuan mendeteksi jawaban yang mengandung halusinasi, sedangkan spesifisitas mengukur kemampuan mengenali jawaban yang tidak mengandung halusinasi. Hasil evaluasi tersebut terbatas pada karakteristik kesalahan yang disisipkan dan belum tentu merepresentasikan halusinasi yang muncul secara alami.
 
-    \item \emph{Inter-Judge Agreement} (Kesepakatan Antarpenilai).
+    \item Kesepakatan antarpenilai (\emph{inter-judge agreement}).
 
     Pendekatan ini mengukur reliabilitas antarpenilai (\emph{inter-rater reliability}), yaitu tingkat kesepakatan beberapa model dalam mengevaluasi objek yang sama. Pengukuran dapat dilakukan menggunakan persentase kesepakatan (\emph{percentage agreement}), kappa Cohen \autocite{Cohen1960}, kappa Fleiss \autocite{Fleiss1971}, alfa Krippendorff \autocite{Krippendorff2011}, atau AC1 Gwet \autocite{Gwet2008}. Berbeda dengan persentase kesepakatan, koefisien tersebut mempertimbangkan kesepakatan yang dapat terjadi secara kebetulan. \textcite{BadshahSajjad2025} menggunakan persentase kesepakatan, kappa Cohen, dan kappa Fleiss untuk mengukur reliabilitas LLM sebagai penilai pada tugas tanya jawab terbuka. Adapun \textcite{Williams2026} menggunakan kappa Cohen dan alfa Krippendorff untuk mengukur kesepakatan antarmodel LLM maupun antara LLM dan penilai manusia.
 
@@ -482,13 +514,13 @@ Dalam evaluasi halusinasi, \emph{LLM-as-a-Judge} digunakan sebagai instrumen unt
 
     Dalam evaluasi berbasis panel LLM, kappa Cohen digunakan untuk mengukur kesepakatan setiap pasangan penilai, sedangkan alfa Krippendorff digunakan untuk mengukur kesepakatan seluruh penilai secara kolektif. Kedua koefisien mengukur reliabilitas penilaian, bukan ketepatan penilaian terhadap label acuan.
 
-    \item \emph{Test-Retest Consistency} (Konsistensi Penilaian Berulang).
+    \item Konsistensi penilaian berulang (\emph{test-retest consistency}).
 
     Pendekatan ini mengukur reliabilitas suatu penilai (\emph{intra-rater reliability}) dalam mengevaluasi objek yang sama secara berulang. Pemeriksaan diperlukan karena LLM dapat menghasilkan keputusan yang berbeda meskipun menggunakan masukan dan konfigurasi yang sama, termasuk ketika parameter \emph{temperature} ditetapkan pada nol \autocite{HaldarHockenmaier2025,KumarRathoreMoitra2026}. Konsistensi penilaian juga dikaji oleh \textcite{Feng2025SAGE} melalui pendekatan SAGE pada evaluasi berpasangan.
 
     Konsistensi dapat diukur menggunakan persentase kesepakatan antarulangan, koefisien kesepakatan, proporsi perubahan label (\emph{label flip rate}), dan variasi hasil evaluasi agregat. Konsistensi yang tinggi menunjukkan keterulangan penilaian yang baik, tetapi tidak menjamin ketepatan hasil penilaian.
 
-    \item \emph{Judge Sensitivity Analysis} (Analisis Sensitivitas terhadap Penilai).
+    \item Analisis sensitivitas terhadap penilai (\emph{judge sensitivity analysis}).
 
     Pendekatan ini menguji ketahanan (\emph{robustness}) hasil evaluasi terhadap perubahan model penilai atau komposisi panel. \textcite{Verga2024PoLL} memperkenalkan \emph{Panel of LLM Evaluators} (PoLL) untuk mengurangi ketergantungan hasil evaluasi pada satu model penilai. Adapun \textcite{Zhang2026JudgeBias} mengusulkan agregasi berbobot untuk mengurangi pengaruh bias antarmodel.
 
@@ -503,7 +535,7 @@ Tabel~\ref{tab:validasi-llm-judge} merangkum aspek dan mekanisme pemeriksaan dar
 \caption{Pendekatan pemeriksaan \emph{LLM-as-a-Judge}}
 \label{tab:validasi-llm-judge}
 \renewcommand{\arraystretch}{1.2}
-\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{3.2cm}|>{\raggedright\arraybackslash}p{3.0cm}|>{\raggedright\arraybackslash}X|}
+\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}p{3.2cm}|>{\raggedright\arraybackslash}p{3.0cm}|>{\raggedright\arraybackslash}X|}
 \hline
 \textbf{Pendekatan} & \textbf{Aspek yang diperiksa} & \textbf{Mekanisme pemeriksaan} \\
 \hline
@@ -518,48 +550,38 @@ Analisis sensitivitas terhadap penilai & Ketahanan hasil evaluasi & Memeriksa pe
 \end{tabularx}
 \end{table}
 
-Keempat pendekatan tersebut saling melengkapi dalam pemeriksaan \emph{LLM-as-a-Judge}. Injeksi halusinasi terkontrol menguji ketepatan penilaian, kesepakatan antarpenilai dan konsistensi penilaian berulang menguji reliabilitas, sedangkan analisis sensitivitas menguji ketahanan kesimpulan evaluasi terhadap pemilihan penilai.
-
-
 \subsection{Kebocoran Data pada Evaluasi}
 
-Kebocoran data (\emph{data leakage}) terjadi ketika informasi dari data uji ikut masuk ke proses yang seharusnya hanya melihat data latih, sehingga hasil tampak lebih baik dari kenyataan \autocite{Kapoor2023}. Pada penelitian ini, kebocoran dapat terjadi bila jawaban dari utas yang sama dengan pertanyaan uji ikut diambil ke dalam konteks. Karena itu, utas dari pertanyaan uji dikeluarkan dari graf dan indeks saat pengambilan konteks (Bab~III).
+Kebocoran data (\emph{data leakage}) terjadi ketika informasi yang seharusnya tidak tersedia selama proses pengembangan atau evaluasi model digunakan dalam proses tersebut, sehingga hasil evaluasi dapat memberikan gambaran kinerja yang terlalu optimistis \autocite{Kapoor2023}. Dalam evaluasi RAG dan GraphRAG, kebocoran data dapat terjadi apabila jawaban acuan atau informasi dari utas yang sama dengan pertanyaan uji ikut diambil sebagai konteks. Oleh karena itu, diperlukan mekanisme pencegahan kebocoran data dalam proses pengambilan konteks agar evaluasi tidak bergantung pada akses langsung terhadap jawaban acuan.
 
 % =========================================================
 \section{Sintesis dan Kesenjangan Penelitian}
 \label{sec:sintesis}
 % =========================================================
 
-\subsection{Sintesis Telaah}
+\subsection{Sintesis Telaah Literatur}
 
-Telaah di atas menghasilkan empat hal:
+Berdasarkan telaah literatur yang telah dilakukan, diperoleh empat temuan utama sebagai berikut.
+
 \begin{enumerate}
-  \item LLM menyimpan pengetahuan parametrik yang dapat usang dan tidak dapat
-ditelusuri, sehingga halusinasi sulit dihilangkan hanya dari sisi model (Subbab~\ref{sec:llm-halusinasi}).
-  \item Pengetahuan eksternal lewat RAG dan GraphRAG mengurangi masalah itu,
-tetapi bergantung pada mutu sumber. Graf membantu mengumpulkan informasi yang saling berhubungan, tetapi tidak menjamin kebenaran isinya (Subbab~\ref{sec:rag} dan~\ref{sec:graphrag}).
-  \item Penelitian yang menggunakan bobot kepercayaan mengambil bobot dari sifat
-dokumen, keyakinan informasi, sinyal terprogram, atau umpan balik manusia yang disimulasikan (Tabel~\ref{tab:penelitian-bobot}).
-  \item Platform tanya jawab seperti Stack Overflow menyediakan penilaian pengguna
-yang alami, tetapi penelitian yang ditelaah hanya menyimpannya sebagai atribut atau menggunakannya untuk memilih data, bukan sebagai bobot saat mengambil konteks.
+    \item LLM memiliki keterbatasan pengetahuan parametrik yang berkaitan dengan cakupan, kualitas, dan kemutakhiran data pelatihan. Keterbatasan tersebut dapat meningkatkan risiko halusinasi pada jawaban yang dihasilkan (Subbab~\ref{sec:llm-halusinasi}).
+
+    \item RAG dan GraphRAG dapat mengurangi keterbatasan pengetahuan LLM melalui penyediaan konteks eksternal. GraphRAG memungkinkan pemanfaatan hubungan antarinformasi dalam pengambilan konteks, tetapi relevansi dan keterhubungan informasi belum menjamin keandalan sumber pengetahuan (Subbab~\ref{sec:rag} dan~\ref{sec:graphrag}).
+
+    \item Penelitian terdahulu telah mempertimbangkan keandalan sumber melalui pembobotan berdasarkan karakteristik dokumen, tingkat keyakinan informasi, indikator komputasional, dan umpan balik manusia yang disimulasikan (Tabel~\ref{tab:penelitian-bobot}).
+
+    \item Platform tanya jawab menyediakan penilaian pengguna yang dapat dimanfaatkan sebagai indikator keandalan sumber pengetahuan. Namun, penelitian yang ditinjau masih memanfaatkan penilaian pengguna sebagai atribut graf atau kriteria pemilihan data, bukan sebagai dasar pembobotan graf dalam pengambilan konteks GraphRAG.
 \end{enumerate}
 
 \subsection{Kesenjangan Penelitian}
 
-Berdasarkan telaah literatur, penelitian yang ditinjau belum memanfaatkan penilaian pengguna yang tersedia pada platform sebagai dasar pembobotan graf pengetahuan dalam proses pengambilan konteks GraphRAG. Penelitian sebelumnya menggunakan karakteristik dokumen atau tingkat keyakinan informasi sebagai dasar bobot \autocite{Shi2026, Asghari2026, TAMRplus2026, Yu2026DoG}. Umpan balik manusia pada \textcite{LiTrustProp2026} disimulasikan, sehingga tidak berasal dari penilaian pengguna pada platform. Penilaian pengguna pada graf pengetahuan telah disimpan sebagai atribut, tetapi belum dipakai sebagai bobot dalam pengambilan konteks \autocite{Kleybolte2026, Banerjee2024}.
+Berdasarkan sintesis tersebut, penelitian yang ditinjau belum mengintegrasikan penilaian pengguna yang tersedia pada platform sebagai dasar pembobotan graf pengetahuan dalam pengambilan konteks GraphRAG. Kesenjangan ini membedakan penelitian ini dari pembobotan berdasarkan karakteristik sumber \autocite{Shi2026, Asghari2026, TAMRplus2026, Yu2026DoG}, umpan balik manusia yang disimulasikan \autocite{LiTrustProp2026}, serta pemanfaatan penilaian pengguna sebagai atribut graf atau kriteria pemilihan data \autocite{Kleybolte2026, Banerjee2024}.
 
-\subsection{Posisi dan Kerangka Konseptual Penelitian}
+\subsection{Posisi Penelitian}
 \label{subsec:kerangka-konseptual}
 
+Berdasarkan kesenjangan penelitian yang telah diidentifikasi, penelitian ini mengembangkan mekanisme pembobotan graf pengetahuan berbasis penilaian pengguna yang diintegrasikan ke dalam proses pengambilan konteks GraphRAG. Penanda jawaban yang diterima dan skor suara digunakan sebagai indikator keandalan sumber pengetahuan untuk membentuk bobot yang dimanfaatkan dalam penelusuran graf dan pemeringkatan kandidat konteks.
 
-Untuk mengisi kesenjangan tersebut, penelitian ini mengintegrasikan pembobotan graf pengetahuan berbasis penilaian pengguna ke dalam proses pengambilan konteks pada GraphRAG. Lima konfigurasi dibandingkan untuk menelaah perubahan kinerja ketika konteks eksternal ditambahkan, kandidat konteks diperingkat berdasarkan penilaian pengguna, dan graf digunakan dalam pengambilan konteks.
+Penelitian ini membandingkan tiga kondisi eksperimen, yaitu LLM murni, RAG, dan GraphRAG, dengan variasi pembobotan berbasis penilaian pengguna. Perbandingan dilakukan untuk menganalisis perbedaan laju halusinasi, pengaruh penambahan skor suara, serta perubahan laju halusinasi dalam kaitannya dengan perubahan relevansi konteks.
 
-\begin{itemize}
-  \item LLM tanpa konteks eksternal.
-  \item RAG dengan pencarian vektor.
-  \item RAG dengan pencarian vektor dan pemeringkatan ulang berdasarkan status jawaban diterima.
-  \item GraphRAG dengan bobot berdasarkan status jawaban diterima.
-  \item GraphRAG dengan bobot berdasarkan status jawaban diterima dan skor suara.
-\end{itemize}
-
-Rancangan setiap konfigurasi dan prosedur evaluasinya dijelaskan pada Bab~\ref{chap:analisis-desain}.
+Rancangan mekanisme pembobotan, konfigurasi eksperimen, dan prosedur evaluasi dijelaskan pada Bab~\ref{chap:analisis-desain}.

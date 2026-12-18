@@ -5,103 +5,72 @@
 \chapter{PENUTUP}
 \label{chap:penutup}
 
-Bab ini merangkum hasil perancangan, implementasi, dan evaluasi mekanisme pembobotan graf pengetahuan berbasis penilaian pengguna yang telah diuraikan pada Bab~\ref{chap:analisis-desain}, Bab~\ref{chap:implementasi}, dan Bab~\ref{chap:evaluasi}. Pembahasan terdiri atas dua bagian. Bagian kesimpulan memuat jawaban atas pertanyaan penelitian, kontribusi, prinsip desain, serta keterbatasan penelitian. Bagian saran memuat arah pengembangan untuk penelitian selanjutnya.
+Bab ini menyajikan kesimpulan berdasarkan hasil perancangan, implementasi, dan evaluasi GraphRAG dengan pembobotan graf pengetahuan berbasis penilaian pengguna, serta saran untuk penelitian selanjutnya.
 
 \section{Kesimpulan}
 \label{sec:kesimpulan}
 
-Penelitian ini mengembangkan mekanisme pembobotan graf pengetahuan berbasis penilaian pengguna, yaitu status \emph{accepted answer} dan skor suara, serta mengintegrasikannya ke dalam pengambilan konteks GraphRAG. Pada 384 pertanyaan uji, \emph{hallucination rate} (HR) GraphRAG berbobot, yaitu 18,8\% (C-Acc) dan 17,0\% (C-Acc+Vote), lebih rendah daripada LLM murni (25,8\%) dan RAG konvensional (24,8\%). Hasil ini menunjukkan arah yang sesuai dengan H1, tetapi hanya berupa selisih deskriptif karena tidak diuji secara statistik. Terhadap RAG konvensional, arah H1 terpenuhi pada HR maupun \emph{failure rate} (FR). Terhadap LLM murni, arah H1 terpenuhi hanya pada HR, karena FR berbalik akibat LLM murni tidak pernah menolak menjawab. 
+Penelitian ini menghasilkan mekanisme pembobotan graf pengetahuan berbasis penilaian pengguna yang terintegrasi dalam proses pengambilan konteks GraphRAG. Pada 384 pertanyaan uji, kedua konfigurasi GraphRAG berbobot menghasilkan laju halusinasi (\emph{Hallucination Rate}, HR) yang lebih rendah daripada LLM murni dan RAG konvensional berbasis \emph{dense retrieval}. Hasil tersebut mendukung arah H1 secara deskriptif, tetapi tidak menunjukkan signifikansi statistik. Penurunan laju halusinasi juga tidak disertai peningkatan relevansi konteks maupun kesetiaan jawaban terhadap konteks (\emph{Faithfulness}).
 
 \subsection{Jawaban atas Pertanyaan Penelitian}
 \label{subsec:jawaban-rq}
 
 \begin{enumerate}
-    \item \textbf{RQ1 (representasi bobot).} Status \emph{accepted answer} dan skor suara direpresentasikan sebagai bobot keandalan jawaban pada graf pengetahuan, dengan skor suara dinormalisasi secara logaritmik terhadap persentil ke-99. Graf berbobot terbangun dari seluruh populasi SORD, dan proporsi pertanyaan tanpa sisi keluar turun dari 94,88\% menjadi 23,10\% setelah densifikasi.
-    \item \textbf{RQ2 (integrasi bobot).} Bobot diintegrasikan ke skor akhir kandidat konteks bersama kemiripan semantik. Integrasi ini tercapai sebagian: NF3, NF5, dan NF6 terpenuhi, tetapi NF2 (kutipan valid) tidak terpenuhi.
-    \item \textbf{RQ3 (selisih HR).} HR turun dari 25,8\% (A) dan 24,8\% (B-Vec) menjadi 18,8\% (C-Acc) dan 17,0\% (C-Acc+Vote). Terhadap LLM murni, selisih mengecil pada himpunan pertanyaan bersama dan berbalik pada FR.
-    \item \textbf{RQ4 (kontribusi pembobotan).} Pembobotan tanpa graf (B-Acc) sudah menurunkan HR sebesar 5,4\% dari B-Vec. Mekanisme berbasis graf hanya menambah 0,6\% (C-Acc terhadap B-Acc), sehingga manfaat tambahannya belum terbukti.
-    \item \textbf{RQ5 (sinyal kedua).} Penambahan skor suara (C-Acc+Vote terhadap C-Acc) memberi selisih 1,8\%. Selisih ini kecil, bersifat eksploratif, dan arahnya tidak konsisten antar-\emph{judge}.
+    \item \textbf{RQ1 (Pengembangan GraphRAG berbobot).} Status jawaban diterima (\emph{accepted answer}) dan skor suara direpresentasikan sebagai bobot keandalan jawaban. Skor suara dinormalisasi secara logaritmik terhadap persentil ke-99. Bobot jawaban dikombinasikan dengan bobot struktural graf untuk menentukan bobot jalur, kemudian diintegrasikan dengan kemiripan semantik dalam pemeringkatan kandidat konteks. Mekanisme tersebut diimplementasikan melalui \emph{entity anchoring}, penelusuran graf, dan \emph{semantic expansion}.
+    \item \textbf{RQ2 (Perbandingan laju halusinasi).} Laju halusinasi pada LLM murni (A), RAG konvensional (B-Vec), RAG berbobot tanpa graf (B-Acc), dan GraphRAG berbobot (C-Acc dan C-Acc+Vote) masing-masing sebesar 25,8\%, 24,8\%, 19,4\%, 18,8\%, dan 17,0\%. C-Acc+Vote menghasilkan HR terendah, dengan selisih 8,8\% terhadap A dan 7,8\% terhadap B-Vec. Pembobotan tanpa graf pada B-Acc menghasilkan HR lebih rendah 5,4\% daripada B-Vec, sedangkan selisih tambahan C-Acc terhadap B-Acc hanya 0,6\%. C-0 menghasilkan konteks identik dengan B-Vec pada seluruh pertanyaan uji sehingga pembangkitan dan evaluasi jawabannya tidak dilakukan. Oleh karena itu, kontribusi pembobotan dalam GraphRAG tidak dapat diukur secara langsung melalui perbandingan dengan C-0. Pada laju kegagalan (\emph{Failure Rate}, FR), yang memperhitungkan \texttt{ABSTAIN} atau kondisi ketika LLM tidak memberikan jawaban substantif sebagai kegagalan, kedua konfigurasi GraphRAG berbobot memiliki nilai lebih tinggi daripada A, tetapi lebih rendah daripada B-Vec.
+    \item \textbf{RQ3 (Pengaruh skor suara).} Perubahan skema pembobotan dengan melibatkan skor suara menghasilkan HR 17,0\% pada C-Acc+Vote dibandingkan 18,8\% pada C-Acc, dengan selisih 1,8\%. Arah selisih tidak konsisten antarpenilai. Perubahan skema tersebut juga mencakup perubahan koefisien status jawaban diterima sehingga pengaruh skor suara secara terpisah belum dapat disimpulkan.
+    \item \textbf{RQ4 (Laju halusinasi dan relevansi konteks).} Penurunan HR pada C-Acc dan C-Acc+Vote dibandingkan B-Vec disertai penurunan skor relevansi konteks dari 0,342 menjadi 0,317 dan 0,322. Proporsi jawaban yang diterima dalam konteks meningkat dari 38,1\% menjadi 77,9\% dan 74,3\%. Status jawaban diterima menunjukkan penerimaan jawaban terhadap pertanyaan asalnya, bukan terhadap pertanyaan uji. Dengan demikian, penurunan laju halusinasi tidak selalu disertai peningkatan relevansi konteks. Hasil ini menunjukkan pola deskriptif antarkonfigurasi, bukan hubungan sebab-akibat.
 \end{enumerate}
-
-\noindent Dari kelima jawaban tersebut, temuan yang paling kuat adalah bahwa pembobotan berbasis penilaian pengguna berasosiasi dengan HR yang lebih rendah daripada RAG vektor. Penurunan itu sudah muncul pada pemeringkatan ulang berbobot tanpa graf, sedangkan tambahan dari struktur graf kecil. Penurunan HR tidak disertai kenaikan \emph{faithfulness} maupun relevansi konteks, sehingga tidak dibaca sebagai peningkatan mutu menyeluruh. Penurunan HR dibaca sebagai kesesuaian yang lebih tinggi terhadap jawaban yang diterima komunitas, bukan sebagai kebenaran yang terbukti lebih tinggi.
-
-Kesimpulan ini berlaku pada satu studi kasus, satu model generatif, satu kali pembangkitan jawaban per konfigurasi, dan penilaian panel \emph{LLM-as-a-Judge}. 
-
 
 \subsection{Kontribusi}
 \label{subsec:kontribusi}
 
-Kontribusi artefak penelitian ini adalah mekanisme pembobotan graf pengetahuan berbasis penilaian pengguna beserta implementasinya, yang berpotensi diterapkan pada sistem tanya jawab berbasis LLM dengan sumber pengetahuan yang memenuhi syarat penerapan pada Subbab~\ref{sec:ruang-lingkup}. Kontribusi metodologis adalah protokol evaluasi yang memisahkan pengaruh pembobotan dari pengaruh mekanisme pengambilan konteks, melaporkan penolakan menjawab, dan memeriksa kebocoran data uji. Kontribusi empiris adalah temuan deskriptif pada satu studi kasus bahwa konfigurasi dengan bobot \emph{accepted answer} memiliki HR lebih rendah daripada RAG konvensional, sedangkan manfaat tambahan mekanisme berbasis graf belum terbukti. Ketiga kontribusi ini dibatasi oleh keterbatasan pada Subbab~\ref{subsec:keterbatasan-penelitian}.
+Kontribusi penelitian ini terletak pada pengembangan mekanisme pembobotan graf pengetahuan berbasis penilaian pengguna yang mempertimbangkan indikator keandalan sumber dan kemiripan semantik dalam pengambilan konteks GraphRAG. Hasil evaluasi menunjukkan potensi pendekatan tersebut untuk mengurangi halusinasi pada studi kasus yang diuji. Temuan ini menjadi dasar rekomendasi pengembangan GraphRAG pada sumber pengetahuan yang memiliki relasi antarpengetahuan dan indikator keandalan berbasis penilaian pengguna, dengan tetap mempertimbangkan relevansi konteks terhadap pertanyaan.
 
 \subsection{Prinsip Desain}
 \label{subsec:prinsip-desain}
 
-Berdasarkan hasil perancangan dan evaluasi, penelitian ini merumuskan tiga prinsip desain untuk pengembangan GraphRAG berbobot penilaian pengguna. Prinsip-prinsip ini baru diperiksa secara terbatas, yaitu pada satu studi kasus, dan belum diuji pada sumber pengetahuan atau domain lain.
+Berdasarkan hasil evaluasi, tiga rekomendasi desain berikut dapat dipertimbangkan dalam pengembangan GraphRAG berbobot penilaian pengguna.
 
 \begin{enumerate}
-    \item \textbf{Menggabungkan penilaian pengguna dan kemiripan semantik.} Pada sumber pengetahuan yang menandai jawaban diterima, status \emph{accepted answer} dapat digunakan sebagai sinyal kepercayaan dalam pemeringkatan konteks bersama kemiripan semantik. Dasarnya, B-Acc dan C-Acc memiliki HR masing-masing 5,4\% dan 5,9\% lebih rendah daripada B-Vec. Batasnya, status \emph{accepted} tidak menjamin relevansi terhadap pertanyaan baru, dan relevansi konteks konfigurasi berbobot lebih rendah daripada B-Vec. Pengaruh pembobotan tanpa kemiripan semantik tidak diuji karena seluruh konfigurasi berbobot menggabungkan keduanya pada skor akhir.
-
-    \item \textbf{Menerapkan pemeringkatan ulang berbobot sebelum menambahkan mekanisme graf.} Jika bobot keandalan tersedia pada sumber pengetahuan, bobot tersebut layak diterapkan dan diukur terlebih dahulu pada hasil pencarian vektor sebelum mekanisme graf ditambahkan. Dasarnya, B-Acc memiliki HR 5,4\% lebih rendah daripada B-Vec, sedangkan C-Acc hanya berselisih 0,6\% dari B-Acc. Manfaat tambahan graf perlu dievaluasi terhadap pembanding berbobot tanpa graf.
-
-    \item \textbf{Meningkatkan keterhubungan graf sebelum penelusuran.} Pada graf dengan keterhubungan rendah, penambahan relasi berdasarkan kesamaan tag dan kemiripan \emph{embedding} dapat memperluas kandidat yang dapat dijangkau. Dasarnya, densifikasi menurunkan proporsi pertanyaan tanpa sisi keluar dari 94,88\% menjadi 23,10\% (Bab~\ref{chap:implementasi}). Batasnya, penelusuran dua \emph{hop} hanya menyumbang 2,5\% item konteks akhir C-Acc dan 1,0\% pada C-Acc+Vote, sehingga peningkatan keterhubungan graf belum membuktikan manfaat penelusuran multi-\emph{hop} terhadap kualitas jawaban.
+    \item \textbf{Menggabungkan penilaian pengguna dan kemiripan semantik.} Penilaian pengguna dapat dimanfaatkan sebagai indikator keandalan sumber dalam pemeringkatan konteks, tetapi tidak menggantikan pertimbangan relevansi terhadap pertanyaan uji maupun pemeriksaan kebenaran faktual.
+    \item \textbf{Mengevaluasi pembobotan tanpa graf sebagai pembanding.} Pemeringkatan ulang berbobot pada hasil pencarian vektor perlu dievaluasi sebelum menambahkan mekanisme berbasis graf. Selisih HR C-Acc terhadap B-Acc yang hanya 0,6\% menunjukkan bahwa manfaat tambahan mekanisme graf masih terbatas pada pengaturan eksperimen ini.
+    \item \textbf{Mempertimbangkan keterhubungan dan kualitas relasi graf.} Densifikasi menurunkan proporsi pertanyaan tanpa sisi keluar dari 94,88\% menjadi 23,10\%. Namun, penelusuran dua \emph{hop} hanya menyumbang 2,5\% dan 1,0\% konteks akhir pada C-Acc dan C-Acc+Vote. Peningkatan keterhubungan graf perlu disertai evaluasi relevansi relasi dan kontribusinya terhadap penurunan halusinasi.
 \end{enumerate}
 
-Selain prinsip desain, penelitian ini menghasilkan empat pelajaran metodologis untuk evaluasi sistem GraphRAG. Pelajaran ini mengatur cara mengevaluasi artefak.
-
-\begin{enumerate}
-    \item \textbf{Memisahkan halusinasi dan penolakan menjawab.} HR perlu dilaporkan bersama FR, yang menghitung \texttt{ABSTAIN} sebagai kegagalan, karena keduanya menghasilkan kesimpulan berbeda ketika dibandingkan dengan LLM murni.
-
-    \item \textbf{Memeriksa konsistensi penilaian.} Hasil panel \emph{LLM-as-a-Judge} perlu dianalisis pada setiap \emph{judge} untuk mengidentifikasi perbedaan tingkat penilaian dan ketidakkonsistenan arah hasil antarkonfigurasi.
-
-    \item \textbf{Menyertakan pembanding berbobot tanpa graf.} Evaluasi perlu menyertakan pembanding berbasis vektor dengan pembobotan yang sama, seperti B-Acc. Pembanding ini membantu mengukur manfaat tambahan mekanisme berbasis graf secara keseluruhan, tetapi belum memisahkan pengaruh setiap komponennya.
-
-    \item \textbf{Memastikan integritas data evaluasi.} Pengecualian \emph{thread} uji perlu diterapkan pada seluruh tahap pengambilan konteks dan diverifikasi setelah eksperimen. Penelitian ini tidak menemukan kebocoran langsung pada keempat konfigurasi berkonteks (NF5). Namun, mode pengecualian yang lebih ketat, yang juga mencakup duplikat, pertanyaan tertaut, dan pertanyaan hampir identik, mencatat 13 pertanyaan beririsan.
-\end{enumerate}
+Rekomendasi tersebut didasarkan pada satu studi kasus dan belum diuji pada domain lain. Dalam evaluasinya, HR perlu dilaporkan bersama FR, konsistensi penilaian perlu diperiksa, dan kebocoran data perlu dikendalikan pada seluruh tahap pengambilan konteks.
 
 \subsection{Implikasi dan Potensi Penerapan}
 \label{subsec:potensi-penerapan}
 
-Pendekatan pembobotan graf pengetahuan berbasis penilaian pengguna yang dikembangkan dalam penelitian ini berpotensi diterapkan pada kasus atau domain lain, dengan syarat sumber pengetahuan memiliki hubungan antarpengetahuan serta informasi yang dapat digunakan sebagai indikator keandalan sumber. Informasi tersebut dapat berupa status validasi, penilaian pengguna, atau indikator lain yang memiliki fungsi serupa dengan status \textit{accepted answer} dan skor suara pada Stack Overflow.
+Pendekatan pembobotan graf pengetahuan berbasis penilaian pengguna berpotensi diterapkan pada domain lain yang memiliki relasi antarpengetahuan dan informasi yang dapat digunakan sebagai indikator keandalan sumber, seperti status validasi atau penilaian pengguna yang memiliki fungsi serupa dengan status jawaban diterima dan skor suara pada Stack Overflow.
 
-Sebagai contoh, pada sistem pendukung layanan teknis, status keberhasilan penyelesaian masalah dan penilaian pengguna terhadap solusi dapat digunakan sebagai dasar pembobotan pengetahuan. Pada sistem pengelolaan pengetahuan organisasi, status persetujuan dokumen oleh ahli dan penilaian pengguna terhadap manfaat dokumen dapat digunakan sebagai indikator keandalan sumber pengetahuan. Informasi tersebut dapat dimanfaatkan untuk memprioritaskan konteks yang dinilai lebih andal dalam proses pembangkitan jawaban oleh LLM.
+Pada sistem pendukung layanan teknis, status keberhasilan penyelesaian masalah dan penilaian pengguna terhadap solusi dapat digunakan sebagai dasar pembobotan pengetahuan. Pada sistem pengelolaan pengetahuan organisasi, status persetujuan dokumen oleh ahli dan penilaian pengguna terhadap manfaat dokumen dapat digunakan untuk memprioritaskan konteks yang dinilai lebih andal.
 
-Meskipun pendekatan yang dikembangkan berpotensi diterapkan pada berbagai domain, penelitian ini hanya menguji penerapannya pada domain pemrograman dengan menggunakan Stack Overflow sebagai sumber pengetahuan. Oleh karena itu, efektivitas pendekatan dalam mengurangi halusinasi pada domain lain belum dapat disimpulkan dan memerlukan pengujian lebih lanjut.
+Penelitian ini hanya menguji pendekatan tersebut pada domain pemrograman menggunakan Stack Overflow. Efektivitasnya dalam mengurangi halusinasi pada domain lain masih memerlukan pengujian lebih lanjut.
 
 \subsection{Keterbatasan Penelitian}
 \label{subsec:keterbatasan-penelitian}
 
-Kesimpulan di atas dibatasi oleh hal-hal berikut.
-
 \begin{enumerate}
-    \item \textbf{Instrumen penilaian.} Seluruh label berasal dari panel \emph{LLM-as-a-Judge} tanpa validasi anotator manusia. Pada data validasi dengan halusinasi sintetis, spesifisitas panel 98,2\%, tetapi sensitivitasnya hanya 50,3\%, sehingga HR mungkin lebih rendah daripada tingkat halusinasi sebenarnya. Tingkat kelonggaran ketiga \emph{judge} sangat berbeda, sehingga hasil dibaca sebagai urutan antarkonfigurasi, bukan sebagai HR absolut.
-
-    \item \textbf{Jawaban acuan.} Jawaban \emph{accepted} digunakan sekaligus sebagai acuan bagi \emph{judge} dan sebagai sinyal bobot pada konteks, yang dapat menguntungkan konfigurasi berbobot. Penurunan HR karena itu belum dapat dipisahkan dari kesesuaian terhadap jawaban yang diterima komunitas.
-
-    \item \textbf{Perbandingan terhadap LLM murni.} Kondisi A tidak menerima instruksi \emph{grounding} dan kewajiban kutipan, sehingga selisih A terhadap konfigurasi lain mencakup pengaruh konteks dan instruksi sekaligus. Pembanding RAG vektor (B-Vec) juga hampir tidak lebih baik daripada A, dan sekitar separuh item konteksnya dinilai tidak relevan, sehingga kekuatan pembanding ini terbatas.
-
-    \item \textbf{Parameter.} Koefisien heuristik tidak diuji sensitivitasnya, dan $\alpha$ hanya dibandingkan pada dua nilai. Normalisasi persentil ke-99 menggunakan seluruh populasi, termasuk pertanyaan uji.
-
-    \item \textbf{Cakupan sampel.} Sampel uji hanya memuat pertanyaan yang jawaban \emph{accepted}-nya tersedia (10,1\% populasi), dengan satu \emph{dataset} dan satu model generatif. Pembatasan ini dapat menyebabkan pertanyaan yang lebih mudah dijawab terwakili berlebih, sehingga generalisasi tidak diklaim.
-
-    \item \textbf{Pengulangan dan pengukuran.} Setiap konfigurasi dijalankan satu kali dengan temperatur yang tidak ditetapkan, selisih antarkonfigurasi tidak diuji secara statistik, dan latensi tidak dikontrol terhadap status \emph{cache}.
-
-    \item \textbf{Kepatuhan kutipan.} NF2 tidak terpenuhi pada keempat konfigurasi berkonteks (81,2--83,7\%), dan seluruh kegagalan berupa jawaban tanpa kutipan, sehingga keterlacakan keluaran belum sepenuhnya tercapai.
+    \item \textbf{Instrumen penilaian.} Evaluasi menggunakan panel \emph{LLM-as-a-Judge} tanpa validasi anotator manusia. Sensitivitas panel pada data validasi sebesar 50,3\% dan spesifisitas sebesar 98,2\%, sehingga HR yang terukur mungkin lebih rendah daripada laju halusinasi sebenarnya. Perbedaan antarpenilai dan perubahan kode akibat penyamaran juga membatasi interpretasi hasil.
+    \item \textbf{Jawaban acuan.} Jawaban yang diterima digunakan sebagai acuan penilaian, sedangkan status jawaban diterima digunakan sebagai indikator pembobotan. Kondisi ini berpotensi menguntungkan konfigurasi berbobot. Label faktual menunjukkan bahwa halusinasi tidak terdeteksi oleh instrumen penilaian, bukan jaminan bahwa seluruh jawaban benar.
+    \item \textbf{Isolasi pengaruh komponen.} C-0 tidak dievaluasi pada tingkat jawaban karena konteksnya identik dengan B-Vec. Perbandingan C-Acc terhadap B-Acc juga belum memisahkan pengaruh setiap komponen pengambilan konteks berbasis graf. Selain itu, perbandingan terhadap A mencakup perbedaan konteks dan instruksi pembangkitan jawaban.
+    \item \textbf{Parameter dan pengulangan eksperimen.} Pengujian sensitivitas parameter pembobotan masih terbatas. Normalisasi persentil ke-99 menggunakan seluruh populasi, termasuk data uji. Setiap jawaban pada konfigurasi utama dibangkitkan satu kali dengan parameter bawaan API, sehingga variasi pembangkitan jawaban belum diukur dan selisih antarkonfigurasi belum diuji secara statistik.
+    \item \textbf{Cakupan data dan generalisasi.} Sampel uji dibatasi pada pertanyaan yang memiliki jawaban yang diterima sebagai acuan evaluasi. Penelitian menggunakan satu himpunan data dan satu model generatif. Kebocoran langsung berdasarkan himpunan pengecualian tidak ditemukan, tetapi kemiripan atau duplikasi pertanyaan di luar utas yang sama belum sepenuhnya dikecualikan. Hasil belum dapat digeneralisasi pada pertanyaan tanpa jawaban yang diterima, domain lain, atau model generatif lain.
 \end{enumerate}
 
 \section{Saran}
 \label{sec:saran}
 
-Saran untuk penelitian selanjutnya diurutkan dari yang paling berpengaruh terhadap kekuatan kesimpulan.
+Berdasarkan hasil dan keterbatasan penelitian, pengembangan selanjutnya dapat diarahkan pada hal-hal berikut.
 
 \begin{enumerate}
-    \item Menjalankan setiap konfigurasi berulang kali dengan temperatur dan \emph{seed} yang ditetapkan, lalu menguji selisih secara berpasangan (misalnya uji McNemar atau \emph{bootstrap} berpasangan) dengan interval kepercayaan, serta menetapkan kriteria keberhasilan numerik sebelum eksperimen.
-    \item Memvalidasi label panel dengan anotator manusia pada subsampel, mengkaji perbedaan ambang antar-\emph{judge}, dan menggunakan acuan penilaian yang tidak bergantung pada status \emph{accepted}.
-    \item Menambahkan pembanding LLM murni dengan instruksi penolakan menjawab yang setara, serta pembanding pengambilan yang lebih kuat (misalnya gabungan pencarian leksikal dan vektor atau \emph{reranker}), agar pengaruh konteks dapat dipisahkan dari pengaruh instruksi dan kekuatan pembanding.
-    \item Memisahkan komponen mekanisme berbasis graf, yaitu penelusuran graf, \emph{semantic expansion}, dan \emph{pool} kandidat, satu per satu agar kontribusi struktur graf dapat dinilai terpisah (RQ4).
-    \item Menguji sensitivitas $\alpha$, $w_{\mathrm{acc}}$, dan $w_{\mathrm{vote}}$ pada lebih banyak nilai, menghitung ulang normalisasi persentil ke-99 tanpa pertanyaan uji, serta menjalankan pemeringkatan ulang vektor dengan skor suara tanpa graf untuk menilai pengaruh sinyal kedua (RQ5).
-    \item Memperbaiki kepatuhan \emph{generator} terhadap instruksi mengutip, misalnya dengan format keluaran terstruktur atau verifikasi kutipan setelah generasi, karena NF2 tidak terpenuhi pada keempat konfigurasi berkonteks.
-    \item Memperkaya relasi antarpertanyaan agar penelusuran multi-\emph{hop} berkontribusi, mengingat sebagian besar konteks C-Acc berasal dari pencarian awal atau satu \emph{hop}.
-    \item Mempertimbangkan bobot yang memperhitungkan kemiripan pertanyaan asal dengan pertanyaan uji, karena status \emph{accepted} menandai jawaban yang diterima untuk pertanyaan asalnya dan relevansi konteks konfigurasi berbobot lebih rendah daripada B-Vec.
-    \item Menguji mekanisme pembobotan pada pertanyaan tanpa jawaban \emph{accepted}, serta pada sumber pengetahuan dan model generatif lain yang memenuhi syarat penerapan pada Subbab~\ref{sec:ruang-lingkup}.
-    \item Mencatat panjang keluaran dan status \emph{cache} per kueri, serta menelusuri perpindahan label per pertanyaan, agar penjelasan latensi dan perubahan kategori halusinasi dapat diperiksa.
+    \item Memvalidasi hasil panel penilai menggunakan anotator manusia, menggunakan acuan yang independen dari indikator pembobotan, serta memastikan proses penyamaran tidak mengubah isi dan sintaks kode jawaban.
+    \item Melakukan pembangkitan jawaban berulang dengan parameter yang dikendalikan serta menguji selisih laju halusinasi secara berpasangan dengan interval kepercayaan dan perlakuan yang jelas terhadap \texttt{ABSTAIN}.
+    \item Memperkuat pembanding RAG konvensional dan menyetarakan instruksi pembangkitan jawaban sejauh memungkinkan, serta mengevaluasi C-0 secara mandiri untuk mengukur kontribusi pembobotan dalam GraphRAG.
+    \item Menguji kontribusi penelusuran graf, \emph{semantic expansion}, dan perluasan kandidat secara terpisah, serta memperkaya relasi antarpertanyaan untuk meningkatkan manfaat penelusuran multi-\emph{hop}.
+    \item Menguji sensitivitas parameter pembobotan dan koefisien skor suara secara terpisah, serta menghitung parameter normalisasi tanpa melibatkan data uji.
+    \item Mengembangkan mekanisme pembobotan yang mempertimbangkan kesesuaian pertanyaan asal dengan pertanyaan uji untuk menjaga keseimbangan antara keandalan sumber dan relevansi konteks.
+    \item Menguji pendekatan pada pertanyaan tanpa jawaban yang diterima, model generatif lain, serta domain yang memiliki indikator keandalan sumber berbasis penilaian pengguna.
 \end{enumerate}

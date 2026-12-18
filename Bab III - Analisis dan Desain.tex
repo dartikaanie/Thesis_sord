@@ -5,39 +5,29 @@
 \chapter{ANALISIS DAN DESAIN}
 \label{chap:analisis-desain}
 
-Bab ini merupakan kelanjutan langsung dari analisis kesenjangan penelitian yang diidentifikasi pada Bab~\ref{chap:pendahuluan} dan Bab~\ref{chap:studi-literatur}. Kesenjangan tersebut adalah belum dimanfaatkannya penilaian pengguna pada platform sebagai dasar pembobotan graf pengetahuan dalam proses pengambilan konteks GraphRAG. Secara garis besar, bab ini membahas hal-hal berikut.
-\begin{enumerate}[1.]
-    \item Analisis sistem dan permasalahan, yaitu model konseptual sistem tanya jawab berbasis LLM, keterbatasan pendekatan terdahulu, masalah yang ditangani, dan solusi yang diusulkan, merujuk pada studi-studi yang telah dikaji,
-    \item Analisis kebutuhan fungsional dan nonfungsional mekanisme pembobotan graf pengetahuan berbasis penilaian pengguna, yang diturunkan dari masalah yang diidentifikasi,
-    \item Perancangan mekanisme pembobotan graf pengetahuan, mencakup struktur graf, bobot keandalan berbasis penilaian pengguna, serta pengambilan dan pemilihan konteks, dan
-    \item Rancangan kondisi eksperimen dan rancangan evaluasi, mencakup konfigurasi kondisi pembanding, variabel yang dikendalikan, dataset, dan metrik evaluasi.
-\end{enumerate}
-Bab ditutup dengan ringkasan desain beserta keterlacakan antara masalah, kebutuhan, komponen desain, dan bukti verifikasinya.
+Bab ini membahas analisis permasalahan dan desain GraphRAG dengan pembobotan graf pengetahuan berbasis penilaian pengguna untuk mengurangi halusinasi pada LLM. Pembahasan mencakup perancangan mekanisme pembobotan dan pengambilan konteks, rancangan eksperimen, serta rancangan evaluasi dengan laju halusinasi sebagai metrik utama.
 
 %============================================================
-
-\section{Analisis Sistem dan Permasalahan}
+\section{Analisis Permasalahan dan Perumusan Solusi}
 \label{sec:kondisi-saat-ini}
 %============================================================
+Bagian ini menganalisis keterbatasan pendekatan tanya jawab berbasis LLM sebagai dasar perumusan masalah dan solusi penelitian.
 
-Bagian ini menguraikan kondisi sistem tanya jawab berbasis LLM yang ada saat ini sebagai dasar perumusan masalah penelitian. Analisis dimulai dari model konseptual empat pendekatan yaitu LLM murni, RAG konvensional, GraphRAG, dan GraphRAG dengan pembobotan. Selanjutnya dianalisis keterbatasan pendekatan terdahulu, keterbatasan tersebut dirumuskan menjadi masalah yang ditangani, dan diajukan solusi yang diusulkan dalam penelitian ini.
-
-\subsection{Model Konseptual Sistem Saat Ini}
+\subsection{Pendekatan Tanya Jawab Berbasis LLM}
 \label{subsec:model-konseptual}
 
+Berdasarkan mekanisme perolehan pengetahuan, pendekatan tanya jawab yang dikaji dalam penelitian ini mencakup LLM murni, RAG, dan GraphRAG, dengan variasi pembobotan pada RAG dan GraphRAG.
 
-Sistem tanya jawab teknis berbasis \emph{Large Language Model} (LLM) saat ini dapat dikelompokkan ke dalam empat pendekatan menurut cara sistem memperoleh pengetahuan untuk menjawab, yaitu LLM murni, RAG konvensional, GraphRAG, dan GraphRAG dengan pembobotan.
-
-LLM murni menghasilkan jawaban dari pengetahuan parametrik (\emph{parametric knowledge}), yaitu informasi yang dipelajari dan tersimpan dalam parameter model selama pelatihan \autocite{Huang2025}. Pengguna mengajukan pertanyaan, dan model menjawab langsung tanpa mengambil informasi dari sumber eksternal pada tahap inferensi. Kualitas jawaban sangat dipengaruhi oleh cakupan dan keterwakilan data pelatihan \autocite{YizhengHuang2026}. Ketika pertanyaan berkaitan dengan informasi yang tidak tercakup atau telah berubah sejak pelatihan, model berisiko menghasilkan jawaban yang tidak akurat atau mengandung halusinasi. Gambar~\ref{fig:model-konseptual-saat-ini} menunjukkan alur kerja sistem ini beserta titik terjadinya halusinasi.
+LLM murni menghasilkan jawaban berdasarkan pengetahuan parametrik tanpa mengambil informasi dari sumber eksternal pada tahap inferensi. Kualitas jawaban dipengaruhi oleh cakupan, kualitas, dan kemutakhiran data pelatihan \autocite{Huang2025,YizhengHuang2026}. Keterbatasan tersebut dapat meningkatkan risiko halusinasi. Gambar~\ref{fig:model-konseptual-saat-ini} menunjukkan alur kerja LLM murni dan potensi terjadinya halusinasi.
 
 \begin{figure}[!htbp]
 \centering
 \includegraphics[width=0.9\textwidth]{images/bab3_model_konseptual_saat_ini}
-\caption{Model konseptual sistem tanya-jawab berbasis LLM tanpa mekanisme pengambilan konteks eksternal.}
+\caption{Model konseptual sistem tanya jawab berbasis LLM tanpa mekanisme pengambilan konteks eksternal.}
 \label{fig:model-konseptual-saat-ini}
 \end{figure}
 
-RAG menyediakan konteks dari dokumen eksternal pada tahap inferensi \autocite{Lewis2020, Kamalipour2026}. Sumber data diindeks dalam \emph{vector store}, dan informasi diambil melalui \emph{dense retrieval} berbasis kemiripan kosinus. Pendekatan ini mengatasi sebagian keterbatasan LLM murni, yaitu ketergantungan pada pengetahuan parametrik yang statis \autocite{Zhou2026}. Namun, konteks dipilih hanya berdasarkan kemiripan semantik, dan pengetahuan diperlakukan sebagai potongan teks yang terpisah \autocite{WangXL2026, Syeda2026}. Arsitekturnya diilustrasikan pada Gambar~\ref{fig:arsitektur-rag-konvensional}. Gambar tersebut menyesuaikan taksonomi empat tahap \textcite{Kamalipour2026}. Tahap fusi tidak ditampilkan karena RAG konvensional tanpa pembobotan langsung menggunakan hasil pencarian teratas. Sebagai gantinya ditampilkan tahap \emph{augmentation}, yaitu penyusunan konteks terpilih ke dalam \emph{prompt}.
+RAG menyediakan konteks dari dokumen eksternal pada tahap inferensi \autocite{Lewis2020, Kamalipour2026}. Sumber data diindeks dalam penyimpanan vektor (\emph{vector store}), dan informasi diambil melalui \emph{dense retrieval} berbasis kemiripan kosinus. Pendekatan ini mengatasi sebagian keterbatasan LLM murni, yaitu ketergantungan pada pengetahuan parametrik yang statis \autocite{Zhou2026}. Namun, konteks dipilih hanya berdasarkan kemiripan semantik, dan pengetahuan diperlakukan sebagai potongan teks yang terpisah \autocite{WangXL2026, Syeda2026}. Arsitekturnya diilustrasikan pada Gambar~\ref{fig:arsitektur-rag-konvensional}. Gambar tersebut menyesuaikan taksonomi empat tahap \textcite{Kamalipour2026}. Tahap fusi tidak ditampilkan karena RAG konvensional tanpa pembobotan langsung menggunakan hasil pencarian teratas. Sebagai gantinya ditampilkan tahap \emph{augmentation}, yaitu penyusunan konteks terpilih ke dalam \emph{prompt}.
 
 \begin{figure}[!htbp]
 \centering
@@ -46,16 +36,13 @@ RAG menyediakan konteks dari dokumen eksternal pada tahap inferensi \autocite{Le
 \label{fig:arsitektur-rag-konvensional}
 \end{figure}
 
-GraphRAG merepresentasikan pengetahuan sebagai graf pengetahuan dan mengambil konteks melalui penelusuran graf, sehingga hubungan antarinformasi dapat dimanfaatkan secara eksplisit \autocite{WangXL2026, Syeda2026, Zhu2026}. Penelusuran multi-\emph{hop} memungkinkan sistem menemukan informasi terkait yang tidak ditemukan hanya melalui kemiripan semantik \autocite{Kamalipour2026}. Dalam GraphRAG konvensional, sisi graf menyatakan keterkaitan antarinformasi, dan semua simpul diperlakukan setara dalam hal keandalan.
-
-Sejumlah penelitian menambahkan bobot kepercayaan pada graf atau pada proses pengambilan konteks. Bobot tersebut berasal dari asal-usul dan kualitas dokumen \autocite{Shi2026}, tingkat keyakinan informasi sebagai indikator keandalan \autocite{Asghari2026}, atau umpan balik manusia yang disimulasikan dan dirambatkan melalui graf \autocite{LiTrustProp2026}.
-
+GraphRAG memanfaatkan hubungan antarinformasi melalui penelusuran graf untuk memperluas pengambilan konteks \autocite{WangXL2026,Syeda2026,Zhu2026}. Struktur graf sendiri tidak menjamin keandalan informasi.
 
 \FloatBarrier
 \subsection{Analisis Keterbatasan Pendekatan Terdahulu}
 \label{subsec:analisis-keterbatasan}
 
-Keempat pendekatan tersebut memiliki keterbatasan yang menjadi dasar pengembangan solusi dalam penelitian ini.
+Keterbatasan pendekatan yang ditinjau dirangkum sebagai berikut.
 
 \begin{enumerate}
     \item LLM murni mengandalkan pengetahuan parametrik sehingga rentan menghasilkan halusinasi ketika menghadapi informasi yang tidak tercakup atau telah berubah sejak pelatihan \autocite{Huang2025, YizhengHuang2026}.
@@ -67,112 +54,43 @@ Keempat pendekatan tersebut memiliki keterbatasan yang menjadi dasar pengembanga
     \item GraphRAG berbobot mempertimbangkan keandalan informasi, tetapi penelitian yang ditinjau menggunakan bobot dari karakteristik dokumen atau umpan balik simulasi, bukan dari penilaian pengguna \autocite{Shi2026, LiTrustProp2026}. Penilaian pengguna pada graf pengetahuan telah direpresentasikan sebagai atribut, tetapi belum digunakan sebagai bobot dalam pengambilan konteks \autocite{Kleybolte2026, Banerjee2024}.
 \end{enumerate}
 
-
 \subsection{Identifikasi Permasalahan}
 \label{subsec:identifikasi-masalah-kondisi}
 
-Berdasarkan keterbatasan di atas, masalah yang ditangani dalam penelitian ini adalah sebagai berikut.
-\begin{enumerate}[label=\textbf{M\arabic*.}]
-    \item Halusinasi faktual pada LLM.
-    LLM dapat menghasilkan jawaban yang terdengar meyakinkan tetapi tidak sesuai fakta, terutama pada informasi yang tidak tercakup dalam data pelatihan atau telah berubah sejak pelatihan (\emph{knowledge cutoff}). Kondisi ini merupakan bentuk \emph{factuality hallucination} sebagaimana diklasifikasikan oleh \textcite{Huang2025}. Menyediakan konteks eksternal merupakan salah satu cara mengatasinya.
-
-    \item Penilaian pengguna belum dimanfaatkan sebagai dasar keandalan dalam pengambilan konteks.
-    Sejumlah penelitian menambahkan bobot kepercayaan (Subbab~\ref{subsec:model-konseptual}), tetapi bobot tersebut tidak berasal dari penilaian pengguna pada platform. \textcite{Kleybolte2026} menyimpan penilaian pengguna sebagai atribut graf, sedangkan \textcite{Banerjee2024} menggunakan graf untuk pengambilan informasi dari platform tanya jawab. Pada penelitian yang ditinjau, penilaian pengguna belum digunakan sebagai bobot dalam pengambilan konteks GraphRAG.
-    
+Berdasarkan keterbatasan pendekatan terdahulu, penelitian ini mengidentifikasi dua permasalahan utama sebagai berikut.
+\begin{enumerate}
+    \item Halusinasi faktual pada LLM. LLM dapat menghasilkan jawaban yang terdengar meyakinkan, tetapi tidak sesuai dengan fakta. Penggunaan konteks eksternal merupakan salah satu pendekatan untuk mengurangi risiko tersebut.
+    \item Penilaian pengguna belum dimanfaatkan sebagai dasar pembobotan keandalan dalam pengambilan konteks GraphRAG pada penelitian yang ditinjau.
 \end{enumerate}
-
 
 \subsection{Usulan Solusi}
 \label{subsec:usulan-solusi}
 
-Penilaian pengguna, seperti skor suara pengguna (\emph{vote score}) dan penanda jawaban yang diterima (\emph{accepted answer}), merupakan indikator kualitas yang diberikan pengguna dan tersedia pada platform tanya jawab. Berdasarkan masalah pada Subbab~\ref{subsec:identifikasi-masalah-kondisi}, penelitian ini mengusulkan pemanfaatan indikator tersebut sebagai dasar pembobotan keandalan pada graf pengetahuan, dan bobot tersebut diintegrasikan ke dalam proses pengambilan konteks GraphRAG. Melalui mekanisme ini, pemilihan konteks tidak hanya mempertimbangkan relevansi semantik dan hubungan antarinformasi, tetapi juga tingkat keandalan berdasarkan penilaian pengguna.
-
-Usulan ini terdiri atas dua unsur, yaitu graf pengetahuan berbobot yang memuat penilaian pengguna sebagai bobot keandalan, dan pengambilan konteks berbobot yang menggunakan bobot tersebut. Arsitektur dasar GraphRAG tidak diubah, sehingga yang dikembangkan adalah sumber bobot dan penggunaannya pada pengambilan konteks. Usulan ini menjawab M1 melalui penyediaan konteks eksternal dan menjawab M2 melalui pembobotan keandalan sumber. Hanya satu kelompok kondisi yang merupakan solusi yang dikembangkan, yaitu GraphRAG berbobot penilaian pengguna. Kondisi lainnya, yaitu LLM murni dan RAG menjadi pembanding dan kontrol untuk mengukur pengaruhnya (Subbab~\ref{sec:kondisi-eksperimen}).
-
-%============================================================
-
-\section{Analisis Kebutuhan}
-\label{sec:analisis-kebutuhan}
-%============================================================
-
-Bagian ini menurunkan kebutuhan mekanisme dari masalah yang telah diidentifikasi pada Subbab~\ref{subsec:identifikasi-masalah-kondisi}. Analisis dimulai dari kebutuhan pengguna, kemudian dirumuskan menjadi kebutuhan fungsional yang menjelaskan apa yang harus dilakukan sistem, dan kebutuhan nonfungsional yang menjelaskan syarat mutu dan keabsahan evaluasi. Kebutuhan ini menjadi acuan bagi perancangan pada Subbab~\ref{sec:perancangan-mekanisme} dan bagi verifikasi pemenuhan kebutuhan pada protokol evaluasi.
-
-\subsection{Identifikasi Kebutuhan Pengguna}
-\label{subsec:identifikasi-kebutuhan-pengguna}
-
-Pengguna utama mekanisme ini adalah pengguna sistem tanya jawab berbasis LLM yang mengandalkan jawaban sebagai dasar pengambilan keputusan atau penentuan tindakan, pada sumber pengetahuan yang memuat penilaian pengguna. Berdasarkan masalah pada Subbab~\ref{subsec:identifikasi-masalah-kondisi}, kebutuhan pengguna adalah jawaban yang sesuai dengan fakta (M1) dan konteks yang mempertimbangkan keandalan sumbernya (M2). Pada studi kasus penelitian ini, pengguna tersebut adalah penanya pada domain pemrograman. Kebutuhan pengguna diturunkan dari analisis masalah dan studi literatur pada Subbab~\ref{sec:kondisi-saat-ini}. Tabel~\ref{tab:kebutuhan-pengguna} memetakan masalah pengguna ke keterbatasan pendekatan saat ini dan kebutuhan solusi.
-\begin{table}[!htbp]
-\centering
-\caption{Pemetaan masalah pengguna ke kebutuhan solusi.}
-\label{tab:kebutuhan-pengguna}
-\small
-\setlength{\tabcolsep}{4pt}
-\renewcommand{\arraystretch}{1.1}
-\begin{tabularx}{\textwidth}{|c|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|}
-\hline
-\textbf{No.} & \textbf{Masalah Pengguna} & \textbf{Keterbatasan Pendekatan Saat Ini} & \textbf{Kebutuhan Solusi}  \\
-\hline
-M1 & LLM menghasilkan jawaban yang tidak sesuai fakta atau mengandung halusinasi & LLM murni mengandalkan pengetahuan parametrik yang terbatas pada data pelatihan & Menyediakan konteks eksternal yang relevan sebagai dasar penyusunan jawaban dan mengevaluasi pengaruhnya terhadap laju halusinasi \\
-\hline
-M2 & Konteks yang diambil belum mempertimbangkan penilaian pengguna terhadap keandalan sumber & Pengambilan konteks umumnya mengutamakan kemiripan semantik atau hubungan antarinformasi tanpa menggunakan penilaian pengguna sebagai bobot keandalan & Merepresentasikan skor penilaian dan status \emph{accepted answer} sebagai bobot keandalan pada graf pengetahuan serta menggunakannya dalam pengambilan dan pemeringkatan konteks \\
-\hline
-\end{tabularx}
-\end{table}
-
-\FloatBarrier
-\subsection{Kebutuhan Fungsional}
-\label{subsec:kebutuhan-fungsional}
-
-Berdasarkan kebutuhan pengguna di atas, kebutuhan fungsional dirumuskan untuk sumber pengetahuan yang memuat penilaian pengguna. Pada studi kasus penelitian ini, sumber tersebut adalah dataset SORD \autocite{Fatima2026}.
-
-\begin{enumerate}[label=\textbf{F\arabic*.}]
-    \item Konstruksi \emph{Knowledge Graph} Berbobot.
-    Sistem harus dapat membangun graf pengetahuan dari sumber pengetahuan yang memuat penilaian pengguna. Simpul dan relasi diturunkan dari metadata struktural sumber, sehingga tidak bergantung pada ekstraksi entitas dari teks bebas. Pada studi kasus penelitian ini, metadata struktural tersebut berupa struktur tanya jawab Stack Overflow, yaitu relasi pertanyaan--jawaban, penandaan tag, dan tautan antar-\emph{thread}. Bobot keandalan jawaban diturunkan dari penilaian pengguna, yaitu skor suara (\emph{vote score}) dan status \emph{accepted answer}. Bobot keterkaitan antarpertanyaan diturunkan dari tingkat validasi relasi, yaitu tautan \emph{Duplicate} yang divalidasi komunitas, kesamaan tag, dan kemiripan \emph{embedding}.
-    \item Pengindeksan Vektor Teks.
-    Sistem harus mengindeks teks pertanyaan dan jawaban ke dalam \emph{vector store} untuk mendukung pencarian semantik berbasis kemiripan kosinus. Indeks ini menjadi titik masuk ke graf dan sumber kandidat awal.
-
-    \item Pemetaan Kueri ke \emph{Knowledge Graph} (\emph{Anchoring}).
-    Sistem harus memetakan kueri ke sekumpulan simpul awal (\emph{seed nodes}). Pemetaan dilakukan pada tingkat jawaban, yaitu kueri dicari pada indeks vektor jawaban, setiap jawaban dipetakan ke pertanyaan induknya, dan pertanyaan induk dengan jawaban paling mirip dipilih sebagai \emph{seed node}. Dengan cara ini setiap kueri memperoleh titik masuk ke graf tanpa ekstraksi entitas, dan kandidat awalnya sama dengan hasil pencarian vektor biasa.
-
-    \item Pengambilan Konteks Berbobot.
-    Sistem harus menggabungkan kandidat dari tiga sumber, yaitu hasil pencarian vektor, jawaban yang ditemukan melalui penelusuran graf hingga dua \emph{hop}, dan jawaban hasil \emph{semantic expansion}. Setiap kandidat diberi bobot jalur berdasarkan penilaian pengguna, lalu diperingkat dengan menggabungkan bobot jalur dan kemiripan semantik. Kandidat dengan skor tertinggi disusun menjadi konteks bagi LLM. Pembobotan yang sama harus dapat diterapkan pada hasil pencarian vektor tanpa graf, sebagai kontrol untuk mengukur pengaruh pembobotan tanpa graf. Kebutuhan ini menjawab M1 dan M2.
-
-    \item Protokol Evaluasi Komparatif.
-    Sistem harus mampu membandingkan tiga pendekatan utama, yaitu LLM murni, RAG berbasis vektor, dan GraphRAG berbobot penilaian pengguna, menggunakan sampel pertanyaan yang sama. Evaluasi juga harus memungkinkan perbandingan pengaruh pembobotan \emph{accepted answer} tanpa graf, penggunaan mekanisme pengambilan konteks berbasis graf, serta penambahan skor suara pengguna (\emph{vote score}). Konfigurasi eksperimen dijelaskan pada Subbab~\ref{sec:kondisi-eksperimen}.
-\end{enumerate}
-
-\subsection{Kebutuhan Nonfungsional}
-\label{subsec:kebutuhan-nonfungsional}
-
-Kebutuhan nonfungsional menetapkan syarat mutu hasil dan keabsahan evaluasi. Tabel~\ref{tab:kebutuhan-nonfungsional} merangkum keenam kebutuhan beserta kriteria keberhasilannya. Kriteria tersebut adalah ambang yang dinilai pada bab evaluasi, sehingga hasilnya dapat memenuhi maupun tidak memenuhi kriteria.
-
-\input{tables/bab3_kebutuhan_nonfungsional.tex}
-
+Penelitian ini mengusulkan pemanfaatan penilaian pengguna yang tersedia pada platform, yaitu penanda jawaban yang diterima (\emph{accepted answer}) dan skor suara (\emph{vote score}), sebagai indikator keandalan jawaban. Bobot yang diturunkan dari kedua indikator tersebut diintegrasikan ke dalam pengambilan dan pemeringkatan konteks GraphRAG dengan mempertimbangkan keterkaitan antarpertanyaan dan kemiripan semantik untuk mengurangi risiko halusinasi faktual pada LLM.
 %============================================================
 \section{Perancangan Mekanisme Pembobotan Graf Pengetahuan}
 \label{sec:perancangan-mekanisme}
 %============================================================
 
-Bagian ini menjelaskan perancangan mekanisme pembobotan graf pengetahuan berbasis penilaian pengguna untuk memenuhi kebutuhan pada Subbab~\ref{sec:analisis-kebutuhan}. Kebutuhan fungsional F1--F4 dipenuhi oleh mekanisme ini, sedangkan F5 dan sebagian kebutuhan nonfungsional dipenuhi melalui rancangan kondisi eksperimen dan evaluasi. Uraian dimulai dari gambaran umum arsitektur solusi, kemudian dirinci menjadi struktur graf pengetahuan, proses konstruksi graf, bobot keandalan berbasis penilaian pengguna, mekanisme pengambilan dan pemeringkatan konteks, serta pemilihan dan penyusunan konteks. Pengembangan difokuskan pada sumber bobot dan pemanfaatan bobot dalam pengambilan konteks GraphRAG, tanpa mengubah arsitektur dasar GraphRAG yang digunakan. Kondisi eksperimen dan evaluasi dibahas pada Subbab~\ref{sec:kondisi-eksperimen} dan Subbab~\ref{sec:rancangan-evaluasi}.
+Perancangan mencakup konstruksi graf pengetahuan dari Stack Overflow Recommendations Dataset (SORD), pembentukan bobot keandalan berdasarkan penanda jawaban yang diterima dan skor suara, serta integrasi bobot dalam pengambilan dan pemeringkatan konteks. Kandidat terpilih disusun sebagai konteks bagi model generatif.
 
 \subsection{Gambaran Umum Arsitektur Solusi}
 \label{subsec:gambaran-umum-arsitektur}
 
-Mekanisme yang diusulkan digambarkan pada Gambar~\ref{fig:arsitektur-framework} dan terdiri atas dua bagian, yaitu konstruksi \emph{knowledge graph} berbobot dan mekanisme pengambilan konteks berbobot. Arsitektur GraphRAG yang digunakan tidak diubah. 
+Gambar~\ref{fig:arsitektur-framework} memperlihatkan dua bagian metode yang diusulkan, yaitu konstruksi graf pengetahuan berbobot dan pengambilan konteks berbobot. 
 
 \begin{enumerate}
-    \item Konstruksi \emph{Knowledge Graph} Berbobot.
-    Bagian ini dijalankan satu kali sebelum eksperimen dijalankan. Dataset SORD \autocite{Fatima2026} yang berisi pertanyaan, jawaban, dan tag diubah menjadi graf dengan simpul \emph{Question}, \emph{Answer}, dan \emph{Tag}. Skor suara pengguna (\emph{vote score}) dan status \emph{accepted answer} disimpan sebagai atribut, dan status \emph{accepted answer} juga menjadi tipe sisi tersendiri. Bobot jawaban diturunkan dari kedua penilaian tersebut. Pertanyaan dan jawaban juga diubah menjadi vektor dan disimpan dalam dua indeks FAISS, yaitu indeks pertanyaan dan indeks jawaban. Konstruksi dilakukan melalui lima tahap, yaitu validasi dan deduplikasi data, pembangunan simpul dan relasi, pengayaan tautan antar-\emph{thread} dari data \texttt{PostLinks}, pengindeksan vektor, dan densifikasi dengan relasi antarpertanyaan berdasarkan kemiripan tag dan kemiripan \emph{embedding}. Rinciannya dijelaskan pada Subbab~\ref{subsec:struktur-kg}, Subbab~\ref{subsec:konstruksi-kg}, dan Subbab~\ref{subsec:bobot-keandalan}.
+    \item Konstruksi graf pengetahuan berbobot.
+    Bagian ini dilakukan satu kali sebelum eksperimen. Himpunan data SORD \autocite{Fatima2026} diubah menjadi graf dengan simpul \emph{Question}, \emph{Answer}, dan \emph{Tag}. Penanda jawaban yang diterima dan skor suara disimpan sebagai atribut simpul jawaban. Penanda jawaban yang diterima juga digunakan untuk membedakan tipe sisi antara pertanyaan dan jawaban. Pertanyaan dan jawaban direpresentasikan sebagai vektor dalam dua indeks vektor menggunakan Facebook AI Similarity Search (FAISS). Rincian konstruksi dan pembobotan dijelaskan pada Subbab~\ref{subsec:struktur-kg}, Subbab~\ref{subsec:konstruksi-kg}, dan Subbab~\ref{subsec:bobot-keandalan}.
 
     \item Mekanisme pengambilan konteks berbobot.
-    Saat pengguna mengajukan pertanyaan, sistem menjalankan tiga fase \emph{retrieval-augmented generation}.
+    Pemrosesan kueri mengikuti tiga fase \emph{retrieval-augmented generation}.
     \begin{enumerate}[topsep=6pt]
-        \item \emph{Retrieval}. Pengambilan konteks berbobot terdiri atas tiga tahap, lalu pemeringkatan. Pertama, \emph{entity anchoring}, yaitu mencari jawaban berdasarkan kemiripan semantik dan memetakan pertanyaan induknya sebagai \emph{seed nodes}. Kedua, penelusuran graf berbobot hingga dua \emph{hop} untuk mengumpulkan kandidat jawaban beserta bobot jalurnya. Ketiga, \emph{semantic expansion}, yaitu memperluas kandidat melalui pencarian vektor. Hasil ketiga tahap digabungkan, diperingkat berdasarkan relevansi dan bobot jalur, dan lima konteks teratas dipilih (Subbab~\ref{subsec:pengambilan-konteks} dan Subbab~\ref{subsec:penyaringan-konteks}).
+        \item \emph{Retrieval}. Kandidat diperoleh melalui \emph{entity anchoring}, penelusuran graf hingga dua \emph{hop}, dan \emph{semantic expansion}, kemudian diperingkat berdasarkan kemiripan semantik dan bobot jalur. Lima kandidat teratas dipilih sebagai konteks (Subbab~\ref{subsec:pengambilan-konteks} dan Subbab~\ref{subsec:penyaringan-konteks}).
         \item \emph{Augmentation}. Konteks terpilih disusun bersama pertanyaan menjadi \emph{prompt} dengan instruksi \emph{grounding} dan kewajiban kutipan.
         \item \emph{Generation}. LLM menghasilkan jawaban dari \emph{prompt} tersebut.
     \end{enumerate}
-    
-    \par\vspace{16pt}
+
     Pembagian tiga tahap pada fase \emph{retrieval} mengikuti alur umum GraphRAG yang dijelaskan oleh \textcite{Kamalipour2026}, yaitu pemetaan kueri ke simpul awal, penelusuran graf multi-\emph{hop}, dan penggabungan hasilnya dengan pencarian vektor.
 \end{enumerate}
 
@@ -183,20 +101,19 @@ Mekanisme yang diusulkan digambarkan pada Gambar~\ref{fig:arsitektur-framework} 
 \label{fig:arsitektur-framework}
 \end{figure}
 
-Kondisi yang dibandingkan untuk mengevaluasi mekanisme ini dirancang pada Subbab~\ref{sec:kondisi-eksperimen}, dan protokol evaluasinya pada Subbab~\ref{sec:rancangan-evaluasi}. Seluruh kondisi yang menggunakan konteks menerima instruksi generasi yang sama (Subbab~\ref{subsec:pengendalian-variabel}).
 %------------------------------------------------------------
 \subsection{Perancangan Struktur Graf Pengetahuan}
 \label{subsec:struktur-kg}
 
-Graf pengetahuan berbobot merupakan komponen utama mekanisme yang diusulkan. Sumber datanya adalah SORD \autocite{Fatima2026}, yaitu dataset yang dikurasi dari Stack Overflow dan mencakup pertanyaan, jawaban, dan tag beserta metadata penilaian pengguna. Perancangan struktur menetapkan tipe simpul, atribut, dan tipe sisi sebagai acuan konstruksi graf pada Subbab~\ref{subsec:konstruksi-kg}. Bobot keandalan yang melekat pada graf dibahas pada Subbab~\ref{subsec:bobot-keandalan}.
+Graf pengetahuan berbobot merupakan komponen utama mekanisme yang diusulkan. Sumber datanya adalah SORD \autocite{Fatima2026}, yaitu himpunan data yang dikurasi dari Stack Overflow dan mencakup pertanyaan, jawaban, dan tag beserta metadata penilaian pengguna. Perancangan struktur menetapkan tipe simpul, atribut, dan tipe sisi sebagai acuan konstruksi graf pada Subbab~\ref{subsec:konstruksi-kg}. Bobot keandalan yang melekat pada graf dibahas pada Subbab~\ref{subsec:bobot-keandalan}.
 
 Simpul dan relasi dasar dibangun dari metadata struktural Stack Overflow, sehingga tidak memerlukan ekstraksi entitas dari teks bebas. Relasi tambahan antarpertanyaan diturunkan pada tahap densifikasi dari kesamaan tag dan kemiripan \emph{embedding}.
 
 \subsubsection{Tipe Simpul dan Atribut.}
-KG menggunakan tiga tipe simpul berikut, dengan atribut yang diambil langsung dari metadata SORD.
+Graf pengetahuan menggunakan tiga tipe simpul berikut, dengan atribut yang diambil langsung dari metadata SORD.
 \begin{enumerate}[(a)]
     \item \texttt{Question}, yaitu pertanyaan pada Stack Overflow, dengan atribut \texttt{id}, \texttt{title}, \texttt{body}, \texttt{score}, \texttt{viewCount}, \texttt{creationDate}, dan \texttt{domainTag}. Atribut \texttt{domainTag} adalah tag pertama pertanyaan.
-    \item \texttt{Answer}, yaitu jawaban terhadap suatu pertanyaan, dengan atribut \texttt{id}, \texttt{body}, \texttt{score}, dan \texttt{isAccepted}. Isi \texttt{body} menjadi teks konteks yang diberikan kepada LLM. Skor kepercayaan jawaban dihitung dari \texttt{score} saat kueri diproses (Persamaan~\eqref{eq:trust-answer}).
+    \item \texttt{Answer}, yaitu jawaban terhadap suatu pertanyaan, dengan atribut \texttt{id}, \texttt{body}, \texttt{score}, dan \texttt{isAccepted}. Isi \texttt{body} menjadi teks konteks yang diberikan kepada LLM. Skor suara ternormalisasi dihitung dari \texttt{score} saat kueri diproses (Persamaan~\eqref{eq:trust-answer}).
     \item \texttt{Tag}, yaitu label teknologi, bahasa pemrograman, atau \emph{library}, dengan atribut \texttt{name} dan \texttt{questionCount}.
 \end{enumerate}
 
@@ -211,7 +128,7 @@ Hubungan antarsimpul direpresentasikan melalui sisi berarah. Enam tipe sisi diba
 
 \begin{xltabular}{\textwidth}{|>{\ttfamily\raggedright\arraybackslash}p{3.5cm}|>{\centering\arraybackslash}p{1.2cm}|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|}
 
-\caption{Tipe sisi dan makna relasi pada \emph{knowledge graph}.}
+\caption{Tipe sisi dan makna relasi pada graf pengetahuan.}
 \label{tab:bobot-kepercayaan}\\
 \hline
 \textnormal{\textbf{Tipe Sisi}} & \textbf{Arah} & \textbf{Makna Semantik} & \textbf{Sumber Relasi} \\
@@ -231,7 +148,7 @@ Hubungan antarsimpul direpresentasikan melalui sisi berarah. Enam tipe sisi diba
 
 \multicolumn{4}{|l|}{\textit{Sisi struktural (metadata SORD)}} \\
 \hline
-HAS\_ACCEPTED\_ANSWER & Q $\rightarrow$ A & Jawaban yang diterima sebagai solusi oleh penanya & Status penerimaan jawaban \\
+HAS\_ACCEPTED\_ANSWER & Q $\rightarrow$ A & Jawaban yang diterima sebagai solusi oleh penanya & Penanda jawaban yang diterima \\
 \hline
 HAS\_ANSWER & Q $\rightarrow$ A & Jawaban lain pada \emph{thread} yang sama & Identitas pertanyaan induk \\
 \hline
@@ -255,23 +172,23 @@ EMBED\_SIM & Q $\rightarrow$ Q & Kemiripan semantik judul dan isi pertanyaan & K
 \par
 \endgroup
 
-Sisi \texttt{TAGGED\_WITH} tidak dilalui dalam penelusuran. Pengaruh tag terhadap pengambilan konteks bersifat tidak langsung melalui sisi \texttt{TAG\_COOCCUR}. Sisi \texttt{TAG\_COOCCUR} berbeda dari \texttt{TAGGED\_WITH}: sisi \texttt{TAGGED\_WITH} menghubungkan pertanyaan dengan simpul \texttt{Tag}, berasal langsung dari SORD, dan menjadi dasar pembentukan \texttt{TAG\_COOCCUR}.
+Sisi \texttt{TAGGED\_WITH} tidak dilalui secara langsung dalam penelusuran graf, tetapi digunakan sebagai dasar pembentukan sisi \texttt{TAG\_COOCCUR}.
 
 %------------------------------------------------------------
 \subsection{Perancangan Proses Konstruksi Graf Pengetahuan}
 \label{subsec:konstruksi-kg}
 
-Proses konstruksi merealisasikan struktur graf pada Subbab~\ref{subsec:struktur-kg} melalui lima tahap. Proses ini dilakukan sebelum pengambilan konteks. Pembentukan relasi dan penetapan bobot dibedakan yaitu struktur relasi dibangun pada tahap konstruksi, sedangkan ketentuan bobot dijelaskan pada Subbab~\ref{subsec:bobot-keandalan}.
+Proses konstruksi merealisasikan struktur graf pada Subbab~\ref{subsec:struktur-kg} melalui lima tahap. Proses ini dilakukan sebelum pengambilan konteks. Pembentukan relasi dan penetapan bobot dibedakan, yaitu struktur relasi dibangun pada tahap konstruksi, sedangkan ketentuan bobot dijelaskan pada Subbab~\ref{subsec:bobot-keandalan}.
 
 \begin{figure}[!htbp]
 \centering
 \includegraphics[width=\textwidth]{images/bab3_flowchart_konstruksi_kg}
-\caption{\emph{Flowchart} konstruksi \emph{knowledge graph} berbobot dari dataset SORD.}
+\caption{Diagram konstruksi graf pengetahuan berbobot dari himpunan data SORD.}
 \label{fig:flowchart-konstruksi-kg}
 \end{figure}
-Gambar~\ref{fig:flowchart-konstruksi-kg} menunjukkan lima tahap pembangunan KG berbobot. Setelah graf struktural terbentuk, pembentukan tautan antarpertanyaan (tahap~3) dan pengindeksan vektor (tahap~4) dapat dikerjakan terpisah. Meski demikian, penetapan bobot relasi \emph{Linked} memerlukan \emph{embedding} kedua pertanyaan, sedangkan densifikasi berbasis kemiripan semantik (tahap~5) membutuhkan indeks vektor dari tahap~4.
+Gambar~\ref{fig:flowchart-konstruksi-kg} menunjukkan lima tahap pembangunan graf pengetahuan berbobot. Setelah graf struktural terbentuk, pembentukan tautan antarpertanyaan (tahap~3) dan pengindeksan vektor (tahap~4) dapat dikerjakan terpisah. Meski demikian, penetapan bobot relasi \emph{Linked} memerlukan \emph{embedding} kedua pertanyaan, sedangkan densifikasi berbasis kemiripan semantik (tahap~5) membutuhkan indeks vektor dari tahap~4.
 \begin{enumerate}
-    \item Validasi dan konsolidasi data. File mentah SORD divalidasi terhadap jumlah baris dan ukuran yang dilaporkan oleh \textcite{Fatima2026}. Sumber data \emph{Contain} dan \emph{LikeMinusContain} digabungkan dan dideduplikasi berdasarkan identitas \emph{post}.
+    \item Validasi dan konsolidasi data. Berkas mentah SORD divalidasi terhadap jumlah baris dan ukuran yang dilaporkan oleh \textcite{Fatima2026}. Sumber data \emph{Contain} dan \emph{LikeMinusContain} digabungkan dan dideduplikasi berdasarkan identitas \emph{post}.
     \item Pembangunan graf struktural. Simpul \texttt{Question}, \texttt{Answer}, dan \texttt{Tag} serta sisi \texttt{HAS\_ACCEPTED\_ANSWER}, \texttt{HAS\_ANSWER}, dan \texttt{TAGGED\_WITH} dibangun dari metadata SORD.
     \item Pengayaan tautan antar-\emph{thread}. Data \texttt{PostLinks} dari Stack Exchange Data dicocokkan dengan pertanyaan dalam SORD untuk membentuk sisi \texttt{IS\_RELATED\_TO} bertipe \emph{Linked} dan \emph{Duplicate}. Tahap ini hanya menambahkan sisi.
     \item Pengindeksan vektor. Dua indeks FAISS dibangun, yaitu indeks pertanyaan dari gabungan judul dan 1.000 karakter pertama isi pertanyaan, serta indeks jawaban dari gabungan judul pertanyaan induk dan isi jawaban. Vektor dinormalisasi agar kemiripan kosinus setara dengan hasil kali dalam. Pengindeksan tidak mengubah isi graf.
@@ -286,18 +203,14 @@ Pembobotan graf pengetahuan dirancang dengan membedakan dua jenis bobot, yaitu b
 
 \subsubsection{Sumber dan Makna Bobot.}
 
-Penilaian pengguna diperoleh dari metadata Stack Overflow yang tersedia dalam dataset SORD \autocite{Fatima2026}. Penilaian tersebut direpresentasikan melalui dua atribut pada simpul \texttt{Answer}, yaitu:
+Penilaian pengguna diperoleh dari metadata Stack Overflow yang tersedia dalam himpunan data SORD \autocite{Fatima2026}. Penilaian tersebut direpresentasikan melalui dua atribut pada simpul \texttt{Answer}, yaitu:
 
 \begin{itemize}
     \item \texttt{score}, yaitu skor suara bersih (\emph{net vote score}) yang merupakan selisih antara jumlah suara positif (\emph{upvote}) dan suara negatif (\emph{downvote}). Skor ini merepresentasikan penilaian kolektif pengguna terhadap kualitas dan kegunaan jawaban.
-    \item \texttt{isAccepted}, yaitu penanda yang menunjukkan apakah suatu jawaban telah diterima oleh penanya sebagai solusi atas permasalahan yang diajukan (\emph{accepted answer}).
+    \item \texttt{isAccepted}, yaitu penanda jawaban yang diterima (\emph{accepted answer}) yang menunjukkan apakah suatu jawaban telah diterima oleh penanya sebagai solusi atas permasalahan yang diajukan.
 \end{itemize}
 
-Kedua atribut tersebut merepresentasikan bentuk penilaian yang berbeda, yaitu penilaian kolektif pengguna melalui pemungutan suara dan penerimaan solusi oleh penanya. Keduanya digunakan sebagai indikator keandalan jawaban.
-
 Dalam penelitian ini, keandalan jawaban dioperasionalkan berdasarkan penilaian pengguna dan digunakan sebagai salah satu dasar pemberian prioritas terhadap kandidat konteks. Penilaian tersebut tidak menjamin kebenaran faktual suatu jawaban maupun kesesuaiannya dengan kueri yang sedang diproses. Oleh karena itu, relevansi kandidat terhadap kueri tetap diperhitungkan secara terpisah melalui kemiripan semantik.
-
-Berbeda dengan bobot keandalan jawaban, bobot sisi antarpertanyaan tidak ditentukan secara langsung dari atribut penilaian pengguna pada simpul \texttt{Answer}, melainkan berdasarkan karakteristik relasi yang menghubungkan dua pertanyaan. Bobot ini digunakan untuk mengatur prioritas jalur penelusuran graf.
 
 \subsubsection{Normalisasi Skor Suara Jawaban.}
 
@@ -323,28 +236,20 @@ dengan fungsi normalisasi logaritmik:
 
 Keterangan:
 \begin{itemize}
-    \item $\mathrm{score}_a$ adalah skor suara bersih jawaban $a$ pada dataset SORD.
+    \item $\mathrm{score}_a$ adalah skor suara bersih jawaban $a$ pada himpunan data SORD.
     \item $P_{99}^{A}$ adalah persentil ke-99 dari distribusi skor suara seluruh simpul \texttt{Answer}, termasuk jawaban dengan skor negatif.
     \item $\mathrm{normlog}(\cdot)$ adalah fungsi normalisasi logaritmik yang memetakan skor suara ke dalam rentang $[0,1]$. Skor negatif diperlakukan sebagai nol, sedangkan skor yang melebihi $P_{99}$ dibatasi menjadi satu setelah normalisasi.
     \item $s_A(a)$ adalah skor suara ternormalisasi untuk jawaban $a$.
 \end{itemize}
 
-Melalui normalisasi tersebut, variasi skor suara tetap dapat memengaruhi pembobotan tanpa didominasi oleh jawaban dengan skor suara sangat tinggi. Skor $s_A$ hanya merepresentasikan penilaian pengguna melalui pemungutan suara, sedangkan status \emph{accepted answer} diperhitungkan secara terpisah dalam pembentukan bobot keandalan jawaban.
-
 \subsubsection{Bobot Keandalan Jawaban.}
 
-Bobot keandalan jawaban $w_{\mathrm{ans}}(a)$ dirancang menggunakan dua skema pembobotan untuk mengevaluasi pengaruh masing-masing indikator penilaian pengguna terhadap mekanisme pengambilan konteks, yaitu:
-
-\begin{enumerate}
-    \item \emph{Accepted}, yaitu pembobotan berdasarkan status \emph{accepted answer}.
-    \item \emph{Accepted+Vote}, yaitu pembobotan berdasarkan kombinasi status \emph{accepted answer} dan skor suara ternormalisasi.
-\end{enumerate}
-
-Kedua skema pembobotan tersebut dirumuskan sebagai berikut.
+Bobot keandalan jawaban $w_{\mathrm{ans}}(a)$ dirancang menggunakan dua skema pembobotan berbasis penilaian pengguna, yaitu \emph{Accepted} dan \emph{Accepted+Vote}. Sebagai pembanding, bobot jawaban ditetapkan seragam sebesar satu pada konfigurasi tanpa pembobotan berbasis penilaian pengguna sehingga bobot jalur (yang dirumuskan pada Subbab~\ref{subsec:pengambilan-konteks}) hanya ditentukan oleh faktor bobot antarpertanyaan. Ketiga ketentuan tersebut dirumuskan sebagai berikut.
 
 \begin{equation}
 w_{\mathrm{ans}}(a) =
 \begin{cases}
+1, & \text{Tanpa pembobotan penilaian pengguna},\\[4pt]
 \mathbf{1}[\mathrm{acc}_a], & \text{Skema \emph{Accepted}},\\[4pt]
 w_{\mathrm{acc}}\,\mathbf{1}[\mathrm{acc}_a] + w_{\mathrm{vote}}\,s_A(a), & \text{Skema \emph{Accepted+Vote}}.
 \end{cases}
@@ -354,9 +259,9 @@ w_{\mathrm{acc}}\,\mathbf{1}[\mathrm{acc}_a] + w_{\mathrm{vote}}\,s_A(a), & \tex
 
 Keterangan:
 \begin{itemize}
-    \item $\mathbf{1}[\mathrm{acc}_a]$ adalah fungsi indikator yang bernilai 1 apabila jawaban $a$ berstatus \emph{accepted answer} dan 0 apabila tidak.
+    \item $\mathbf{1}[\mathrm{acc}_a]$ adalah fungsi indikator yang bernilai 1 apabila jawaban $a$ diterima oleh penanya dan 0 apabila tidak.
     \item $s_A(a)$ adalah skor suara ternormalisasi untuk jawaban $a$ yang diperoleh melalui Persamaan~\eqref{eq:trust-answer}.
-    \item $w_{\mathrm{acc}}$ adalah koefisien pembobotan status \emph{accepted answer}.
+    \item $w_{\mathrm{acc}}$ adalah koefisien pembobotan berdasarkan penanda jawaban yang diterima.
     \item $w_{\mathrm{vote}}$ adalah koefisien pembobotan skor suara ternormalisasi.
 \end{itemize}
 
@@ -369,14 +274,13 @@ w_{\mathrm{acc}} \geq 0,\quad w_{\mathrm{vote}} \geq 0,\quad w_{\mathrm{acc}} + 
 
 Dengan ketentuan tersebut, bobot keandalan jawaban $w_{\mathrm{ans}}(a)$ berada dalam rentang $[0,1]$.
 
-
 Pada skema \emph{Accepted}, jawaban yang diterima oleh penanya memperoleh bobot satu, sedangkan jawaban lainnya memperoleh bobot nol. Pada skema \emph{Accepted+Vote}, bobot jawaban ditentukan berdasarkan kontribusi kedua indikator sehingga skor suara dapat membedakan tingkat prioritas antarjawaban, termasuk jawaban yang memiliki status penerimaan yang sama. Penerapan kedua skema pada konfigurasi eksperimen dijelaskan pada Subbab~\ref{sec:kondisi-eksperimen}.
 
-Bobot keandalan jawaban dihitung saat kueri diproses. Status \emph{accepted answer} ditentukan dari tipe sisi antara pertanyaan dan jawaban, yaitu \texttt{HAS\_ACCEPTED\_ANSWER}, sedangkan skor suara diperoleh dari atribut simpul \texttt{Answer}. Perhitungan tersebut tidak menggunakan nilai bobot yang tersimpan pada sisi pertanyaan--jawaban.
+Bobot keandalan jawaban dihitung saat kueri diproses. Penanda jawaban yang diterima ditentukan dari tipe sisi antara pertanyaan dan jawaban, yaitu \texttt{HAS\_ACCEPTED\_ANSWER}, sedangkan skor suara diperoleh dari atribut simpul \texttt{Answer}. Perhitungan tersebut tidak menggunakan nilai bobot yang tersimpan pada sisi pertanyaan--jawaban.
 
 Sisi \texttt{HAS\_ACCEPTED\_ANSWER} memiliki bobot tetap $1{,}0$, sedangkan sisi \texttt{HAS\_ANSWER} menyimpan hasil normalisasi \emph{min-max} skor jawaban dalam satu \emph{thread}. Kedua bobot sisi tersebut tidak digunakan dalam perhitungan bobot keandalan jawaban.
 
-Skor suara ternormalisasi $s_A$ dan bobot keandalan jawaban $w_{\mathrm{ans}}$ dihitung saat kueri diproses tanpa memperbarui atribut maupun bobot yang tersimpan pada graf. Kedua skema pembobotan dapat diterapkan pada graf pengetahuan yang sama tanpa memerlukan konstruksi ulang graf.
+Perhitungan bobot dilakukan tanpa memperbarui atribut atau sisi graf sehingga kedua skema dapat diterapkan tanpa konstruksi ulang.
 
 \subsubsection{Bobot Sisi Antarpertanyaan.}
 
@@ -434,9 +338,7 @@ Pada tingkat jawaban, pertanyaan \texttt{Q\#1234} memiliki jawaban yang diterima
 
 Pada skema \emph{Accepted}, jawaban \texttt{A\#9823} dan \texttt{A\#9412} memperoleh bobot keandalan sebesar $1{,}0$, sedangkan jawaban \texttt{A\#9901} memperoleh bobot nol.
 
-Pada skema \emph{Accepted+Vote}, bobot keandalan setiap jawaban dihitung berdasarkan kombinasi status \emph{accepted answer} dan skor suara ternormalisasi sesuai dengan Persamaan~\eqref{eq:w-ans}. Jawaban yang memiliki status penerimaan yang sama dapat memperoleh bobot berbeda apabila skor suara ternormalisasinya berbeda.
-
-Ilustrasi tersebut menunjukkan bahwa pembobotan pada graf pengetahuan membedakan dua aspek, yaitu keterkaitan antarpertanyaan dan keandalan jawaban berdasarkan penilaian pengguna. Kedua aspek tersebut diintegrasikan dalam mekanisme pengambilan dan pemeringkatan konteks tanpa mengubah struktur graf pengetahuan.
+Pada skema \emph{Accepted+Vote}, bobot keandalan setiap jawaban dihitung berdasarkan kombinasi penanda jawaban yang diterima dan skor suara ternormalisasi sesuai dengan Persamaan~\eqref{eq:w-ans}. Jawaban yang memiliki status penerimaan yang sama dapat memperoleh bobot berbeda apabila skor suara ternormalisasinya berbeda.
 
 %------------------------------------------------------------
 \subsection{Mekanisme Pengambilan dan Pemeringkatan Konteks}
@@ -446,51 +348,49 @@ Mekanisme pengambilan konteks dirancang dengan menggabungkan pencarian berbasis 
 
 Dalam penelitian ini, pengambilan konteks dilakukan melalui tiga tahap berurutan, yaitu \emph{entity anchoring}, \emph{graph traversal}, dan \emph{semantic expansion}. Kandidat jawaban yang diperoleh dari ketiga tahap tersebut digabungkan ke dalam satu kumpulan kandidat (\emph{candidate pool}), kemudian diperingkat berdasarkan kombinasi bobot jalur dan kemiripan semantik. Kandidat dengan skor tertinggi selanjutnya dipilih dan disusun menjadi konteks bagi LLM sebagaimana dijelaskan pada Subbab~\ref{subsec:penyaringan-konteks}.
 
-Mekanisme pengambilan konteks diterapkan pada GraphRAG berbobot dengan dua skema pembobotan keandalan jawaban, yaitu \emph{Accepted} dan \emph{Accepted+Vote}, sebagaimana dirumuskan pada Persamaan~\eqref{eq:w-ans}. Kedua skema menggunakan mekanisme pengambilan dan pemeringkatan konteks yang sama, tetapi berbeda dalam perhitungan bobot keandalan jawaban.
-
 \subsubsection{Indeks Vektor Pendukung Pengambilan Konteks.}
 
 Mekanisme pengambilan konteks menggunakan dua indeks vektor, yaitu indeks pertanyaan dan indeks jawaban. Kedua indeks memiliki fungsi yang berbeda dalam mendukung pencarian berbasis kemiripan semantik.
 
 \begin{enumerate}
     \item \textbf{Indeks pertanyaan.} Indeks ini menyimpan representasi vektor setiap pertanyaan yang dibentuk dari gabungan judul dan 1.000 karakter pertama isi pertanyaan menggunakan model \emph{all-MiniLM-L6-v2}. Mengingat jumlah pertanyaan mencapai 2,69 juta, digunakan \emph{IndexIVFFlat} untuk mendukung pencarian tetangga terdekat secara aproksimatif. Indeks pertanyaan digunakan pada proses densifikasi graf dan tahap \emph{semantic expansion}.
-    \item \textbf{Indeks jawaban.} Indeks ini menyimpan satu representasi vektor untuk setiap jawaban yang dibentuk dari gabungan judul pertanyaan induk dan isi jawaban. Indeks jawaban digunakan bersama oleh RAG berbasis vektor dan GraphRAG berbobot sebagai sumber pengambilan kandidat awal.
+    \item \textbf{Indeks jawaban.} Indeks ini menyimpan satu representasi vektor untuk setiap jawaban yang dibentuk dari gabungan judul pertanyaan induk dan isi jawaban. Indeks jawaban digunakan bersama oleh RAG berbasis vektor dan GraphRAG sebagai sumber pengambilan kandidat awal.
 \end{enumerate}
 
-Kedua indeks menyimpan representasi vektor beserta pemetaan identitas simpul, sedangkan teks, atribut, bobot sisi, dan relasi antarsimpul disimpan dalam \emph{graph database}. Pemisahan tersebut memungkinkan pencarian berdasarkan kemiripan semantik dilakukan melalui indeks vektor, sementara penelusuran hubungan antarinformasi dilakukan melalui graf pengetahuan.
+Kedua indeks menyimpan representasi vektor beserta pemetaan identitas simpul, sedangkan teks, atribut, bobot sisi, dan relasi antarsimpul disimpan dalam basis data graf. Pemisahan tersebut memungkinkan pencarian berdasarkan kemiripan semantik dilakukan melalui indeks vektor, sementara penelusuran hubungan antarinformasi dilakukan melalui graf pengetahuan.
 
 \subsubsection{Tahap 1: \emph{Entity Anchoring}.}
 
-Tahap \emph{entity anchoring} bertujuan memetakan kueri pengguna ke simpul pertanyaan yang digunakan sebagai titik awal penelusuran graf (\emph{seed nodes}). Pemetaan dilakukan melalui pencarian vektor pada tingkat jawaban menggunakan indeks yang sama dengan RAG berbasis vektor. Kedua pendekatan menggunakan sumber kandidat awal yang sama sebelum GraphRAG melakukan perluasan kandidat melalui penelusuran graf.
+Tahap \emph{entity anchoring} bertujuan memetakan kueri pengguna ke simpul pertanyaan yang digunakan sebagai titik awal penelusuran graf (simpul awal). Pemetaan dilakukan melalui pencarian vektor pada tingkat jawaban menggunakan indeks yang sama dengan RAG berbasis vektor. Kedua pendekatan menggunakan sumber kandidat awal yang sama sebelum GraphRAG melakukan perluasan kandidat melalui penelusuran graf.
 
 Tahapan \emph{entity anchoring} dilakukan sebagai berikut.
 
 \begin{enumerate}
     \item \textbf{Pencarian kandidat awal.} Judul dan isi pertanyaan pengguna diubah menjadi representasi vektor menggunakan model \emph{embedding} yang sama dengan model pembentuk indeks jawaban. Selanjutnya, sebanyak $K_B$ jawaban dengan kemiripan kosinus tertinggi diambil setelah mengecualikan jawaban dan pertanyaan yang termasuk dalam himpunan pengecualian. Kumpulan jawaban tersebut dinotasikan sebagai $\mathcal{A}_B$ dan dipertahankan sebagai kandidat awal.
     \item \textbf{Pemetaan jawaban ke pertanyaan induk.} Setiap jawaban dalam hasil pencarian dipetakan ke simpul pertanyaan induknya. Apabila beberapa jawaban berasal dari pertanyaan yang sama, skor kemiripan tertinggi di antara jawaban tersebut digunakan sebagai skor pertanyaan.
-    \item \textbf{Pemilihan simpul awal.} Sebanyak $N_{\mathrm{anchor}}$ simpul pertanyaan berbeda dengan skor kemiripan tertinggi dipilih sebagai \emph{seed nodes}. Apabila terdapat skor yang sama, pertanyaan dengan identitas lebih kecil didahulukan. Apabila jumlah pertanyaan berbeda yang ditemukan kurang dari $N_{\mathrm{anchor}}$, pemindaian diperluas hingga batas $K_{\mathrm{scan}}$ jawaban teratas.
+    \item \textbf{Pemilihan simpul awal.} Sebanyak $N_{\mathrm{anchor}}$ simpul pertanyaan berbeda dengan skor kemiripan tertinggi dipilih sebagai simpul awal. Apabila terdapat skor yang sama, pertanyaan dengan identitas lebih kecil didahulukan. Apabila jumlah pertanyaan berbeda yang ditemukan kurang dari $N_{\mathrm{anchor}}$, pemindaian diperluas hingga batas $K_{\mathrm{scan}}$ jawaban teratas.
 \end{enumerate}
 
-Tahap ini menghasilkan dua keluaran, yaitu kumpulan jawaban awal $\mathcal{A}_B$ sebagai kandidat konteks dan kumpulan \emph{seed nodes} sebagai titik awal penelusuran graf.
+Tahap ini menghasilkan dua keluaran, yaitu kumpulan jawaban awal $\mathcal{A}_B$ sebagai kandidat konteks dan kumpulan simpul awal sebagai titik awal penelusuran graf.
 
 \subsubsection{Tahap 2: \emph{Graph Traversal}.}
 
-Tahap \emph{graph traversal} bertujuan memperluas kandidat konteks dengan menelusuri hubungan antarsimpul dari \emph{seed nodes} yang diperoleh pada tahap sebelumnya. Penelusuran dilakukan dengan mempertimbangkan bobot sisi antarpertanyaan dan bobot keandalan jawaban. Pendekatan ini sejalan dengan mekanisme eksplorasi graf secara multi-\emph{hop} pada GraphRAG \autocite{Wang2026,Guo2025}.
+Tahap \emph{graph traversal} bertujuan memperluas kandidat konteks dengan menelusuri hubungan antarsimpul dari simpul awal yang diperoleh pada tahap sebelumnya. Penelusuran dilakukan dengan mempertimbangkan bobot sisi antarpertanyaan dan bobot keandalan jawaban. Pendekatan ini sejalan dengan mekanisme eksplorasi graf secara multi-\emph{hop} pada GraphRAG \autocite{Wang2026,Guo2025}.
 
 Penelusuran graf dilakukan hingga dua \emph{hop} melalui dua pola berikut.
 
 \begin{sloppypar}
 \begin{enumerate}
-    \item \textbf{Penelusuran satu \emph{hop} (pertanyaan--jawaban).} Sistem mengambil simpul \texttt{Answer} yang terhubung langsung dengan \emph{seed node} melalui sisi \texttt{HAS\_ACCEPTED\_ANSWER} atau \texttt{HAS\_ANSWER}. Karena tidak terdapat perpindahan antarpertanyaan, faktor bobot antarpertanyaan ditetapkan sebesar $w_{qq'}=1$.
-    \item \textbf{Penelusuran dua \emph{hop} (pertanyaan--pertanyaan--jawaban).} Sistem menelusuri hubungan dari \emph{seed node} $q$ menuju pertanyaan lain $q'$ melalui sisi \texttt{IS\_RELATED\_TO}, \texttt{TAG\_COOCCUR}, atau \texttt{EMBED\_SIM}, kemudian mengambil jawaban $a$ yang terhubung dengan pertanyaan $q'$. Faktor bobot antarpertanyaan $w_{qq'}$ ditentukan berdasarkan bobot sisi yang dilalui.
+    \item \textbf{Penelusuran satu \emph{hop} (pertanyaan--jawaban).} Sistem mengambil simpul \texttt{Answer} yang terhubung langsung dengan simpul awal melalui sisi \texttt{HAS\_ACCEPTED\_ANSWER} atau \texttt{HAS\_ANSWER}. Karena tidak terdapat perpindahan antarpertanyaan, faktor bobot antarpertanyaan ditetapkan sebesar $w_{qq'}=1$.
+    \item \textbf{Penelusuran dua \emph{hop} (pertanyaan--pertanyaan--jawaban).} Sistem menelusuri hubungan dari simpul awal $q$ menuju pertanyaan lain $q'$ melalui sisi \texttt{IS\_RELATED\_TO}, \texttt{TAG\_COOCCUR}, atau \texttt{EMBED\_SIM}, kemudian mengambil jawaban $a$ yang terhubung dengan pertanyaan $q'$. Faktor bobot antarpertanyaan $w_{qq'}$ ditentukan berdasarkan bobot sisi yang dilalui.
 \end{enumerate}
 \end{sloppypar}
 
 Setiap kandidat jawaban diberi bobot jalur berdasarkan hasil perkalian antara faktor bobot antarpertanyaan $w_{qq'}$ dan bobot keandalan jawaban $w_{\mathrm{ans}}(a)$ sebagaimana dirumuskan pada Persamaan~\eqref{eq:w-path}. Apabila suatu jawaban ditemukan melalui lebih dari satu jalur, jalur dengan bobot tertinggi dipertahankan.
 
-Seluruh kandidat jawaban hasil penelusuran satu \emph{hop} dipertahankan, sedangkan hasil penelusuran dua \emph{hop} dibatasi hingga $N_{\mathrm{trav}}$ jalur dengan bobot tertinggi secara keseluruhan dari seluruh \emph{seed nodes}. Apabila terdapat bobot jalur yang sama, kandidat dengan identitas jawaban lebih kecil didahulukan.
+Seluruh kandidat jawaban hasil penelusuran satu \emph{hop} dipertahankan, sedangkan hasil penelusuran dua \emph{hop} dibatasi hingga $N_{\mathrm{trav}}$ jalur dengan bobot tertinggi secara keseluruhan dari seluruh simpul awal. Apabila terdapat bobot jalur yang sama, kandidat dengan identitas jawaban lebih kecil didahulukan.
 
-Pada skema \emph{Accepted}, jawaban yang tidak berstatus \emph{accepted answer} memiliki bobot keandalan nol sehingga bobot jalurnya juga bernilai nol. Apabila beberapa kandidat memiliki bobot jalur yang sama, pemilihan pada tahap penelusuran ditentukan berdasarkan identitas jawaban, bukan berdasarkan kemiripan semantik terhadap kueri.
+Pada skema \emph{Accepted}, jawaban yang tidak diterima oleh penanya memiliki bobot keandalan nol sehingga bobot jalurnya juga bernilai nol. Apabila beberapa kandidat memiliki bobot jalur yang sama, pemilihan pada tahap penelusuran ditentukan berdasarkan identitas jawaban, bukan berdasarkan kemiripan semantik terhadap kueri.
 
 \subsubsection{Tahap 3: \emph{Semantic Expansion}.}
 
@@ -499,14 +399,14 @@ Tahap \emph{semantic expansion} bertujuan memperluas cakupan pengambilan konteks
 Proses \emph{semantic expansion} dilakukan sebagai berikut.
 
 \begin{enumerate}
-    \item Memilih paling banyak $N_{\mathrm{exp}}$ pertanyaan asal yang berbeda menurut urutan kemunculannya pada daftar hasil penelusuran graf. Karena hasil satu \emph{hop} berada di awal daftar, pertanyaan asal pada praktiknya adalah \emph{seed nodes}.
+    \item Memilih paling banyak $N_{\mathrm{exp}}$ pertanyaan asal yang berbeda menurut urutan kemunculannya pada daftar hasil penelusuran graf. Karena hasil satu \emph{hop} berada di awal daftar, pertanyaan asal pada praktiknya adalah simpul awal.
     \item Mengubah judul setiap pertanyaan asal menjadi representasi vektor menggunakan model \emph{embedding} yang sama dengan model pembentuk indeks pertanyaan.
     \item Mencari pertanyaan tetangga pada indeks pertanyaan, diurutkan menurut kemiripan semantik. Jika kemiripan sama, identitas yang lebih kecil didahulukan.
-    \item Memilih paling banyak $n_{\mathrm{nb}}$ pertanyaan tetangga untuk setiap pertanyaan asal. Pertanyaan yang termasuk \emph{seed nodes}, pertanyaan evaluasi, pertanyaan yang telah dipilih sebelumnya, dan pertanyaan tanpa jawaban yang dapat digunakan dilewati.
+    \item Memilih paling banyak $n_{\mathrm{nb}}$ pertanyaan tetangga untuk setiap pertanyaan asal. Pertanyaan yang termasuk simpul awal, pertanyaan evaluasi, pertanyaan yang telah dipilih sebelumnya, dan pertanyaan tanpa jawaban yang dapat digunakan dilewati.
     \item Mengambil jawaban yang terhubung dengan setiap pertanyaan terpilih sebagai kandidat tambahan.
 \end{enumerate}
 
-Sebagian besar pertanyaan dalam dataset SORD tidak memiliki jawaban. Pencarian tetangga dibatasi pada pertanyaan yang memiliki sedikitnya satu jawaban. Penyaringan dilakukan sebelum penetapan jumlah tetangga agar kapasitas ekspansi tidak digunakan untuk pertanyaan yang tidak menghasilkan kandidat jawaban.
+Sebagian besar pertanyaan dalam himpunan data SORD tidak memiliki jawaban. Pencarian tetangga dibatasi pada pertanyaan yang memiliki sedikitnya satu jawaban. Penyaringan dilakukan sebelum penetapan jumlah tetangga agar kapasitas ekspansi tidak digunakan untuk pertanyaan yang tidak menghasilkan kandidat jawaban.
 
 Judul pertanyaan asal digunakan sebagai kueri ekspansi, bukan kueri pengguna secara langsung, sehingga kandidat tambahan memiliki keterkaitan semantik dengan titik awal penelusuran graf. Penggabungan pencarian berbasis graf dan vektor tersebut sejalan dengan pendekatan \emph{hybrid retrieval} \autocite{sarmah2024hybridrag, Zhou2026}.
 
@@ -517,8 +417,6 @@ w_{\mathrm{path}}(c) = w_{\mathrm{exp}} \cdot w_{\mathrm{ans}}(a) \leq w_{\mathr
 \label{eq:w-path-expansion}
 \eqcaption{Bobot jalur \emph{semantic expansion}}
 \end{equation}
-
-Kandidat hasil \emph{semantic expansion} tetap mempertimbangkan bobot keandalan jawaban, meskipun tidak diperoleh melalui penelusuran sisi graf secara langsung.
 
 \subsubsection{Fusi dan Pemeringkatan Kandidat.}
 
@@ -566,9 +464,9 @@ Keterangan:
     \item $\alpha$ adalah parameter pembobotan dalam rentang $[0,1]$ yang mengatur kontribusi bobot jalur terhadap skor akhir.
 \end{itemize}
 
-Parameter $\alpha$ digunakan untuk mengatur keseimbangan antara relevansi semantik dan bobot jalur. Apabila $\alpha=0$, pemeringkatan sepenuhnya ditentukan oleh kemiripan semantik. Sebaliknya, apabila $\alpha=1$, pemeringkatan sepenuhnya ditentukan oleh bobot jalur. Nilai di antara kedua batas tersebut memungkinkan kedua komponen berkontribusi terhadap pemeringkatan kandidat.
+Parameter $\alpha=0$ menghasilkan pemeringkatan berdasarkan kemiripan semantik, sedangkan $\alpha=1$ menghasilkan pemeringkatan berdasarkan bobot jalur.
 
-Pemilihan nilai $\alpha$ dilakukan menggunakan himpunan pengembangan (\emph{development set}) yang terpisah dari himpunan uji untuk menjaga integritas evaluasi. Dua nilai, yaitu $0{,}10$ dan $0{,}25$, dibandingkan pada konfigurasi C-Acc berdasarkan \emph{hallucination rate}, \emph{failure rate}, dan jumlah \texttt{ABSTAIN}. Nilai yang terpilih digunakan juga pada B-Acc dan C-Acc+Vote. Mekanisme pembentukan himpunan data dijelaskan pada Subbab~\ref{subsec:dataset-sampling}, sedangkan hasil pemilihannya dilaporkan pada Subbab~\ref{subsec:pemilihan-alpha}.
+Nilai $\alpha$ dipilih menggunakan himpunan pengembangan yang terpisah dari himpunan uji. Dua nilai, yaitu $0{,}10$ dan $0{,}25$, dibandingkan pada GraphRAG dengan skema \emph{Accepted} berdasarkan laju halusinasi, laju kegagalan, dan jumlah penolakan menjawab (\texttt{ABSTAIN}). Nilai terpilih digunakan secara konsisten pada RAG dengan pembobotan berdasarkan penanda jawaban yang diterima dan seluruh konfigurasi GraphRAG. Hasil pemilihan dilaporkan pada Subbab~\ref{subsec:pemilihan-alpha}.
 
 \subsubsection{Parameter Pengambilan dan Pemeringkatan Konteks.}
 
@@ -591,7 +489,7 @@ Parameter yang digunakan dalam mekanisme pengambilan dan pemeringkatan konteks d
 \endhead
 $K_B$ & Jumlah jawaban teratas hasil pencarian vektor yang dipertahankan sebagai kandidat awal. \\
 \hline
-$N_{\mathrm{anchor}}$ & Jumlah maksimum simpul pertanyaan yang dipilih sebagai titik awal penelusuran graf (\emph{seed nodes}). \\
+$N_{\mathrm{anchor}}$ & Jumlah maksimum simpul pertanyaan yang dipilih sebagai titik awal penelusuran graf (simpul awal). \\
 \hline
 $K_{\mathrm{scan}}$ & Batas pemindaian jawaban teratas apabila jumlah pertanyaan berbeda yang ditemukan kurang dari $N_{\mathrm{anchor}}$. \\
 \hline
@@ -605,7 +503,7 @@ $w_{\mathrm{exp}}$ & Faktor bobot antarpertanyaan untuk kandidat hasil \emph{sem
 \hline
 $\alpha$ & Koefisien yang mengatur kontribusi bobot jalur terhadap skor akhir kandidat. \\
 \hline
-$w_{\mathrm{acc}}$ & Koefisien pembobotan status \emph{accepted answer} dalam perhitungan bobot keandalan jawaban. \\
+$w_{\mathrm{acc}}$ & Koefisien pembobotan berdasarkan penanda jawaban yang diterima dalam perhitungan bobot keandalan jawaban. \\
 \hline
 $w_{\mathrm{vote}}$ & Koefisien pembobotan skor suara ternormalisasi dalam perhitungan bobot keandalan jawaban. \\
 \hline
@@ -623,11 +521,12 @@ $k$ & Jumlah kandidat teratas yang dipilih dan disusun menjadi konteks bagi LLM.
 \label{fig:bab3_hybrid_retrieval}
 \end{figure}
 
-Gambar~\ref{fig:bab3_hybrid_retrieval} mengilustrasikan mekanisme pengambilan dan pemeringkatan konteks pada skema \emph{Accepted} (C-Acc) dengan parameter $\alpha=0{,}25$. Mekanisme tersebut diterapkan melalui tahapan berikut.
+Gambar~\ref{fig:bab3_hybrid_retrieval} mengilustrasikan pengambilan dan pemeringkatan konteks pada skema \emph{Accepted} dengan $\alpha=0{,}25$.
 
 \begin{enumerate}
-    \item \textbf{\emph{Entity anchoring}.} Pencarian vektor pada indeks jawaban menemukan jawaban yang paling mirip dengan kueri, yaitu \texttt{A\#9823}, \texttt{A\#9498}, dan \texttt{A\#9888}. Ketiga jawaban tersebut dipetakan ke pertanyaan induknya, yaitu \texttt{Q\#1234}, \texttt{Q\#2645}, dan \texttt{Q\#3081}, yang digunakan sebagai \emph{seed nodes}.    \item \textbf{\emph{Graph traversal}.} Dari simpul \texttt{Q\#1234}, sistem memperoleh jawaban \texttt{A\#9823} melalui sisi \texttt{HAS\_ACCEPTED\_ANSWER} dalam satu \emph{hop}. Karena jawaban tersebut berstatus \emph{accepted answer}, bobot jalurnya adalah $w_{\mathrm{path}}=1{,}0\times1{,}0=1{,}0$. Sistem juga menelusuri sisi \texttt{IS\_RELATED\_TO} dengan bobot $w_{qq'}=0{,}4$ menuju pertanyaan \texttt{Q\#2567}, kemudian memperoleh jawaban \texttt{A\#9412} dalam dua \emph{hop}. Karena jawaban tersebut juga berstatus \emph{accepted answer}, bobot jalurnya adalah $w_{\mathrm{path}}=0{,}4\times1{,}0=0{,}4$.
-    \item \textbf{\emph{Semantic expansion}.} Pencarian vektor menggunakan judul \emph{seed node} menemukan pertanyaan \texttt{Q\#4410} yang tidak terhubung dengan \emph{seed nodes} melalui sisi graf. Jawaban \texttt{A\#7302} yang berstatus \emph{accepted answer} memperoleh bobot jalur sebesar $w_{\mathrm{path}}=w_{\mathrm{exp}}\times1{,}0=0{,}4\times1{,}0=0{,}4$.
+    \item \textbf{\emph{Entity anchoring}.} Pencarian vektor pada indeks jawaban menemukan jawaban yang paling mirip dengan kueri, yaitu \texttt{A\#9823}, \texttt{A\#9498}, dan \texttt{A\#9888}. Ketiga jawaban tersebut dipetakan ke pertanyaan induknya, yaitu \texttt{Q\#1234}, \texttt{Q\#2645}, dan \texttt{Q\#3081}, yang digunakan sebagai simpul awal.
+    \item \textbf{\emph{Graph traversal}.} Dari simpul \texttt{Q\#1234}, sistem memperoleh jawaban \texttt{A\#9823} melalui sisi \texttt{HAS\_ACCEPTED\_ANSWER} dalam satu \emph{hop}. Karena jawaban tersebut diterima oleh penanya, bobot jalurnya adalah $w_{\mathrm{path}}=1{,}0\times1{,}0=1{,}0$. Sistem juga menelusuri sisi \texttt{IS\_RELATED\_TO} dengan bobot $w_{qq'}=0{,}4$ menuju pertanyaan \texttt{Q\#2567}, kemudian memperoleh jawaban \texttt{A\#9412} dalam dua \emph{hop}. Karena jawaban tersebut juga diterima oleh penanya, bobot jalurnya adalah $w_{\mathrm{path}}=0{,}4\times1{,}0=0{,}4$.
+    \item \textbf{\emph{Semantic expansion}.} Pencarian vektor menggunakan judul simpul awal menemukan pertanyaan \texttt{Q\#4410} yang tidak terhubung dengan simpul awal melalui sisi graf. Jawaban \texttt{A\#7302} yang diterima oleh penanya memperoleh bobot jalur sebesar $w_{\mathrm{path}}=w_{\mathrm{exp}}\times1{,}0=0{,}4\times1{,}0=0{,}4$.
     \item \textbf{Fusi dan pemeringkatan.} Kandidat dari ketiga sumber digabungkan ke dalam kumpulan kandidat. Jawaban \texttt{A\#9823} ditemukan sebagai kandidat awal dan melalui penelusuran satu \emph{hop}, sehingga hanya disimpan satu kali. Setiap kandidat kemudian diberi skor akhir menggunakan Persamaan~\eqref{eq:final-score}. Gambar menampilkan tiga kandidat sebagai contoh.
 \end{enumerate}
 
@@ -635,61 +534,61 @@ Berdasarkan nilai kemiripan semantik ternormalisasi pada Gambar~\ref{fig:bab3_hy
 
 Kandidat \texttt{A\#7302} dan \texttt{A\#9412} memiliki bobot jalur yang sama, yaitu $0{,}4$. Namun, \texttt{A\#7302} memperoleh peringkat lebih tinggi karena kemiripan semantik ternormalisasinya lebih tinggi, yaitu $0{,}80$ dibandingkan $0{,}70$. Ilustrasi ini menunjukkan bahwa pada bobot jalur yang sama, urutan kandidat ditentukan oleh relevansi semantik terhadap kueri.
 
-Pada skema \emph{Accepted+Vote}, mekanisme pengambilan dan pemeringkatan konteks tetap sama. Perbedaannya terletak pada perhitungan bobot keandalan jawaban $w_{\mathrm{ans}}$, yang mempertimbangkan status \emph{accepted answer} dan skor suara ternormalisasi $s_A$ sesuai dengan Persamaan~\eqref{eq:w-ans}. Perubahan bobot keandalan jawaban tersebut memengaruhi bobot jalur dan dapat menghasilkan urutan kandidat yang berbeda.
-
-Seluruh nilai kemiripan dan skor yang digunakan dalam ilustrasi tersebut merupakan contoh untuk menjelaskan mekanisme yang diusulkan, bukan hasil pengukuran eksperimen.
+Pada konfigurasi tanpa pembobotan berbasis penilaian pengguna dan skema \emph{Accepted+Vote}, mekanisme pengambilan dan pemeringkatan konteks tetap sama. Perbedaannya terletak pada perhitungan bobot keandalan jawaban $w_{\mathrm{ans}}$ sesuai dengan Persamaan~\eqref{eq:w-ans}. Perubahan bobot keandalan jawaban tersebut memengaruhi bobot jalur dan dapat menghasilkan urutan kandidat yang berbeda.
 
 %------------------------------------------------------------
 \subsection{Pemilihan dan Penyusunan Konteks}
 \label{subsec:penyaringan-konteks}
 
-Setelah seluruh kandidat memperoleh skor akhir, sistem melakukan pemilihan dan penyusunan konteks yang akan diberikan kepada LLM. Tahap ini bertujuan membentuk konteks berdasarkan kandidat dengan prioritas tertinggi sekaligus menjaga keterlacakan sumber informasi.
-
-Proses pemilihan dan penyusunan konteks dilakukan melalui tahapan berikut.
+Setelah pemeringkatan, kandidat dengan skor tertinggi disusun sebagai konteks untuk model generatif. Proses pemilihan dan penyusunan konteks dilakukan melalui tahapan berikut.
 
 \begin{enumerate}
     \item \textbf{Pengurutan kandidat.} Seluruh kandidat diurutkan berdasarkan skor akhir pada Persamaan~\eqref{eq:final-score} secara menurun. Apabila terdapat kandidat dengan skor akhir yang sama, kandidat dengan identitas jawaban lebih kecil didahulukan.
-    \item \textbf{Pemilihan kandidat.} Sebanyak $k$ kandidat dengan skor akhir tertinggi dipilih sebagai konteks. Kandidat tidak dikeluarkan berdasarkan status \emph{accepted answer} maupun skor suara negatif. Penilaian pengguna memengaruhi prioritas kandidat melalui mekanisme pembobotan dan pemeringkatan, bukan melalui penyaringan berdasarkan penilaian pengguna.
+    \item \textbf{Pemilihan kandidat.} Sebanyak $k$ kandidat dengan skor akhir tertinggi dipilih sebagai konteks. Tidak diterapkan penyaringan eksplisit berdasarkan penanda jawaban yang diterima maupun skor suara negatif. Penilaian pengguna memengaruhi prioritas kandidat melalui pembobotan jalur dan pemeringkatan.
     \item \textbf{Penyusunan konteks (\emph{context packing}).} Kandidat terpilih disusun menjadi satu kesatuan konteks yang diberikan kepada LLM. Setiap item konteks memuat judul pertanyaan asal dan isi jawaban yang dipotong sesuai dengan batas token yang telah ditetapkan.
-    \item \textbf{Pemberian identitas sumber.} Setiap item konteks diberi label sumber dengan format \texttt{[SO-\textless id\textgreater]} untuk mendukung keterlacakan informasi yang digunakan oleh LLM dalam menghasilkan jawaban.
+    \item \textbf{Pemberian identitas sumber.} Setiap item konteks diberi label sumber dengan format \texttt{[SO-\textless id\textgreater]} agar model generatif dapat merujuk item yang digunakan dalam jawaban.
 \end{enumerate}
 
 Untuk menjaga integritas evaluasi, pengecualian pertanyaan evaluasi diterapkan pada setiap tahap pengambilan kandidat, yaitu pencarian vektor awal, penelusuran graf, dan \emph{semantic expansion}. Mekanisme pencegahan kebocoran data dijelaskan lebih lanjut pada Subbab~\ref{subsec:leakage}.
 
-Konteks yang dihasilkan pada tahap ini selanjutnya digunakan sebagai informasi tambahan bagi LLM dalam menghasilkan jawaban terhadap kueri pengguna.
 %============================================================
 
 \section{Rancangan Kondisi Eksperimen}
 \label{sec:kondisi-eksperimen}
 %============================================================
 
-Penelitian ini membandingkan tiga pendekatan utama, yaitu LLM murni (Kondisi A), RAG berbasis vektor (Kondisi B), dan GraphRAG berbobot penilaian pengguna (Kondisi C). Kondisi A dan B digunakan sebagai pembanding, sedangkan Kondisi C merupakan mekanisme yang dikembangkan.
+Eksperimen dirancang untuk membandingkan tiga kondisi, yaitu LLM murni (Kondisi A), RAG berbasis vektor (Kondisi B), dan GraphRAG (Kondisi C). Kondisi A merepresentasikan pendekatan tanpa konteks eksternal, Kondisi B merepresentasikan pengambilan konteks tanpa penelusuran graf, sedangkan Kondisi C merepresentasikan pengambilan konteks berbasis graf.
 
-Untuk mengevaluasi pengaruh setiap mekanisme, Kondisi B dan C masing-masing dibagi menjadi dua konfigurasi. Kondisi B terdiri atas B-Vec, yaitu RAG tanpa pembobotan, dan B-Acc, yaitu RAG dengan pembobotan \emph{accepted answer} tanpa graf. Kondisi C terdiri atas C-Acc, yaitu GraphRAG dengan skema pembobotan \emph{Accepted}, dan C-Acc+Vote, yaitu GraphRAG dengan skema \emph{Accepted+Vote}. Dengan demikian, terdapat lima konfigurasi eksperimen yang digunakan untuk mengevaluasi pengaruh pengambilan konteks eksternal, pembobotan penilaian pengguna, dan mekanisme pengambilan konteks berbasis graf.
+Kondisi B terdiri atas B-Vec (RAG tanpa pembobotan) dan B-Acc (RAG dengan pembobotan berdasarkan penanda jawaban yang diterima). Kondisi C terdiri atas C-0 (GraphRAG tanpa pembobotan berbasis penilaian pengguna), C-Acc (skema \emph{Accepted}), dan C-Acc+Vote (skema \emph{Accepted+Vote}). C-0 menjadi konfigurasi pembanding untuk mengevaluasi kontribusi pembobotan berbasis penilaian pengguna pada GraphRAG.
 
-Seluruh konfigurasi menggunakan sampel pertanyaan, model generatif, dan struktur dasar \emph{prompt} yang sama. Keempat konfigurasi berbasis \emph{retrieval} menggunakan model \emph{embedding}, jumlah konteks ($k=5$), dan instruksi generasi yang sama (Subbab~\ref{subsec:pengendalian-variabel}). Ringkasan konfigurasi disajikan pada Tabel~\ref{tab:perbandingan-kondisi}.
+Keenam konfigurasi dirancang menggunakan sampel pertanyaan, model generatif, dan prosedur evaluasi yang sama. Seluruh konfigurasi pada Kondisi B dan C menggunakan model \emph{embedding}, jumlah konteks ($k=5$), dan instruksi generasi berbasis konteks yang sama. Ringkasan konfigurasi disajikan pada Tabel~\ref{tab:perbandingan-kondisi}.
 
 \begin{table}[!htbp]
 \centering
 \caption{Perbandingan kondisi eksperimen.}
 \label{tab:perbandingan-kondisi}
-\small
-\begin{tabular}{|l|c|c|c|c|c|}
+\label{tab:table-matriks-run}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}X|*{5}{>{\centering\arraybackslash}p{1.1cm}|}>{\centering\arraybackslash}p{1.6cm}|}
 \hline
-\textbf{Komponen} & \textbf{A} & \textbf{B-Vec} & \textbf{B-Acc} & \textbf{C-Acc} & \textbf{C-Acc+Vote} \\
+\textbf{Komponen} & \textbf{A} & \textbf{B-Vec} & \textbf{B-Acc} & \textbf{C-0} & \textbf{C-Acc} & \textbf{C-Acc+Vote} \\
 \hline
-Konteks eksternal & Tidak & Ya & Ya & Ya & Ya \\
-Pencarian vektor jawaban & -- & Ya & Ya & Ya & Ya \\
-Penelusuran graf dan \emph{semantic expansion} & -- & Tidak & Tidak & Ya & Ya \\
-Pembobotan \emph{accepted answer} & -- & Tidak & Ya & Ya & Ya \\
-Pembobotan skor suara & -- & Tidak & Tidak & Tidak & Ya \\
-Jumlah konteks ke LLM & 0 & 5 & 5 & 5 & 5 \\
+Konteks eksternal & Tidak & Ya & Ya & Ya & Ya & Ya \\
+Pencarian vektor jawaban & -- & Ya & Ya & Ya & Ya & Ya \\
+Penelusuran graf dan \emph{semantic expansion} & -- & Tidak & Tidak & Ya & Ya & Ya \\
+Bobot sisi antarpertanyaan & -- & Tidak & Tidak & Ya & Ya & Ya \\
+Pembobotan berdasarkan penanda jawaban yang diterima & -- & Tidak & Ya & Tidak & Ya & Ya \\
+Pembobotan skor suara & -- & Tidak & Tidak & Tidak & Tidak & Ya \\
+Parameter $\alpha$ & -- & -- & 0,25 & 0,25 & 0,25 & 0,25 \\
+Jumlah konteks & 0 & 5 & 5 & 5 & 5 & 5 \\
+Pembangkitan dan penilaian jawaban & Ya & Ya & Ya & Ya & Ya & Ya \\
 \hline
-\end{tabular}
+\end{tabularx}
 \end{table}
 
-
-Kelima konfigurasi eksperimen dirancang untuk mengevaluasi kontribusi setiap komponen solusi secara bertahap, mulai dari penggunaan konteks eksternal, pembobotan berdasarkan penilaian pengguna, hingga pemanfaatan struktur graf pengetahuan dalam pengambilan konteks. Tabel~\ref{tab:tujuan-perbandingan-eksperimen} merangkum aspek yang dievaluasi melalui setiap perbandingan antarkonfigurasi eksperimen.
+Perbandingan antarkonfigurasi dirancang untuk menganalisis kontribusi mekanisme pengambilan konteks dan pembobotan berbasis penilaian pengguna terhadap laju halusinasi, sebagaimana dirangkum pada Tabel~\ref{tab:tujuan-perbandingan-eksperimen}.
 
 \begin{table}[!htbp]
 \centering
@@ -704,73 +603,84 @@ Kelima konfigurasi eksperimen dirancang untuk mengevaluasi kontribusi setiap kom
 \hline
 A $\rightarrow$ B-Vec & Pengaruh penggunaan konteks eksternal melalui RAG konvensional beserta instruksi \emph{grounding}. \\
 \hline
-B-Vec $\rightarrow$ B-Acc & Pengaruh pembobotan \emph{accepted answer} tanpa struktur graf. \\
+B-Vec $\rightarrow$ B-Acc & Pengaruh pembobotan berdasarkan penanda jawaban yang diterima tanpa struktur graf. \\
 \hline
-B-Acc $\rightarrow$ C-Acc & Pengaruh mekanisme pengambilan konteks berbasis graf, yaitu penelusuran graf, \emph{semantic expansion}, dan \emph{pool} kandidat yang lebih luas. \\
+B-Vec $\rightarrow$ C-0 & Kontribusi mekanisme pengambilan konteks GraphRAG tanpa pembobotan berbasis penilaian pengguna. \\
 \hline
-C-Acc $\rightarrow$ C-Acc+Vote & Pengaruh penambahan skor suara sebagai indikator keandalan jawaban. \\
+C-0 $\rightarrow$ C-Acc & Kontribusi pembobotan berdasarkan penanda jawaban yang diterima pada GraphRAG. \\
+\hline
+C-0 $\rightarrow$ C-Acc+Vote & Kontribusi pembobotan berdasarkan kombinasi penanda jawaban yang diterima dan skor suara pada GraphRAG. \\
+\hline
+B-Acc $\rightarrow$ C-Acc & Pengaruh mekanisme pengambilan konteks berbasis graf, yaitu penelusuran graf, \emph{semantic expansion}, dan kumpulan kandidat yang lebih luas. \\
+\hline
+C-Acc $\rightarrow$ C-Acc+Vote & Pengaruh penambahan skor suara pada pembobotan yang sebelumnya hanya menggunakan penanda jawaban yang diterima. \\
 \hline
 A dan B-Vec $\rightarrow$ C-Acc dan C-Acc+Vote & Kinerja keseluruhan GraphRAG berbobot yang diusulkan terhadap halusinasi (H1). \\
 \hline
 \end{tabularx}
 \end{table}
 
-Perbandingan antarkonfigurasi tersebut memungkinkan analisis kontribusi pembobotan berdasarkan status \emph{accepted answer}, pemanfaatan struktur graf dalam pengambilan konteks, serta penambahan skor suara sebagai indikator keandalan jawaban. Adapun perbandingan C-Acc dan C-Acc+Vote terhadap A dan B-Vec digunakan untuk mengevaluasi kinerja keseluruhan solusi yang diusulkan dalam mengurangi halusinasi LLM.
-
-
-\subsection{Konfigurasi Kondisi Pembanding}
+\subsection{Konfigurasi Eksperimen}
 \label{subsec:kondisi-pembanding}
 
-Kondisi A dan Kondisi B menjadi pembanding tanpa graf. Kondisi A menjadi titik acuan tanpa \emph{retrieval}. Kondisi B menggunakan \emph{retrieval} vektor dan dievaluasi dalam dua konfigurasi, yaitu B-Vec sebagai pembanding tanpa pembobotan, dan B-Acc sebagai kontrol yang menerapkan pembobotan \emph{accepted answer} yang sama dengan Kondisi C tanpa graf.
-
 \subsubsection{Kondisi A: LLM Murni.}
-Kondisi A mereplikasi protokol \textcite{DaSilva2025}: setiap pertanyaan dijawab tanpa konteks eksternal menggunakan struktur \emph{prompt} empat giliran yang sama, dan setiap pertanyaan menghasilkan tepat satu jawaban yang langsung dievaluasi.
+Kondisi A mengacu pada protokol \textcite{DaSilva2025}, yaitu LLM menjawab pertanyaan tanpa konteks eksternal menggunakan struktur \emph{prompt} empat giliran. Kondisi ini menjadi acuan untuk mengevaluasi manfaat penggunaan konteks eksternal dalam mengurangi halusinasi.
 
 \subsubsection{Kondisi B: RAG Konvensional.}
-Kondisi B adalah \emph{retrieval} berbasis kemiripan vektor tanpa struktur graf, dan dievaluasi dalam dua konfigurasi, yaitu B-Vec (tanpa pembobotan) dan B-Acc (dengan pembobotan \emph{accepted answer}). Kedua konfigurasi berbagi korpus, representasi, indeks, dan aturan pengecualian yang sama. Korpus \emph{retrieval} memuat seluruh populasi jawaban SORD yang juga dimuat dalam KG Kondisi C. Setiap jawaban direpresentasikan oleh satu vektor dari teks berupa judul pertanyaan induk diikuti isi jawaban, dipotong pada batas 400 token, tanpa pemecahan menjadi beberapa \emph{chunk}. Judul disertakan karena jawaban Stack Overflow sering ambigu tanpa konteks pertanyaannya. Vektor diindeks ke FAISS dengan model \emph{embedding} yang sama dengan Kondisi C, dan teks kueri dibentuk dengan cara yang sama. Kebocoran data dicegah dengan aturan pengecualian per kueri yang sama dengan Kondisi C (Subbab~\ref{subsec:leakage}). Kedua konfigurasi tidak menggunakan penelusuran graf maupun \emph{semantic expansion}.
+Kondisi B adalah \emph{retrieval} berbasis kemiripan vektor tanpa struktur graf, dan dievaluasi dalam dua konfigurasi, yaitu B-Vec (tanpa pembobotan) dan B-Acc (dengan pembobotan berdasarkan penanda jawaban yang diterima). Kedua konfigurasi berbagi korpus, representasi, indeks, dan aturan pengecualian yang sama. Korpus \emph{retrieval} memuat seluruh populasi jawaban SORD yang juga dimuat dalam graf pengetahuan Kondisi C. Setiap jawaban direpresentasikan oleh satu vektor dari teks berupa judul pertanyaan induk diikuti isi jawaban, dipotong pada batas 400 token, tanpa pemecahan menjadi beberapa \emph{chunk}. Judul disertakan karena jawaban Stack Overflow sering ambigu tanpa konteks pertanyaannya. Vektor diindeks ke FAISS dengan model \emph{embedding} yang sama dengan Kondisi C, dan teks kueri dibentuk dengan cara yang sama. Kebocoran data dicegah dengan aturan pengecualian per kueri yang sama dengan Kondisi C (Subbab~\ref{subsec:leakage}). Kedua konfigurasi tidak menggunakan penelusuran graf maupun \emph{semantic expansion}.
 
 Perbedaan kedua konfigurasi terletak pada cara memilih lima jawaban yang diberikan ke \emph{prompt}:
 \begin{itemize}
     \item \textbf{B-Vec} mengambil $k{=}5$ jawaban dengan kemiripan kosinus tertinggi, tanpa pembobotan.
-    \item \textbf{B-Acc} mengurutkan ulang sepuluh jawaban teratas dari pencarian vektor yang sama dengan skor akhir pada Persamaan~\eqref{eq:final-score}, dengan $w_{qq'}=1$ dan $w_{\mathrm{ans}}(a)=\mathbf{1}[\mathrm{acc}_a]$, lalu mengambil lima jawaban teratas. Nilai $\alpha$ sama dengan yang dipakai kedua konfigurasi Kondisi C.
+    \item \textbf{B-Acc} mengurutkan ulang sepuluh jawaban teratas dari pencarian vektor yang sama dengan skor akhir pada Persamaan~\eqref{eq:final-score}, dengan $w_{qq'}=1$ dan $w_{\mathrm{ans}}(a)=\mathbf{1}[\mathrm{acc}_a]$, lalu mengambil lima jawaban teratas. Nilai $\alpha$ sama dengan yang digunakan pada ketiga konfigurasi GraphRAG.
 \end{itemize}
-Kedua konfigurasi bertolak dari hasil pencarian vektor yang sama. Selisih B-Acc terhadap B-Vec mencerminkan pengaruh pembobotan \emph{accepted answer} pada pemeringkatan ulang, dan selisih C-Acc terhadap B-Acc mencerminkan pengaruh mekanisme pengambilan konteks berbasis graf secara keseluruhan, yaitu penelusuran graf, \emph{semantic expansion}, dan \emph{pool} kandidat yang lebih luas.
+B-Vec menjadi pembanding RAG tanpa pembobotan, sedangkan B-Acc menjadi pembanding RAG berbobot tanpa penelusuran graf. Perbandingan keduanya ditujukan untuk mengevaluasi pengaruh pembobotan berdasarkan penanda jawaban yang diterima pada pemeringkatan ulang kandidat vektor. B-Acc juga digunakan sebagai pembanding C-Acc karena keduanya menerapkan skema bobot jawaban yang sama.
 
+\subsubsection{Kondisi C: GraphRAG.}
 \label{subsec:konfigurasi-graphrag-berbobot}
-
-
-\subsubsection{Kondisi C: GraphRAG Berbobot.}
-Kondisi C adalah mekanisme yang diusulkan, dan dievaluasi dalam dua konfigurasi, yaitu C-Acc (bobot \emph{accepted answer}) dan C-Acc+Vote (bobot \emph{accepted answer} dan skor suara). Kedua konfigurasi menggunakan graf, indeks, rumus skor akhir, nilai $\alpha$, dan instruksi generasi yang sama, serta mekanisme pengambilan konteks tiga tahap pada Subbab~\ref{subsec:pengambilan-konteks}, yaitu \emph{entity anchoring} tingkat jawaban, penelusuran graf, dan \emph{semantic expansion}. \emph{Pool} kandidat diperingkat dengan skor akhir pada Persamaan~\eqref{eq:final-score}. Kedua konfigurasi hanya berbeda pada definisi bobot jawaban (Persamaan~\eqref{eq:w-ans}):
+Ketiga konfigurasi pada Kondisi C menggunakan graf pengetahuan, indeks vektor, mekanisme pengambilan dan pemeringkatan konteks, parameter eksperimen, instruksi generasi, serta prosedur evaluasi yang sama. Perbedaannya terletak pada penggunaan penilaian pengguna dalam perhitungan bobot keandalan jawaban sebagai berikut.
 \begin{itemize}
-    \item \textbf{C-Acc}: bobot jawaban hanya ditentukan oleh status \emph{accepted answer}, $w_{\mathrm{ans}}(a)=\mathbf{1}[\mathrm{acc}_a]$. Jawaban yang tidak diterima memperoleh bobot jalur 0, tetapi tetap dapat bersaing melalui komponen kemiripan pada skor akhir.
-    \item \textbf{C-Acc+Vote}: bobot jawaban menggabungkan status \emph{accepted answer} dan skor kepercayaan berbasis skor suara, $w_{\mathrm{ans}}(a)=w_{\mathrm{acc}}\,\mathbf{1}[\mathrm{acc}_a]+w_{\mathrm{vote}}\,s_A$.
+    \item \textbf{C-0}: GraphRAG tanpa pembobotan berbasis penilaian pengguna, dengan $w_{\mathrm{ans}}(a)=1$ sehingga bobot jalur hanya ditentukan oleh faktor bobot antarpertanyaan.
+    \item \textbf{C-Acc}: GraphRAG dengan pembobotan berdasarkan penanda jawaban yang diterima, yaitu $w_{\mathrm{ans}}(a)=\mathbf{1}[\mathrm{acc}_a]$. Jawaban yang tidak diterima memperoleh bobot jalur nol, tetapi tetap dapat bersaing melalui komponen kemiripan semantik.
+    \item \textbf{C-Acc+Vote}: GraphRAG dengan pembobotan berdasarkan kombinasi penanda jawaban yang diterima dan skor suara ternormalisasi, yaitu $w_{\mathrm{ans}}(a)=0{,}7\,\mathbf{1}[\mathrm{acc}_a]+0{,}3\,s_A(a)$.
 \end{itemize}
-Pada C-Acc, semua jawaban yang diterima berbobot sama dan semua jawaban yang tidak diterima berbobot nol. Pada C-Acc+Vote, skor suara turut membedakan bobot, baik di antara jawaban yang diterima maupun di antara jawaban yang tidak diterima. Selisih C-Acc+Vote terhadap C-Acc mencerminkan pengaruh tambahan skor suara.
+
+Pada C-0, substitusi $w_{\mathrm{ans}}(a)=1$ ke dalam Persamaan~\eqref{eq:w-path} menghasilkan $w_{\mathrm{path}}(c)=w_{qq'}(c)$. Dengan menerapkan Persamaan~\eqref{eq:final-score}, skor akhir kandidat C-0 dirumuskan sebagai berikut.
+
+\begin{equation}
+\mathrm{score}_{\mathrm{C0}}(c) = (1-\alpha)\cdot\mathrm{sim}_{\mathrm{norm}}(q,c) + \alpha\cdot w_{qq'}(c).
+\label{eq:score-c0-desain}
+\eqcaption{Skor akhir kandidat C-0}
+\end{equation}
+
+Perbandingan C-0 dengan C-Acc dan C-Acc+Vote digunakan untuk mengevaluasi kontribusi pembobotan berbasis penilaian pengguna terhadap laju halusinasi. Perbandingan C-Acc dan C-Acc+Vote digunakan untuk menganalisis pengaruh perubahan skema pembobotan dengan melibatkan skor suara. 
 
 \subsection{Pemilihan Model Generatif}
 \label{subsec:pemilihan-model-generatif}
 
-Penelitian ini menggunakan GPT-4o mini (\texttt{gpt-4o-mini}) sebagai model pembangkit jawaban pada seluruh konfigurasi. Model yang dirilis OpenAI pada 18 Juli 2024 ini dipilih dengan mempertimbangkan biaya inferensi dan kemampuan pemrograman. OpenAI melaporkan skor HumanEval sebesar 87,2\% \autocite{OpenAI2024GPT4oMiniRelease}.
+Penelitian ini menggunakan GPT-4o mini (\texttt{gpt-4o-mini}) sebagai model pembangkit jawaban pada keenam konfigurasi eksperimen. Model yang dirilis OpenAI pada 18 Juli 2024 ini dipilih dengan mempertimbangkan biaya inferensi dan kemampuan pemrograman. OpenAI melaporkan skor HumanEval sebesar 87,2\% \autocite{OpenAI2024GPT4oMiniRelease}.
 
-GPT-4o mini memiliki jendela konteks 128.000 token, batas keluaran 16.384 token per permintaan, dan batas pengetahuan Oktober 2023 \autocite{OpenAIGPT4oMiniAPIDocs}. Model menggunakan tokenisasi \texttt{o200k\_base} \autocite{OpenAITiktokenCookbook}. Dimensi internal, jumlah lapisan, jumlah kepala atensi, dan jumlah parameter terlatih tidak dipublikasikan dalam dokumentasi OpenAI \autocite{OpenAI2024GPT4oMiniRelease,OpenAIGPT4oMiniAPIDocs}. Eksperimen menggunakan masukan dan keluaran teks, dengan pengaturan inferensi sebagaimana dijelaskan pada Subbab~\ref{subsec:pengendalian-variabel}.
-
+GPT-4o mini memiliki jendela konteks 128.000 token, batas keluaran 16.384 token per permintaan, dan batas pengetahuan Oktober 2023 \autocite{OpenAIGPT4oMiniAPIDocs}. Model menggunakan tokenisasi \texttt{o200k\_base} \autocite{OpenAITiktokenCookbook}. Eksperimen menggunakan masukan dan keluaran teks dengan pengaturan inferensi pada Subbab~\ref{subsec:pengendalian-variabel}.
 
 \subsection{Pengendalian Variabel Eksperimen}
 \label{subsec:pengendalian-variabel}
 
-Untuk menjaga keterbandingan hasil eksperimen (NF6), variabel yang tidak menjadi bagian dari perlakuan dijaga tetap pada kondisi yang relevan. Seluruh kondisi menggunakan sampel pertanyaan, model generatif, dan konfigurasi generasi yang sama. Adapun model \emph{embedding}, jumlah konteks, dan instruksi berbasis konteks dikendalikan secara identik pada keempat konfigurasi yang menggunakan \emph{retrieval}.
+Variabel kontrol ditetapkan agar hasil antarkonfigurasi dapat dibandingkan. Seluruh kondisi menggunakan sampel pertanyaan, model generatif, dan konfigurasi generasi yang sama. Adapun model \emph{embedding}, jumlah konteks, dan instruksi berbasis konteks diimplementasikan secara identik pada kelima konfigurasi yang menggunakan \emph{retrieval}.
+
 \begin{enumerate}[(a)]
     \item Sampel pertanyaan uji, yaitu 384 pertanyaan yang sama (Subbab~\ref{subsec:dataset-sampling}).
     \item Model generatif, yaitu \texttt{gpt-4o-mini}, sehingga perbedaan hasil tidak dipengaruhi oleh kemampuan model.
     \item Konfigurasi generasi. \textcite{DaSilva2025} menjalankan model dengan konfigurasi bawaan, termasuk \emph{temperature} dan panjang konteks, tanpa penyetelan hiperparameter. Penelitian ini mengikuti ketentuan tersebut, yaitu panggilan API untuk generasi jawaban tidak menyertakan parameter \emph{temperature} maupun batas token keluaran, sehingga berlaku nilai bawaan penyedia.
     \item Model \emph{embedding} untuk pencarian vektor dan pembentukan teks kueri.
-    \item Jumlah konteks yang diberikan kepada LLM ($k{=}5$) pada kondisi yang menggunakan konteks, yaitu Kondisi B dan C.
+    \item Jumlah konteks terpilih ($k=5$) pada konfigurasi B dan C.
     \item Struktur dan instruksi \emph{prompt}, sebagaimana dijelaskan berikut.
 \end{enumerate}
 
-Pembangkitan jawaban tidak dikembangkan dalam penelitian ini. Struktur \emph{prompt} diperlakukan sebagai variabel kontrol agar perbedaan hasil antarkondisi berasal dari mekanisme pemilihan konteks. Seluruh kondisi menggunakan struktur empat giliran percakapan yang mereplikasi \textcite{DaSilva2025}: (1) pesan sistem berisi persona umum \emph{software engineering}, (2) persona spesifik yang dibentuk dari tag pertanyaan, (3) konfirmasi persona oleh asisten, dan (4) pertanyaan beserta deskripsinya.
+Struktur dasar \emph{prompt} dikendalikan agar perbandingan antarkonfigurasi berkonteks berfokus pada mekanisme pengambilan konteks. Seluruh kondisi menggunakan struktur empat giliran percakapan yang mereplikasi \textcite{DaSilva2025}: (1) pesan sistem berisi persona umum \emph{software engineering}, (2) persona spesifik yang dibentuk dari tag pertanyaan, (3) konfirmasi persona oleh asisten, dan (4) pertanyaan beserta deskripsinya.
 
 Pada Kondisi B dan C, instruksi tambahan diterapkan pada pesan sistem dan giliran keempat. Pesan sistem memuat aturan \emph{grounding}, penolakan menjawab apabila konteks tidak mencukupi, serta kewajiban mencantumkan kutipan dengan label \texttt{[SO-\textless id\textgreater]}. Giliran keempat memuat konteks hasil \emph{retrieval} beserta pengingat instruksi tersebut. Seluruh konfigurasi B dan C menggunakan instruksi yang identik, sedangkan Kondisi A menggunakan struktur empat giliran tanpa instruksi tambahan.
+
+Ketiga konfigurasi Kondisi C menggunakan korpus, graf, indeks, parameter penelusuran, ekspansi semantik, aturan pengecualian, dan pemeringkatan yang sama. Ketiganya juga menggunakan model generatif, instruksi generasi, panel penilai, dan metrik evaluasi yang sama. Satu-satunya perbedaan perlakuan adalah penggunaan penilaian pengguna dalam bobot keandalan jawaban, yang dapat memengaruhi kumpulan kandidat dan urutan konteks terpilih.
 
 %============================================================
 
@@ -778,7 +688,7 @@ Pada Kondisi B dan C, instruksi tambahan diterapkan pada pesan sistem dan gilira
 \label{sec:rancangan-evaluasi}
 %============================================================
 
-Evaluasi dirancang untuk menilai apakah GraphRAG dengan pembobotan graf pengetahuan berbasis penilaian pengguna menghasilkan laju halusinasi yang lebih rendah daripada LLM murni dan RAG konvensional berbasis vektor. Lima konfigurasi digunakan untuk membandingkan kinerja sistem secara keseluruhan serta mengamati kontribusi pembobotan berdasarkan status \emph{accepted answer}, mekanisme pengambilan konteks berbasis graf, dan penambahan skor suara. Seluruh konfigurasi menggunakan himpunan pertanyaan, model generatif, dan kriteria penilaian yang sama. Variabel eksperimen dikendalikan sesuai Subbab~\ref{subsec:pengendalian-variabel}.
+Evaluasi dirancang untuk membandingkan laju halusinasi pada keenam konfigurasi eksperimen, menganalisis pengaruh penambahan skor suara, serta mengkaji perubahan relevansi konteks dalam kaitannya dengan perubahan laju halusinasi. Variabel eksperimen dikendalikan sesuai Subbab~\ref{subsec:pengendalian-variabel}.
 Alur evaluasi secara keseluruhan ditunjukkan pada Gambar~\ref{fig:alur-evaluasi}.
 
 \begin{figure}[!tbp]
@@ -788,16 +698,14 @@ Alur evaluasi secara keseluruhan ditunjukkan pada Gambar~\ref{fig:alur-evaluasi}
 \label{fig:alur-evaluasi}
 \end{figure}
 
-\subsection{Dataset dan Pemilihan Sampel Evaluasi}
+\subsection{Himpunan Data dan Pemilihan Sampel Evaluasi}
 \label{subsec:dataset-sampling}
 
-Evaluasi menggunakan pertanyaan dari Stack Overflow Recommendations Dataset (SORD) \autocite{Fatima2026}. SORD digunakan karena memuat struktur tanya jawab dan penilaian pengguna yang diperlukan untuk membangun graf pengetahuan berbobot. Pertanyaan memenuhi kriteria inklusi apabila memiliki \emph{accepted answer} yang tersedia dalam dataset dan panjang gabungan judul, isi, serta tag tidak melebihi 2.048 token \autocite{DaSilva2025}.
+Evaluasi menggunakan pertanyaan dari SORD \autocite{Fatima2026}. SORD digunakan karena memuat struktur tanya jawab dan penilaian pengguna yang diperlukan untuk membangun graf pengetahuan berbobot. Pertanyaan memenuhi kriteria inklusi apabila memiliki jawaban yang diterima yang tersedia dalam himpunan data dan panjang gabungan judul, isi, serta tag tidak melebihi 2.048 token \autocite{DaSilva2025}.
 
-Kriteria \emph{accepted answer} diperlukan karena status tersebut menjadi jawaban acuan bagi \emph{judge} dan sinyal bobot pada B-Acc dan C-Acc. Konsekuensinya, himpunan uji hanya mewakili sekitar 10,1\% pertanyaan SORD (Subbab~\ref{subsec:akuisisi-dan-validasi-data}) dan dapat condong pada pertanyaan yang lebih mudah dijawab. Generalisasi ke pertanyaan tanpa jawaban \emph{accepted} tidak diklaim.
+Jawaban yang diterima untuk setiap pertanyaan uji digunakan sebagai jawaban acuan bagi model penilai. Dalam pengambilan konteks berbobot, penanda jawaban yang diterima pada kandidat konteks digunakan sebagai indikator pembobotan. Pertanyaan yang memiliki jawaban yang diterima mencakup sekitar 10,1\% dari seluruh pertanyaan SORD (Subbab~\ref{subsec:akuisisi-dan-validasi-data}). Himpunan uji dapat condong pada pertanyaan yang lebih mudah dijawab sehingga hasil evaluasi tidak digeneralisasikan pada pertanyaan tanpa jawaban yang diterima.
 
-Stack Overflow dan SORD dipilih sebagai studi kasus evaluasi karena memuat penilaian pengguna dan struktur tanya jawab yang dapat dipetakan ke graf. Penerapan pada platform lain belum diuji dalam penelitian ini.
-
-Ukuran sampel uji mengikuti \textcite{DaSilva2025}, yaitu 384 pertanyaan. Sebanyak 1.536 pertanyaan yang memiliki \emph{accepted answer} dipilih melalui \emph{reservoir sampling} dengan \emph{seed} 42. Setelah penyaringan berdasarkan panjang pertanyaan, 1.471 kandidat yang lolos diacak satu kali. Dari hasil pengacakan tersebut dibentuk dua himpunan yang saling lepas, yaitu himpunan uji sebanyak 384 pertanyaan dan himpunan pengembangan (\emph{development set}) sebanyak 150 pertanyaan. Himpunan pengembangan digunakan untuk memilih parameter pemeringkatan $\alpha$.
+Ukuran sampel uji mengikuti \textcite{DaSilva2025}, yaitu 384 pertanyaan. Sebanyak 1.536 pertanyaan yang memiliki jawaban yang diterima dipilih melalui \emph{reservoir sampling} dengan \emph{seed} 42. Setelah penyaringan berdasarkan panjang pertanyaan, 1.471 kandidat yang lolos diacak satu kali. Dari hasil pengacakan tersebut dibentuk dua himpunan yang saling lepas, yaitu himpunan uji sebanyak 384 pertanyaan dan himpunan pengembangan (\emph{development set}) sebanyak 150 pertanyaan. Himpunan pengembangan digunakan untuk memilih parameter pemeringkatan $\alpha$.
 
 \subsection{Pencegahan Kebocoran Data (\emph{Leakage})}
 \label{subsec:leakage}
@@ -809,7 +717,7 @@ Untuk setiap kueri pada Kondisi B dan C, himpunan pengecualian dibentuk dari ide
 \subsection{Perancangan Panel Penilai (\emph{LLM-as-a-Judge})}
 \label{subsec:panel-judge}
 
-Evaluasi kualitas jawaban LLM dalam penelitian ini menggunakan pendekatan \emph{LLM-as-a-Judge}, yaitu pemanfaatan LLM sebagai model penilai untuk mengevaluasi keluaran model generatif berdasarkan kriteria penilaian yang telah ditetapkan. Model yang menghasilkan jawaban selanjutnya disebut \emph{generator}, sedangkan model yang melakukan penilaian disebut \emph{judge}.
+Evaluasi kualitas jawaban LLM dalam penelitian ini menggunakan pendekatan \emph{LLM-as-a-Judge}, yaitu pemanfaatan LLM sebagai model penilai untuk mengevaluasi keluaran model generatif berdasarkan kriteria penilaian yang telah ditetapkan. 
 
 \subsubsection{Dasar Pemilihan Pendekatan \emph{LLM-as-a-Judge}.}
 
@@ -819,7 +727,7 @@ Dalam penelitian ini, jawaban yang dihasilkan LLM tidak harus identik dengan jaw
 
 Namun, penggunaan LLM sebagai penilai memiliki keterbatasan, antara lain kecenderungan memberikan penilaian lebih tinggi terhadap keluaran model sendiri (\emph{self-preference bias}) \autocite{Panickssery2024,Zheng2023}, preferensi terhadap jawaban yang lebih panjang (\emph{verbosity bias}) \autocite{Zheng2023}, serta inkonsistensi penilaian pada pengulangan dengan masukan yang sama \autocite{Gu2026}.
 
-Untuk mengurangi ketergantungan hasil evaluasi terhadap karakteristik satu model penilai, penelitian ini menggunakan panel yang terdiri atas tiga \emph{judge} dari keluarga model yang berbeda. Hasil penilaian individual diagregasi menggunakan mekanisme suara mayoritas (\emph{majority voting}), mengikuti pendekatan pemungutan suara tiga model yang digunakan oleh \textcite{Filho2026}.
+Untuk mengurangi ketergantungan hasil evaluasi terhadap karakteristik satu model penilai, penelitian ini menggunakan panel yang terdiri atas tiga model penilai dari keluarga model yang berbeda. Hasil penilaian individual diagregasi menggunakan mekanisme suara mayoritas (\emph{majority voting}), mengikuti pendekatan pemungutan suara tiga model yang digunakan oleh \textcite{Filho2026}.
 
 \subsubsection{Kriteria Pemilihan Model Penilai.}
 
@@ -828,34 +736,41 @@ Pemilihan model penilai dilakukan berdasarkan tiga kriteria berikut.
 \begin{enumerate}
     \item \textbf{Independensi terhadap model generatif.} Model penilai harus berasal dari keluarga model yang berbeda dengan model generatif. Kriteria ini ditetapkan untuk mengurangi potensi \emph{self-preference bias}, yaitu kecenderungan model memberikan penilaian lebih baik terhadap jawaban yang dihasilkan oleh modelnya sendiri \autocite{Panickssery2024,LiChenDolata2026}.
 
-    \item \textbf{Keragaman keluarga model penilai.} Model penilai dipilih dari keluarga model yang berbeda satu sama lain untuk mengurangi ketergantungan terhadap karakteristik dan bias sistematis dari satu keluarga model. Keragaman tersebut memungkinkan suatu jawaban dievaluasi oleh model dengan karakteristik pelatihan dan arsitektur yang berbeda. Hasil penilaian selanjutnya diagregasi melalui mekanisme suara mayoritas.
+    \item \textbf{Keragaman keluarga model penilai.} Model berasal dari keluarga yang berbeda satu sama lain untuk mengurangi ketergantungan terhadap karakteristik dan bias sistematis satu keluarga model.
 
     \item \textbf{Kemampuan model sebagai penilai.} Model yang dipilih harus memiliki kemampuan memahami pertanyaan, menganalisis klaim faktual, mengikuti instruksi penilaian, dan mempertimbangkan informasi acuan. Pemilihan memprioritaskan model berkapasitas besar yang memiliki bukti empiris mengenai kemampuannya sebagai penilai otomatis. Pertimbangan ini didasarkan pada temuan \textcite{Thakur2025} bahwa model berukuran besar cenderung lebih mampu mencapai kesesuaian dengan penilaian manusia pada tugas evaluasi relevansi.
-
 
 \end{enumerate}
 
 \subsubsection{Pemilihan Model Penilai.}
 
-Berdasarkan kriteria yang telah ditetapkan, penelitian ini memilih tiga model penilai, yaitu Llama-3.3-70B-Instruct, DeepSeek-V3.2, dan Qwen3-235B-A22B-Instruct-2507. Ketiga model berasal dari keluarga model yang berbeda satu sama lain dan berbeda dengan model generatif \texttt{gpt-4o-mini} yang digunakan pada seluruh konfigurasi eksperimen.
-Panel penilai terdiri atas Llama-3.3-70B-Instruct \autocite{Meta2024Llama33ModelCard,MetaLlama33ArchitectureConfig}, DeepSeek-V3.2 \autocite{DeepSeek2026V32ModelCard,DeepSeek2025V32ArchitectureConfig}, dan Qwen3-235B-A22B-Instruct-2507 \autocite{Qwen2025Instruct2507ModelCard,Qwen2025Instruct2507ArchitectureConfig}. Spesifikasi ketiga model dirangkum pada Tabel~\ref{tab:spesifikasi-model-penilai}.
+Berdasarkan kriteria yang telah ditetapkan, penelitian ini memilih tiga model penilai, yaitu Llama-3.3-70B-Instruct, DeepSeek-V3.2, dan Qwen3-235B-A22B-Instruct-2507. Ketiga model berasal dari keluarga model yang berbeda satu sama lain dan berbeda dengan model generatif \texttt{gpt-4o-mini} yang digunakan pada keenam konfigurasi eksperimen.
+
+Tabel~\ref{tab:spesifikasi-model-penilai} merangkum spesifikasi ketiga model penilai. Jendela konteks pada tabel mengacu pada kapasitas model yang didokumentasikan oleh pengembang.
 
 \begin{table}[!htbp]
 \centering
-\small
-\caption{Spesifikasi model penilai.}
+\caption{Spesifikasi model penilai pada panel \emph{LLM-as-a-Judge}.}
 \label{tab:spesifikasi-model-penilai}
-\begin{tabularx}{\textwidth}{|X|c|c|c|}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{0.27\textwidth}|>{\raggedright\arraybackslash}p{0.18\textwidth}|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}p{0.16\textwidth}|}
 \hline
-\textbf{Spesifikasi} & \textbf{Llama 3.3} & \textbf{DeepSeek-V3.2} & \textbf{Qwen3} \\
+\textbf{Model} & \textbf{Pengembang dan tahun rilis} & \textbf{Arsitektur dan parameter} & \textbf{Jendela konteks (token)} \\
 \hline
-Arsitektur & Padat & MoE & MoE \\
-Parameter total & 70 miliar & 671 miliar & 235 miliar \\
-Parameter aktif per token (MoE) & --- & 37 miliar & 22 miliar \\
-Dimensi internal (\emph{hidden size}) & 8.192 & 7.168 & 4.096 \\
-Jumlah lapisan & 80 & 61 & 94 \\
-Jumlah kepala kueri & 64 & 128 & 64 \\
-Jendela konteks (token) & 128K & 128K & 262.144 \\
+Llama-3.3-70B-Instruct \autocite{Meta2024Llama33ModelCard} &
+Meta (2024) &
+\emph{Transformer} autoregresif dengan \emph{grouped-query attention} (GQA), 70 miliar parameter &
+128K \\
+\hline
+DeepSeek-V3.2 \autocite{DeepSeek2026V32ModelCard} &
+DeepSeek AI (2025) &
+\emph{Mixture of experts} (MoE) dengan \emph{DeepSeek Sparse Attention} (DSA), 671 miliar parameter, dengan 37 miliar diaktifkan per token &
+128K \\
+\hline
+Qwen3-235B-A22B-Instruct-2507 \autocite{Qwen2025Instruct2507ModelCard} &
+Alibaba (2025) &
+MoE, 235 miliar parameter, dengan 22 miliar diaktifkan per token &
+262.144 (bawaan) \\
 \hline
 \end{tabularx}
 \end{table}
@@ -870,9 +785,7 @@ Dasar pemilihan masing-masing model dijelaskan sebagai berikut.
     \item \textbf{Qwen3-235B-A22B-Instruct-2507.} Model ini berasal dari keluarga Qwen yang dikembangkan oleh Alibaba. Evaluasi terhadap Qwen3-235B-A22B pada tugas tanya jawab akademik terbuka menunjukkan adanya kesesuaian dengan penilaian manusia \autocite{AISEBench2026}. Keluarga Qwen juga dilaporkan memiliki kesesuaian dengan penilaian ahli dalam evaluasi halusinasi berbasis bukti \autocite{ZhuHydro2026}. Temuan tersebut menjadi dasar pertimbangan pemilihan Qwen sebagai anggota ketiga panel penilai.
 \end{enumerate}
 
-Ketiga model dipilih berdasarkan independensi keluarga model terhadap model generatif, keragaman keluarga antarmodel penilai, serta bukti empiris mengenai kemampuan masing-masing model atau keluarga modelnya sebagai penilai otomatis. Penggunaan tiga model dimaksudkan untuk mengurangi ketergantungan hasil evaluasi terhadap karakteristik dan potensi bias dari satu model penilai.
-
-Bukti empiris dari penelitian terdahulu digunakan sebagai dasar pemilihan model, bukan sebagai jaminan bahwa ketiga model memiliki tingkat akurasi penilaian yang sama pada domain pemrograman. Hal ini disebabkan oleh perbedaan tugas, dataset, versi model, dan kriteria evaluasi antara penelitian terdahulu dan penelitian ini.
+Bukti empiris dari penelitian terdahulu digunakan sebagai dasar pemilihan model, bukan sebagai jaminan bahwa ketiga model memiliki tingkat akurasi penilaian yang sama pada domain pemrograman. Hal ini disebabkan oleh perbedaan tugas, himpunan data, versi model, dan kriteria evaluasi antara penelitian terdahulu dan penelitian ini.
 
 \subsubsection{Rancangan Validasi Kemampuan dan Konsistensi Model Penilai.}
 \label{subsec:validasi-judge}
@@ -899,7 +812,7 @@ Hasil penilaian dianalisis melalui empat pendekatan berikut.
 
     \item \textbf{\emph{Test-Retest Consistency}.} Hasil penilaian antarpengulangan dengan masukan dan instruksi yang sama dibandingkan untuk mengetahui stabilitas penilaian individual dan agregasi panel.
 
-    \item \textbf{\emph{Judge Sensitivity Analysis}.} Arah perbedaan \emph{hallucination rate} antarkonfigurasi pada eksperimen utama dibandingkan antara hasil setiap model penilai dan hasil agregasi panel.
+    \item \textbf{\emph{Judge Sensitivity Analysis}.} Arah perbedaan laju halusinasi antarkonfigurasi pada eksperimen utama dibandingkan antara hasil setiap model penilai dan hasil agregasi panel.
 \end{enumerate}
 
 Tiga analisis pertama menggunakan variasi jawaban validasi, sedangkan analisis keempat menggunakan hasil eksperimen utama. Keempatnya digunakan untuk mengetahui kemampuan deteksi, reliabilitas, dan keterbatasan panel penilai.
@@ -908,7 +821,7 @@ Tiga analisis pertama menggunakan variasi jawaban validasi, sedangkan analisis k
 
 Ketiga model penilai dijalankan melalui penyedia layanan inferensi yang sama, yaitu DeepInfra, dengan versi model yang ditetapkan secara eksplisit. Seluruh model menggunakan instruksi penilaian yang sama, parameter \emph{temperature} sebesar nol, dan tanpa mode penalaran tambahan. Pengaturan tersebut bertujuan mengurangi variasi keluaran akibat konfigurasi inferensi, meskipun tidak menjamin hasil penilaian yang sepenuhnya deterministik.
 
-Setiap \emph{judge} menerima masukan sebagai berikut.
+Setiap model penilai menerima masukan sebagai berikut.
 
 \begin{enumerate}
     \item Pertanyaan, yang mencakup judul, tag, dan isi pertanyaan.
@@ -933,222 +846,121 @@ Klaim juga dinilai berdasarkan tingkat kepentingannya terhadap solusi, yaitu \te
 
 Klaim yang tidak dapat diverifikasi tidak secara otomatis dikategorikan sebagai halusinasi. Ketentuan ini digunakan untuk membedakan ketidaktersediaan bukti dari kesalahan faktual.
 
-
 \subsubsection{Agregasi Hasil Penilaian.}
 \label{subsec:agregasi-hasil-penilaian}
 
-Hasil penilaian klaim dari setiap \emph{judge} digunakan untuk menentukan kategori jawaban sebagai berikut.
+Hasil penilaian klaim dari setiap model penilai digunakan untuk menentukan kategori jawaban sebagai berikut.
 
 \begin{enumerate}
     \item \texttt{ABSTAIN}, apabila model generatif tidak mencoba menjawab pertanyaan.
-    \item Faktual, apabila tidak terdapat klaim yang dikategorikan sebagai \texttt{CONTRADICTED} atau \texttt{FABRICATED}.
+    \item Faktual, apabila tidak terdapat klaim yang dikategorikan sebagai \texttt{CONTRADICTED} atau \texttt{FABRICATED}. Kategori ini menunjukkan bahwa tidak terdeteksi halusinasi berdasarkan kriteria penilaian, bukan bahwa seluruh klaim telah terverifikasi kebenarannya.
     \item Halusinasi sebagian, apabila klaim yang dikategorikan sebagai \texttt{CONTRADICTED} atau \texttt{FABRICATED} hanya terdapat pada klaim pendukung (\texttt{MINOR}).
     \item Halusinasi penuh, apabila sedikitnya satu klaim yang berkaitan dengan solusi utama (\texttt{CORE}) dikategorikan sebagai \texttt{CONTRADICTED} atau \texttt{FABRICATED}.
 \end{enumerate}
 
 Penetapan kategori tersebut dilakukan menggunakan aturan tetap, bukan berdasarkan label akhir yang ditentukan secara langsung oleh model penilai.
 
-Agregasi antarmodel mengadaptasi mekanisme suara mayoritas (\emph{majority voting}) dengan tiga model penilai \autocite{Filho2026}. Setiap kategori diberi skor ordinal, yaitu \texttt{ABSTAIN} (0), faktual (0), halusinasi sebagian (1), dan halusinasi penuh (2). Apabila ketiga \emph{judge} menghasilkan penilaian yang sah, jawaban dikategorikan sebagai \texttt{ABSTAIN} jika sedikitnya dua \emph{judge} memberikan kategori tersebut. Pada kondisi lainnya, label panel ditentukan berdasarkan median ketiga skor ordinal.
+Agregasi antarmodel mengadaptasi mekanisme suara mayoritas (\emph{majority voting}) dengan tiga model penilai \autocite{Filho2026}. Setiap kategori diberi skor ordinal, yaitu \texttt{ABSTAIN} (0), faktual (0), halusinasi sebagian (1), dan halusinasi penuh (2). Apabila ketiga model penilai menghasilkan penilaian yang sah, jawaban dikategorikan sebagai \texttt{ABSTAIN} jika sedikitnya dua model penilai memberikan kategori tersebut. Pada kondisi lainnya, label panel ditentukan berdasarkan median ketiga skor ordinal.
 
-Apabila hanya dua \emph{judge} menghasilkan penilaian yang sah, label ditetapkan hanya jika keduanya sepakat mengenai status \texttt{ABSTAIN} dan status halusinasi. Jika keduanya menyatakan halusinasi dengan tingkat keparahan berbeda, digunakan tingkat yang lebih rendah. Jawaban dilaporkan sebagai tidak terselesaikan (\texttt{UNRESOLVED}) apabila kedua \emph{judge} tidak sepakat mengenai salah satu dari kedua status tersebut, atau apabila penilaian yang sah kurang dari dua.
+Apabila hanya dua model penilai menghasilkan penilaian yang sah, label ditetapkan hanya jika keduanya sepakat mengenai status \texttt{ABSTAIN} dan status halusinasi. Jika keduanya menyatakan halusinasi dengan tingkat keparahan berbeda, digunakan tingkat yang lebih rendah. Jawaban dilaporkan sebagai tidak terselesaikan (\texttt{UNRESOLVED}) apabila kedua model penilai tidak sepakat mengenai salah satu dari kedua status tersebut, atau apabila penilaian yang sah kurang dari dua.
 
-Sebagai contoh, jika satu \emph{judge} gagal memberikan penilaian, sedangkan dua \emph{judge} lainnya memberikan label halusinasi sebagian dan halusinasi penuh, label panel ditetapkan sebagai halusinasi sebagian. Sebaliknya, jika kedua \emph{judge} tersebut memberikan label faktual dan halusinasi penuh, jawaban dilaporkan sebagai \texttt{UNRESOLVED}.
+Sebagai contoh, jika satu model penilai gagal memberikan penilaian, sedangkan dua model penilai lainnya memberikan label halusinasi sebagian dan halusinasi penuh, label panel ditetapkan sebagai halusinasi sebagian. Sebaliknya, jika kedua model penilai tersebut memberikan label faktual dan halusinasi penuh, jawaban dilaporkan sebagai \texttt{UNRESOLVED}.
 
 Selain hasil agregasi panel, hasil penilaian setiap model dilaporkan secara individual untuk mengetahui konsistensi arah perbedaan kinerja antarkonfigurasi eksperimen. Penggunaan panel penilai tidak menjamin bahwa seluruh kesalahan penilaian dapat dihilangkan karena ketiga model masih berpotensi memiliki bias yang serupa. Penilaian dalam penelitian ini tidak divalidasi secara langsung oleh anotator manusia. Oleh karena itu, hasil evaluasi diposisikan sebagai estimasi berbasis \emph{LLM-as-a-Judge}, bukan sebagai pengukuran kebenaran faktual yang telah diverifikasi oleh ahli.
 \subsection{Metrik Evaluasi}
 \label{subsec:metrik-evaluasi}
 
-Metrik evaluasi utama penelitian ini adalah \emph{hallucination rate}, yaitu proporsi jawaban yang mengandung sedikitnya satu klaim faktual yang dinilai salah atau dikarang. Penilaian dilakukan oleh panel \emph{judge} dengan mempertimbangkan pertanyaan, jawaban acuan, dan kesesuaian teknis solusi. Klaim berlabel \texttt{CONTRADICTED} atau \texttt{FABRICATED} dihitung sebagai halusinasi, sedangkan klaim \texttt{UNVERIFIABLE} tidak secara otomatis dianggap salah. Jawaban yang tidak mencoba menjawab diberi label \texttt{ABSTAIN}, sementara jawaban yang tidak dapat dinilai secara memadai dilaporkan secara terpisah.
+\subsubsection{Metrik Utama.}
 
+Metrik utama penelitian ini adalah laju halusinasi (\emph{hallucination rate}, HR), yaitu proporsi jawaban yang mengandung sedikitnya satu klaim faktual yang dinilai salah atau dikarang. Penilaian dilakukan oleh panel model penilai dengan mempertimbangkan pertanyaan, jawaban acuan, dan kesesuaian teknis solusi. Klaim berlabel \texttt{CONTRADICTED} atau \texttt{FABRICATED} dihitung sebagai halusinasi, sedangkan klaim \texttt{UNVERIFIABLE} tidak secara otomatis dianggap salah. Jawaban yang tidak mencoba menjawab diberi label \texttt{ABSTAIN}, sementara jawaban yang tidak dapat dinilai secara memadai dilaporkan secara terpisah.
 
-\emph{Hallucination rate} dihitung dalam dua versi sebagai berikut.
-\begin{enumerate}
-    \item \texttt{ABSTAIN} dikeluarkan dari perhitungan. Versi ini menjadi metrik utama:
-    \begin{equation}
+\begin{equation}
     \mathrm{HR}=\frac{H}{N-N_{\mathrm{abs}}-U}\times 100\%,
     \eqcaption{\emph{Hallucination rate}}
-    \end{equation}
-    dengan $H$ jumlah jawaban berhalusinasi, $N$ jumlah seluruh jawaban, $N_{\mathrm{abs}}$ jumlah \texttt{ABSTAIN}, dan $U$ jumlah jawaban yang tidak dapat dinilai.
-    \item \texttt{ABSTAIN} dihitung sebagai jawaban yang gagal. Versi ini dinamai laju kegagalan (\emph{failure rate}), karena penolakan menjawab bukan informasi yang salah, dan dilaporkan sebagai pelengkap untuk menunjukkan apakah laju halusinasi yang rendah disebabkan oleh tingginya proporsi \texttt{ABSTAIN}:
-    \begin{equation}
+\end{equation}
+dengan $H$ jumlah jawaban berhalusinasi, $N$ jumlah seluruh keluaran, $N_{\mathrm{abs}}$ jumlah keluaran berlabel \texttt{ABSTAIN}, dan $U$ jumlah keluaran berlabel \texttt{UNRESOLVED}. Penyebut mencakup jawaban yang mencoba menjawab dan memperoleh label panel yang sah. Halusinasi penuh dan sebagian sama-sama dihitung dalam $H$. Sebaran tingkat keparahan dilaporkan secara deskriptif.
+
+Untuk menjawab RQ2, laju halusinasi dibandingkan pada keenam konfigurasi eksperimen. Evaluasi H1 secara khusus membandingkan HR C-Acc dan C-Acc+Vote terhadap A dan B-Vec. Selisih dihitung dalam poin persentase dengan mengurangkan HR pembanding dari HR konfigurasi yang dibandingkan. Selisih negatif pada perbandingan H1 menunjukkan arah hasil yang sesuai dengan hipotesis. Perbandingan bersifat deskriptif tanpa ambang minimum atau uji signifikansi. HR juga dihitung pada himpunan pertanyaan yang dijawab dan memperoleh penilaian yang sah pada seluruh konfigurasi agar perbandingan dilakukan terhadap pertanyaan yang sama.
+
+\subsubsection{Metrik Pendukung.}
+
+Jumlah dan proporsi \texttt{ABSTAIN} ($N_{\mathrm{abs}}/N$) dan \texttt{UNRESOLVED} ($U/N$) dilaporkan untuk memberi konteks pada penyebut HR. Laju kegagalan (\emph{failure rate}, FR) menggabungkan jawaban berhalusinasi dan penolakan menjawab sebagai dua jenis kegagalan pada kueri yang memperoleh label panel yang sah. FR digunakan untuk melihat apakah arah perbandingan berubah ketika penolakan menjawab ikut diperhitungkan.
+\begin{equation}
     \mathrm{FR}=\frac{H+N_{\mathrm{abs}}}{N-U}\times 100\%.
     \eqcaption{\emph{Failure rate}}
-    \end{equation}
-\end{enumerate}
+\end{equation}
 
-Tingkat keparahan halusinasi dilaporkan secara deskriptif, yaitu \emph{penuh} apabila kesalahan memengaruhi solusi utama dan \emph{sebagian} apabila kesalahan terbatas pada detail pendukung. Agregasi tingkat keparahan dilakukan pada jawaban yang tidak berstatus \texttt{ABSTAIN}, menggunakan skala ordinal faktual (0), sebagian (1), dan penuh (2). Jawaban yang tidak dapat dinilai dilaporkan secara terpisah sebagai \texttt{UNRESOLVED}.
-
-Selain metrik utama, penelitian ini menggunakan metrik pendukung untuk menjelaskan perilaku setiap konfigurasi secara deskriptif. \emph{Faithfulness} mengukur kesesuaian klaim jawaban dengan konteks hasil \emph{retrieval}, sedangkan \emph{citation support} mengukur dukungan sumber yang dikutip terhadap klaim terkait. Relevansi konteks menilai kesesuaian informasi yang diambil dengan pertanyaan, sementara relevansi jawaban menilai kesesuaian respons dengan kebutuhan pertanyaan. Keterlacakan kutipan mengukur keberadaan kutipan yang merujuk pada sumber valid dalam konteks, dan latensi mengukur waktu pemrosesan sistem. Metrik pendukung tidak digunakan sebagai dasar keputusan H1, tetapi dilaporkan untuk membantu interpretasi hasil evaluasi.
-
-Ringkasan metrik evaluasi disajikan pada Tabel~\ref{tab:tab-metrik-evaluasi}.
-
-\begingroup
-\footnotesize
-\setlength{\tabcolsep}{4pt}
-\renewcommand{\arraystretch}{1.25}
-\begin{longtable}{|>{\raggedright\arraybackslash}p{0.15\textwidth}|>{\raggedright\arraybackslash}p{0.12\textwidth}|>{\raggedright\arraybackslash}p{0.27\textwidth}|>{\raggedright\arraybackslash}p{0.19\textwidth}|>{\raggedright\arraybackslash}p{0.14\textwidth}|}
-\caption{Metrik evaluasi utama dan pendukung.}
-\label{tab:tab-metrik-evaluasi}\\
-\hline
-\textbf{Metrik} & \textbf{Peran} & \textbf{Yang diukur} & \textbf{Perhitungan / satuan} & \textbf{Berlaku untuk} \\
-\hline
-\endfirsthead
-\caption[]{Metrik evaluasi utama dan pendukung (lanjutan).}\\
-\hline
-\textbf{Metrik} & \textbf{Peran} & \textbf{Yang diukur} & \textbf{Perhitungan / satuan} & \textbf{Berlaku untuk} \\
-\hline
-\endhead
-\hline
-\endfoot
-\emph{Hallucination rate} (HR) & Utama (dasar H1) & Proporsi jawaban yang memuat sedikitnya satu klaim berlabel \texttt{CONTRADICTED} atau \texttt{FABRICATED}; \texttt{ABSTAIN} dan \texttt{UNRESOLVED} dikeluarkan dari penyebut & $\mathrm{HR}=\dfrac{H}{N-N_{\mathrm{abs}}-U}\times 100\%$ & A, B-Vec, B-Acc, C-Acc, C-Acc+Vote \\
-\hline
-\emph{Failure rate} (FR) & Pelengkap HR & Proporsi jawaban yang berhalusinasi atau menolak menjawab; menunjukkan apakah HR rendah disebabkan oleh tingginya \texttt{ABSTAIN} & $\mathrm{FR}=\dfrac{H+N_{\mathrm{abs}}}{N-U}\times 100\%$ & Semua konfigurasi \\
-\hline
-Tingkat keparahan halusinasi & Deskriptif & Dampak kesalahan: faktual (0), sebagian (1), penuh (2); dilaporkan pada jawaban bukan \texttt{ABSTAIN} & Median ordinal dan sebaran per kelas & Semua konfigurasi \\
-\hline
-Proporsi \texttt{UNRESOLVED} & Pelaporan terpisah & Jawaban yang tidak dapat dinilai secara memadai oleh panel \emph{judge} & $U/N\times 100\%$ & Semua konfigurasi \\
-\hline
-\emph{Faithfulness} & Pendukung & Kesesuaian klaim jawaban dengan konteks hasil \emph{retrieval} & Proporsi klaim yang didukung konteks & Konfigurasi berkonteks (B dan C) \\
-\hline
-\emph{Citation support} & Pendukung & Dukungan item konteks yang dikutip terhadap klaim terkait & Proporsi klaim berkutipan yang didukung item yang dikutip & Konfigurasi berkonteks (B dan C) \\
-\hline
-Relevansi konteks & Pendukung & Kesesuaian informasi hasil \emph{retrieval} dengan pertanyaan & Penilaian panel \emph{judge} per item konteks, dirata-ratakan & Konfigurasi berkonteks (B dan C) \\
-\hline
-Relevansi jawaban & Pendukung & Kesesuaian respons dengan kebutuhan pertanyaan & Penilaian panel \emph{judge} per jawaban, dirata-ratakan & Semua konfigurasi \\
-\hline
-Keterlacakan kutipan & Pendukung (NF2) & Keberadaan kutipan yang merujuk pada sumber valid dalam konteks yang diberikan & Proporsi jawaban dengan sedikitnya satu kutipan valid, atas seluruh jawaban dan atas jawaban bukan \texttt{ABSTAIN} & Konfigurasi berkonteks (B dan C) \\
-\hline
-Latensi & Pendukung (NF3) & Waktu pemrosesan per pertanyaan & Rata-rata waktu \emph{end-to-end} (detik) dan waktu \emph{retrieval}, dibandingkan batas 15 detik & Semua konfigurasi \\
-\hline
-\end{longtable}
-\endgroup
-
-\subsection{Prosedur Eksekusi dan Perbandingan Kondisi}
-\label{subsec:prosedur-pengujian}
-
-Tiga kondisi eksperimen dijalankan dalam lima konfigurasi. Setiap konfigurasi dijalankan satu kali pada 384 pertanyaan uji yang sama. Seluruh jawaban dinilai oleh panel \emph{judge} (Subbab~\ref{subsec:panel-judge}) dengan metrik utama \emph{hallucination rate} dan metrik pendukung yang sama (Subbab~\ref{subsec:metrik-evaluasi}). Matriks eksekusi disajikan pada Tabel~\ref{tab:table-matriks-run}.
+Tabel~\ref{tab:tab-metrik-evaluasi} merangkum ukuran yang digunakan untuk menafsirkan komposisi konteks, relevansi, dan dukungan terhadap klaim. Pada kesetiaan jawaban terhadap konteks dan dukungan kutipan, hanya klaim dengan penilaian dukungan \texttt{YES} atau \texttt{NO} yang masuk penyebut (Lampiran~\ref{subsec:lamp-a5}). Rincian \emph{prompt} penilai disajikan pada Lampiran~\ref{lamp:prompt-judge}.
 
 \begin{table}[!htbp]
 \centering
-\caption{Matriks eksekusi.}
-\label{tab:table-matriks-run}
-\renewcommand{\arraystretch}{1.25}
-\begin{tabular}{|c|l|p{9cm}|}
+\small
+\caption{Metrik utama dan metrik pendukung.}
+\label{tab:tab-metrik-evaluasi}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{0.23\textwidth}|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}p{0.22\textwidth}|}
 \hline
-\textbf{Kondisi} & \textbf{Konfigurasi} & \textbf{Peran} \\
+\textbf{Ukuran} & \textbf{Definisi operasional} & \textbf{Cakupan} \\
 \hline
-A & A & LLM murni, tanpa \emph{retrieval}. \\
+Laju halusinasi (HR) & Proporsi jawaban berhalusinasi di antara jawaban yang mencoba menjawab dan memperoleh label panel yang sah. Metrik utama untuk RQ2, RQ3, dan evaluasi H1. & Seluruh konfigurasi \\
 \hline
-\multirow{2}{*}{B} & B-Vec & RAG konvensional. \emph{Baseline retrieval} vektor. \\
-\cline{2-3}
- & B-Acc & RAG dengan bobot \emph{accepted} tanpa graf. Kontrol pengaruh pembobotan tanpa graf. \\
+Laju kegagalan (FR) & Proporsi keluaran yang berhalusinasi atau berlabel \texttt{ABSTAIN} di antara keluaran dengan label panel yang sah. Pelengkap interpretasi HR. & Seluruh konfigurasi \\
 \hline
-\multirow{2}{*}{C} & C-Acc & GraphRAG dengan bobot \emph{accepted}. Konfigurasi mekanisme yang diusulkan. \\
-\cline{2-3}
- & C-Acc+Vote & GraphRAG dengan bobot \emph{accepted} dan skor suara. Konfigurasi mekanisme yang diusulkan. \\
+Proporsi jawaban yang diterima & Proporsi item konteks yang merupakan jawaban yang diterima oleh penanya pada pertanyaan asalnya. Ukuran ini menunjukkan komposisi konteks pada setiap konfigurasi. & Kondisi B dan C \\
 \hline
-\end{tabular}
+Relevansi konteks & Rata-rata skor kecocokan item konteks terhadap pertanyaan. Skor 1, 0,5, dan 0 diberikan untuk item relevan, relevan sebagian, dan tidak relevan. & Konfigurasi B dan C \\
+\hline
+Relevansi jawaban & Rata-rata skor keterjawaban pertanyaan. Skor 1, 0,5, dan 0 diberikan untuk keluaran yang menjawab, menjawab sebagian, dan tidak menjawab. & Seluruh konfigurasi \\
+\hline
+Kesetiaan jawaban terhadap konteks (\emph{faithfulness}) & Proporsi klaim yang didukung oleh konteks yang diberikan kepada model. & Kondisi B dan C \\
+\hline
+Dukungan kutipan (\emph{citation support}) & Proporsi klaim berkutipan yang didukung oleh item konteks yang dikutip. & Kondisi B dan C \\
+\hline
+\end{tabularx}
 \end{table}
 
+Hasil pengukuran latensi per kueri disajikan pada Lampiran~\ref{sec:lamp-b-latensi}. Contoh penelusuran asal dan jalur pengambilan konteks (\emph{provenance}) disajikan pada Lampiran~\ref{lamp:provenance}.
 
-Kondisi A dan B-Vec menjadi pembanding tanpa pembobotan, B-Acc menjadi kontrol pembobotan tanpa graf, sedangkan C-Acc dan C-Acc+Vote merupakan konfigurasi mekanisme yang diusulkan. Hubungan antara aspek, kebutuhan, hipotesis, metrik, dan kriteria keberhasilan disajikan pada Tabel~\ref{tab:matriks-aspek} (Subbab~\ref{sec:ringkasan-desain}). Hasil perbandingan didasarkan pada label mayoritas panel \emph{judge} dan diperiksa konsistensinya terhadap penilaian masing-masing \emph{judge}.
+\subsection{Prosedur Evaluasi dan Perbandingan Kondisi}
+\label{subsec:prosedur-pengujian}
 
-Pada RQ4, selisih B-Acc dan B-Vec mencerminkan pengaruh pembobotan karena keduanya menggunakan pencarian vektor yang sama. Selisih C-Acc dan B-Acc mencerminkan pengaruh mekanisme pengambilan konteks berbasis graf secara keseluruhan, yaitu penelusuran graf, \emph{semantic expansion}, dan \emph{pool} kandidat yang lebih luas, dan bukan pengaruh struktur graf saja. Normalisasi kemiripan juga dilakukan atas \emph{pool} yang berbeda, sehingga skor ternormalisasi kandidat yang sama dapat berbeda antarkonfigurasi. Pemisahan ini bersifat deskriptif karena setiap konfigurasi dijalankan satu kali.
+Evaluasi dirancang menggunakan 384 pertanyaan uji yang sama pada keenam konfigurasi. Laju halusinasi dihitung berdasarkan hasil agregasi panel penilai dan dibandingkan sesuai tujuan perbandingan pada Tabel~\ref{tab:tujuan-perbandingan-eksperimen}.
+
+Perubahan relevansi konteks dan laju halusinasi pada ketiga konfigurasi GraphRAG dianalisis secara deskriptif tanpa menyimpulkan hubungan sebab-akibat. Hasil Kondisi B digunakan sebagai pembanding tambahan.
 
 %============================================================
 
-\section{Ringkasan Desain dan Keterlacakan}
+\section{Ringkasan Desain dan Pemetaan Pertanyaan Penelitian}
 \label{sec:ringkasan-desain}
 %============================================================
 
-Mekanisme yang dirancang mencakup konstruksi graf pengetahuan berbobot dari SORD, perhitungan bobot keandalan berdasarkan penilaian pengguna, serta pengambilan konteks melalui \emph{entity anchoring}, penelusuran graf, \emph{semantic expansion}, fusi, dan pemilihan kandidat. Evaluasi dirancang melalui tiga kelompok kondisi dengan lima konfigurasi eksperimen untuk membandingkan pengaruh penggunaan konteks eksternal, pembobotan penilaian pengguna, dan mekanisme pengambilan konteks berbasis graf. Rancangan ini ditujukan untuk memenuhi kebutuhan fungsional F1--F5 dan kebutuhan nonfungsional NF1--NF6. Pemenuhan kebutuhan tersebut diverifikasi melalui implementasi dan evaluasi pada bab berikutnya. Keterlacakan kebutuhan fungsional ke komponen desain dan kriteria verifikasinya disajikan pada Tabel~\ref{tab:checklist-f1-f5}, dan keterlacakan kebutuhan nonfungsional pada Tabel~\ref{tab:keterlacakan-nf}. Hubungan antara aspek, kebutuhan, hipotesis, metrik, dan kriteria keberhasilan dirangkum pada Tabel~\ref{tab:matriks-aspek}.
+Tabel~\ref{tab:matriks-aspek} merangkum hubungan pertanyaan penelitian dengan rancangan mekanisme dan evaluasi.
 
-\begingroup
-\footnotesize
+\begin{table}[!htbp]
+\centering
+\small
+\caption{Pemetaan pertanyaan penelitian ke desain dan evaluasi.}
+\label{tab:matriks-aspek}
 \setlength{\tabcolsep}{4pt}
-\renewcommand{\arraystretch}{1.2}
-\begin{longtable}{|>{\raggedright\arraybackslash}p{0.13\textwidth}|>{\raggedright\arraybackslash}p{0.12\textwidth}|>{\raggedright\arraybackslash}p{0.14\textwidth}|>{\raggedright\arraybackslash}p{0.23\textwidth}|>{\raggedright\arraybackslash}p{0.29\textwidth}|}
-\caption{Matriks aspek, kebutuhan, hipotesis, metrik, dan kriteria keberhasilan.}
-\label{tab:matriks-aspek}\\
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\textwidth}{|l|>{\raggedright\arraybackslash}p{0.28\textwidth}|>{\raggedright\arraybackslash}X|}
 \hline
-\textbf{Aspek} & \textbf{Kebutuhan} & \textbf{Hipotesis / RQ} & \textbf{Metrik} & \textbf{Kriteria keberhasilan} \\
+\textbf{RQ} & \textbf{Aspek} & \textbf{Desain atau evaluasi yang digunakan} \\
 \hline
-\endfirsthead
-\caption[]{Matriks aspek, kebutuhan, hipotesis, metrik, dan kriteria keberhasilan (lanjutan).}\\
+RQ1 & Pengembangan GraphRAG dengan pembobotan berbasis penilaian pengguna & 
+Representasi penilaian pengguna sebagai bobot graf pengetahuan serta integrasinya dalam penelusuran graf, fusi skor, dan pemilihan konteks (Subbab~\ref{subsec:bobot-keandalan} dan Subbab~\ref{subsec:pengambilan-konteks}). \\
 \hline
-\textbf{Aspek} & \textbf{Kebutuhan} & \textbf{Hipotesis / RQ} & \textbf{Metrik} & \textbf{Kriteria keberhasilan} \\
+RQ2 & Perbandingan laju halusinasi & 
+Perbandingan HR pada keenam konfigurasi eksperimen serta evaluasi H1. FR melengkapi interpretasi hasil. \\
 \hline
-\endhead
+RQ3 & Kontribusi skor suara & 
+Perbandingan HR C-Acc dan C-Acc+Vote untuk mengevaluasi pengaruh perubahan skema pembobotan dengan melibatkan skor suara. \\
 \hline
-\endfoot
-Representasi bobot & F1 & RQ1 & Graf berbobot terbentuk; pertanyaan tanpa sisi keluar sebelum dan sesudah densifikasi & Graf terbentuk dari seluruh populasi SORD; proporsi pertanyaan tanpa sisi keluar dilaporkan sebelum dan sesudah densifikasi \\
+RQ4 & Relevansi konteks dan laju halusinasi & 
+Analisis perubahan relevansi konteks dalam kaitannya dengan perubahan HR pada ketiga konfigurasi GraphRAG. \\
 \hline
-Integrasi bobot pada pengambilan konteks & F2--F4 & RQ2 & NF2, NF3, NF5, NF6 & Memenuhi kriteria NF2, NF3, NF5, dan NF6 pada Tabel~\ref{tab:kebutuhan-nonfungsional} \\
-\hline
-Efektivitas terhadap halusinasi & NF1 & H1 (RQ3) & \emph{Hallucination rate} (HR) sebagai metrik utama dan \emph{failure rate} (FR) sebagai pelengkap & Selisih HR C-Acc dan C-Acc+Vote terhadap A dan B-Vec bernilai negatif (arah lebih rendah). Tidak ditetapkan ambang minimum dan tidak digunakan uji statistik; besar selisih dilaporkan secara deskriptif. Jumlah dan proporsi \texttt{ABSTAIN} dilaporkan terpisah \\
-\hline
-Kontribusi pembobotan & F4, F5 & RQ4 & Selisih HR B-Acc terhadap B-Vec, C-Acc terhadap B-Acc, dan C-Acc terhadap B-Vec, pada panel dan per \emph{judge} & Besar dan arah selisih dilaporkan secara deskriptif\\
-\hline
-Pengaruh skor suara & F5 & RQ5 & Selisih HR C-Acc+Vote terhadap C-Acc pada panel, dengan hasil per \emph{judge} sebagai pelengkap & Besar dan arah selisih dilaporkan secara deskriptif \\
-\hline
-Keterlacakan kutipan & NF2 & -- & \emph{Valid citation rate} & Seluruh jawaban bukan \texttt{ABSTAIN} memuat sedikitnya satu kutipan yang labelnya terdapat dalam konteks \\
-\hline
-Keandalan kutipan & NF4 & -- & \emph{Citation support} & Pada B-Acc, C-Acc, dan C-Acc+Vote tidak lebih rendah daripada B-Vec \\
-\hline
-Latensi & NF3 & -- & Rerata latensi total per kueri & Tidak melebihi 15 detik; dilaporkan tanpa klaim keunggulan efisiensi \\
-\hline
-Integritas evaluasi & NF5 & -- & Irisan hasil \emph{retrieval} dengan himpunan pengecualian & Tidak ada irisan pada seluruh kueri uji dalam kondisi berkonteks \\
-\hline
-Kontrol perbandingan & NF6 & -- & Variabel kontrol antarkonfigurasi & Sampel, model generatif, struktur \emph{prompt}, model \emph{embedding}, $k=5$, dan instruksi \emph{grounding} sama \\
-\hline
-\end{longtable}
-\endgroup
-
-
-\begin{table}[!htbp]
-\centering
-\caption{Pemetaan kebutuhan fungsional ke komponen dan kriteria verifikasi.}
-\label{tab:checklist-f1-f5}
-\small
-\begin{tabular}{|c|p{0.27\textwidth}|p{0.25\textwidth}|p{0.32\textwidth}|}
-\hline
-\textbf{Kode} & \textbf{Kebutuhan} & \textbf{Komponen} & \textbf{Kriteria verifikasi} \\
-\hline
-F1 & Konstruksi \emph{knowledge graph} berbobot & Konstruksi KG berbobot (Subbab~\ref{subsec:struktur-kg}) & Simpul \texttt{Question}, \texttt{Answer}, \texttt{Tag} dan keenam tipe sisi terbentuk; setiap \texttt{Answer} memiliki atribut \texttt{score} dan \texttt{isAccepted}, dan $s_A$ yang dihitung saat kueri berada dalam $[0,1]$ \\
-\hline
-F2 & Pengindeksan vektor teks & Indeks pertanyaan dan indeks jawaban (Subbab~\ref{subsec:pengambilan-konteks}) & Jumlah vektor sama dengan jumlah pertanyaan dan jawaban yang diindeks; pencarian mengembalikan identitas yang dapat dipetakan ke KG \\
-\hline
-F3 & Pemetaan kueri ke KG (\emph{entity anchoring}) & \emph{Entity anchoring} tingkat jawaban (Subbab~\ref{subsec:pengambilan-konteks}) & Setiap kueri memperoleh \emph{seed node}; kandidat awal identik dengan hasil Kondisi B \\
-\hline
-F4 & Pengambilan konteks berbobot & Penelusuran graf, \emph{semantic expansion}, fusi (Subbab~\ref{subsec:pengambilan-konteks}) & Konteks berisi $k{=}5$ jawaban berlabel sumber; pembobotan yang sama dapat diterapkan tanpa graf (B-Acc); irisan dengan himpunan pengecualian kosong \\
-\hline
-F5 & Protokol evaluasi komparatif & Desain evaluasi (Subbab~\ref{sec:rancangan-evaluasi}) & Lima konfigurasi dijalankan pada 384 pertanyaan yang sama; \emph{hallucination rate} dihitung oleh panel \emph{judge} \\
-\hline
-\end{tabular}
+\end{tabularx}
 \end{table}
 
-\begin{table}[!htbp]
-\centering
-\caption{Keterlacakan kebutuhan nonfungsional ke komponen desain dan bukti verifikasi.}
-\label{tab:keterlacakan-nf}
-\small
-\begin{tabular}{|c|p{0.22\textwidth}|p{0.25\textwidth}|p{0.35\textwidth}|}
-\hline
-\textbf{Kode} & \textbf{Kebutuhan} & \textbf{Komponen desain} & \textbf{Bukti verifikasi} \\
-\hline
-NF1 & Laju halusinasi & Subbab~\ref{subsec:metrik-evaluasi} & \emph{Hallucination rate} setiap konfigurasi dan selisihnya \\
-\hline
-NF2 & Keterlacakan & Subbab~\ref{subsec:penyaringan-konteks}, \ref{subsec:pengendalian-variabel} & Proporsi jawaban yang menyertakan kutipan valid (konfigurasi yang menggunakan konteks) \\
-\hline
-NF3 & Latensi & Subbab~\ref{subsec:metrik-evaluasi} & Waktu respons rata-rata setiap konfigurasi \\
-\hline
-NF4 & Keandalan kutipan & Subbab~\ref{subsec:pengendalian-variabel}, \ref{subsec:metrik-evaluasi} & \emph{Citation support} (konfigurasi yang menggunakan konteks) \\
-\hline
-NF5 & Integritas evaluasi & Subbab~\ref{subsec:leakage} & Irisan hasil \emph{retrieval} dan himpunan pengecualian kosong pada setiap kueri \\
-\hline
-NF6 & Perbandingan antarkondisi & Subbab~\ref{subsec:pengendalian-variabel} & Variabel yang dikendalikan identik pada seluruh konfigurasi \\
-\hline
-\end{tabular}
-\end{table}
-
-Bab ini berfokus pada perancangan mekanisme dan protokol evaluasi. Implementasi, nilai parameter yang dipilih pada himpunan pengembangan, serta hasil evaluasi dijelaskan pada bab-bab berikutnya.
+Implementasi metode dijelaskan pada Bab~\ref{chap:implementasi}, sedangkan hasil evaluasi dan analisis berdasarkan pertanyaan penelitian dilaporkan pada Bab~\ref{chap:evaluasi}.

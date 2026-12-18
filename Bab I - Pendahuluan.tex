@@ -7,27 +7,27 @@
 
 Perkembangan kecerdasan buatan (\emph{Artificial Intelligence}, AI) telah mendorong pemanfaatan \emph{Large Language Model} (LLM) untuk memahami dan menghasilkan bahasa alami. LLM umumnya menggunakan arsitektur \emph{Transformer} dan dilatih pada korpus teks berskala besar sehingga mampu menjalankan berbagai tugas berbasis bahasa \autocite{Kumar2024}. Pengembangan LLM diawali dengan pelatihan awal (\emph{pretraining}) untuk membangun kemampuan dasar model, yang selanjutnya dapat disesuaikan untuk tugas tertentu melalui \emph{transfer learning}, salah satunya dengan teknik \emph{fine-tuning}. LLM juga dapat memanfaatkan instruksi, contoh, atau informasi tambahan melalui \emph{in-context learning} pada tahap inferensi tanpa memperbarui parameter model \autocite{Patil2024}. Kemampuan LLM mencakup pemahaman bahasa alami (\emph{natural language understanding}), pembangkitan teks (\emph{text generation}), sistem percakapan (\emph{conversational agents}), dan penerjemahan bahasa (\emph{machine translation}) \autocite{Qin2025}. Berbagai kemampuan tersebut mendorong pemanfaatan LLM di berbagai bidang untuk membantu pencarian informasi, menjawab pertanyaan, dan menyelesaikan tugas sehari-hari. Seiring dengan meningkatnya pemanfaatan LLM, kualitas jawaban yang dihasilkan menjadi aspek penting karena informasi tersebut dapat digunakan sebagai dasar pengambilan keputusan atau penentuan tindakan oleh pengguna \autocite{Syeda2026, WangXL2026}.
 
-Meskipun demikian, LLM masih menghadapi permasalahan mendasar berupa kecenderungan menghasilkan informasi yang tampak meyakinkan, tetapi tidak sesuai dengan fakta \autocite{Ji2023, YizhengHuang2026}. Fenomena ini dikenal sebagai halusinasi (\emph{hallucination}). \textcite{Ji2023} mendefinisikan halusinasi sebagai keluaran model yang tidak dapat diverifikasi secara faktual, tidak konsisten dengan konteks yang diberikan, atau tidak memiliki dasar yang jelas. Adapun \textcite{Huang2025} mengklasifikasikan halusinasi menjadi dua jenis, yaitu \emph{factuality hallucination}, yaitu keluaran yang tidak sesuai dengan fakta dunia nyata, dan \emph{faithfulness hallucination}, yaitu keluaran yang menyimpang dari instruksi atau konteks yang diberikan.
+Meskipun demikian, LLM masih menghadapi permasalahan mendasar berupa kecenderungan menghasilkan informasi yang tampak meyakinkan, tetapi tidak sesuai dengan fakta \autocite{Ji2023, YizhengHuang2026}. Fenomena ini dikenal sebagai halusinasi (\emph{hallucination}). \textcite{Ji2023} mendefinisikan halusinasi sebagai keluaran model yang tidak dapat diverifikasi secara faktual, tidak konsisten dengan konteks yang diberikan, atau tidak memiliki dasar yang jelas. Adapun \textcite{Huang2025} mengklasifikasikan halusinasi menjadi dua jenis, yakni halusinasi faktual (\emph{factuality hallucination}) yang merujuk pada keluaran yang tidak sesuai dengan fakta dunia nyata, dan halusinasi kesetiaan (\emph{faithfulness hallucination}) yang merujuk pada keluaran yang menyimpang dari instruksi atau konteks yang diberikan.
 
-\textcite{Huang2025} mengelompokkan penyebab halusinasi ke dalam tiga tahap, yaitu data, pelatihan, dan inferensi. Pada tahap data, misinformasi dan bias dalam data pra-pelatihan dapat memengaruhi pengetahuan yang dibentuk oleh model. Keterbatasan cakupan data juga membuat model kurang mampu menangani topik yang jarang dibahas. Model juga tidak memiliki pengetahuan tentang informasi yang muncul setelah pelatihan selesai. Pada tahap pelatihan, \emph{supervised fine-tuning} dapat mendorong model untuk selalu memberikan jawaban meskipun tidak memiliki pengetahuan yang cukup, sedangkan \emph{reinforcement learning from human feedback} dapat membuat model lebih mengutamakan jawaban yang disukai penilai daripada kebenaran faktual. Pada tahap inferensi, halusinasi dapat dipicu oleh strategi \emph{decoding} yang kurang optimal, kecenderungan model untuk terlalu mengandalkan teks yang sedang dihasilkan, serta kegagalan penalaran. Terkait keterbatasan pengetahuan, \textcite{YizhengHuang2026} menyebut bahwa ketergantungan LLM pada data pelatihan yang terbatas membuat model kurang baik pada bidang khusus, sulit mengikuti data yang terus berubah, dan rentan menghasilkan jawaban yang keliru namun meyakinkan.
+\textcite{Huang2025} mengelompokkan penyebab halusinasi ke dalam tiga tahap, yaitu data, pelatihan, dan inferensi. Pada tahap data, misinformasi dan bias dalam data pra-pelatihan dapat memengaruhi pengetahuan yang dibentuk oleh model. Keterbatasan cakupan data juga membuat model kurang mampu menangani topik yang jarang dibahas. Model juga memiliki keterbatasan dalam menjawab pertanyaan mengenai informasi yang muncul setelah proses pelatihan selesai. Pada tahap pelatihan, \emph{supervised fine-tuning} dapat mendorong model untuk selalu memberikan jawaban meskipun tidak memiliki pengetahuan yang cukup, sedangkan \emph{reinforcement learning from human feedback} dapat membuat model lebih mengutamakan jawaban yang disukai penilai daripada kebenaran faktual. Pada tahap inferensi, halusinasi dapat dipicu oleh strategi \emph{decoding} yang kurang optimal, kecenderungan model untuk terlalu mengandalkan teks yang sedang dihasilkan, serta kegagalan penalaran. Terkait keterbatasan pengetahuan, \textcite{YizhengHuang2026} menyebut bahwa ketergantungan LLM pada data pelatihan yang terbatas membuat model kurang baik pada bidang khusus, sulit mengikuti data yang terus berubah, dan rentan menghasilkan jawaban yang keliru namun meyakinkan.
 
-Berbagai pendekatan telah dilakukan untuk mengurangi halusinasi, dan secara umum pendekatan tersebut selaras dengan mekanisme pengembangan LLM. Pada tahap penyesuaian parameter, keterbatasan pengetahuan model diatasi melalui \emph{fine-tuning}, yaitu pelatihan lanjutan dengan data tambahan \autocite{Hendawi2026}. Meski demikian, pendekatan ini memerlukan biaya komputasi yang tinggi, berpotensi menimbulkan konflik pengetahuan, serta berisiko menurunkan kemampuan umum model \autocite{WangXL2026}. Sebagai alternatif, \emph{in-context learning} memungkinkan LLM memanfaatkan instruksi, contoh, atau informasi tambahan melalui \emph{prompt} tanpa memperbarui parameter model \autocite{Patil2024, Hendawi2026}. Akan tetapi, penyediaan informasi secara langsung melalui \emph{prompt} memerlukan pemilihan konteks yang relevan oleh pengguna.
+Berbagai pendekatan telah dikembangkan untuk mengurangi halusinasi pada LLM, baik melalui penyesuaian parameter model maupun penyediaan informasi tambahan pada tahap inferensi. Pada tahap penyesuaian parameter, keterbatasan pengetahuan model diatasi melalui \emph{fine-tuning}, yaitu pelatihan lanjutan dengan data tambahan \autocite{Hendawi2026}. Meski demikian, pendekatan ini memerlukan biaya komputasi yang tinggi, berpotensi menimbulkan konflik pengetahuan, serta berisiko menurunkan kemampuan umum model \autocite{WangXL2026}. Sebagai alternatif, \emph{in-context learning} memungkinkan LLM memanfaatkan instruksi, contoh, atau informasi tambahan melalui \emph{prompt} tanpa memperbarui parameter model \autocite{Patil2024, Hendawi2026}. Akan tetapi, penyediaan informasi secara langsung melalui \emph{prompt} memerlukan pemilihan konteks yang relevan oleh pengguna.
 
 \emph{Retrieval-Augmented Generation} (RAG) \autocite{Lewis2020} memungkinkan penyediaan konteks secara otomatis dengan mengambil informasi dari sumber eksternal pada tahap inferensi. Proses RAG umumnya mencakup pengindeksan (\emph{indexing}), pengambilan informasi (\emph{retrieval}), dan pembangkitan jawaban (\emph{generation}) \autocite{YizhengHuang2026, WangXL2026}. Pendekatan ini dinilai lebih hemat biaya dibandingkan pelatihan ulang dalam skala besar \autocite{YizhengHuang2026} serta dapat meningkatkan akurasi dan interpretabilitas jawaban tanpa memerlukan \emph{fine-tuning} yang kompleks \autocite{DelaCruzCabello2025}. Akan tetapi, RAG masih rentan terhadap halusinasi ketika informasi yang diambil tidak relevan, tidak akurat, atau menyesatkan \autocite{YizhengHuang2026, Huang2025}. RAG konvensional juga umumnya merepresentasikan pengetahuan sebagai potongan teks terpisah dan mengutamakan kesesuaian semantik antara kueri dan dokumen, sehingga hubungan antarinformasi belum dimanfaatkan secara eksplisit dalam proses pengambilan konteks \autocite{WangXL2026, Syeda2026}. Keterbatasan tersebut mendorong pengembangan \emph{Graph-based Retrieval-Augmented Generation} (GraphRAG), yang merepresentasikan pengetahuan sebagai graf dan memanfaatkan hubungan antarinformasi melalui penelusuran graf untuk memperoleh konteks yang relevan \autocite{WangXL2026, Syeda2026}.
 
-GraphRAG merepresentasikan basis pengetahuan sebagai graf pengetahuan (\emph{knowledge graph}), dengan simpul sebagai entitas dan sisi sebagai hubungan antarentitas, yang kemudian dimanfaatkan dalam pengambilan konteks bagi LLM \autocite{WangXL2026, Syeda2026}. Menurut \textcite{Zhu2026}, GraphRAG memiliki tiga karakteristik utama, yaitu representasi pengetahuan berbentuk graf yang memodelkan entitas dan relasi secara eksplisit, pengambilan konteks melalui penelusuran graf yang memungkinkan penalaran bertahap (\emph{multi-hop reasoning}), serta integrasi informasi dengan mempertimbangkan hubungan antarentitas. Integrasi LLM dengan graf pengetahuan dilaporkan dapat meningkatkan kemampuan penalaran berbasis pengetahuan dan mengurangi kecenderungan model menghasilkan informasi yang tidak sesuai fakta \autocite{Pan2024}, dan sejumlah penelitian melaporkan peningkatan kinerja GraphRAG pada berbagai domain \autocite{Zhou2026, Ali2026, BenKhalifa2026, Kamalipour2026}. Meski demikian, peningkatan tersebut tidak selalu konsisten. GraphRAG dilaporkan lebih rendah daripada RAG konvensional pada salah satu tolok ukur tanya jawab, sehingga efektivitasnya bergantung pada karakteristik dan metrik evaluasi \autocite{Yang2025}.
+GraphRAG merepresentasikan basis pengetahuan sebagai graf pengetahuan (\emph{knowledge graph}), dengan simpul sebagai entitas dan sisi sebagai hubungan antarentitas, yang kemudian dimanfaatkan dalam pengambilan konteks bagi LLM \autocite{WangXL2026, Syeda2026}. Menurut \textcite{Zhu2026}, GraphRAG memiliki tiga karakteristik utama, yaitu representasi pengetahuan berbentuk graf yang memodelkan entitas dan relasi secara eksplisit, pengambilan konteks melalui penelusuran graf yang memungkinkan penalaran bertahap (\emph{multi-hop reasoning}), serta integrasi informasi dengan mempertimbangkan hubungan antarentitas. Integrasi LLM dengan graf pengetahuan dilaporkan dapat meningkatkan kemampuan penalaran berbasis pengetahuan dan mengurangi kecenderungan model menghasilkan informasi yang tidak sesuai fakta \autocite{Pan2024}, dan sejumlah penelitian melaporkan peningkatan kinerja GraphRAG pada berbagai domain \autocite{Zhou2026, Ali2026, BenKhalifa2026, Kamalipour2026}. Meski demikian, peningkatan tersebut tidak selalu konsisten. GraphRAG dilaporkan memiliki kinerja yang lebih rendah dibandingkan RAG konvensional pada salah satu tolok ukur tanya jawab, sehingga kinerjanya bergantung pada karakteristik tugas dan metrik evaluasi yang digunakan \autocite{Yang2025}.
 
-Meskipun demikian, pemanfaatan hubungan antarinformasi belum menjamin keandalan konteks yang diambil. RAG maupun GraphRAG tetap bergantung pada kualitas sumber pengetahuan eksternal yang memiliki tingkat akurasi, kemutakhiran, dan cakupan yang beragam \autocite{WangXL2026}. Informasi yang keliru atau usang dapat meningkatkan risiko halusinasi \autocite{Huang2025}, sementara keandalan dan keberlanjutan data masih menjadi tantangan dalam integrasi LLM dengan basis pengetahuan \autocite{Yang2025}. Selain mempertimbangkan relevansi dan hubungan antarinformasi, mekanisme pengambilan konteks perlu mempertimbangkan keandalan sumber pengetahuan.
+Meskipun demikian, pemanfaatan hubungan antarinformasi belum menjamin keandalan konteks yang diambil. RAG maupun GraphRAG tetap bergantung pada kualitas sumber pengetahuan eksternal yang memiliki tingkat akurasi, kemutakhiran, dan cakupan yang beragam \autocite{WangXL2026}. Informasi yang keliru atau usang dapat meningkatkan risiko halusinasi \autocite{Huang2025}, sementara keandalan dan keberlanjutan data masih menjadi tantangan dalam integrasi LLM dengan basis pengetahuan \autocite{Yang2025}. Relevansi konteks menunjukkan kesesuaian informasi terhadap pertanyaan, sedangkan keandalan berkaitan dengan tingkat keterpercayaan informasi. Konteks yang relevan belum tentu memuat informasi yang benar, sementara informasi yang dinilai andal belum tentu relevan terhadap pertanyaan yang diajukan. Oleh karena itu, mekanisme pengambilan konteks perlu mempertimbangkan relevansi dan keandalan sumber pengetahuan.
 
-Sejumlah penelitian telah mempertimbangkan keandalan sumber pengetahuan dalam pendekatan berbasis graf. \textcite{Shi2026} menggunakan bobot kepercayaan berdasarkan asal-usul dan kualitas dokumen. \textcite{Asghari2026} memanfaatkan indikator keandalan untuk mengurangi penggunaan informasi yang kurang terpercaya, sementara \textcite{LiTrustProp2026} menggunakan umpan balik manusia yang disimulasikan untuk menilai keandalan dokumen melalui hubungan dalam graf. Pada konten penilaian pengguna, \textcite{Kleybolte2026} menyimpan penilaian pengguna sebagai atribut graf, sedangkan \textcite{Banerjee2024} memanfaatkan graf untuk mengambil informasi dari platform tanya jawab. Sejumlah pendekatan tersebut dilaporkan meningkatkan kinerja GraphRAG \autocite{Shi2026} serta kualitas pengambilan informasi dan ketepatan jawaban \autocite{LiTrustProp2026}.
+Sejumlah penelitian telah mempertimbangkan keandalan sumber pengetahuan dalam pendekatan berbasis graf. \textcite{Shi2026} menggunakan bobot kepercayaan berdasarkan asal-usul dan kualitas dokumen. \textcite{Asghari2026} memanfaatkan indikator keandalan untuk mengurangi penggunaan informasi yang kurang tepercaya, sementara \textcite{LiTrustProp2026} menggunakan umpan balik manusia yang disimulasikan untuk menilai keandalan dokumen melalui hubungan dalam graf. Dalam konteks penilaian pengguna, \textcite{Kleybolte2026} menyimpan penilaian pengguna sebagai atribut graf, sedangkan \textcite{Banerjee2024} memanfaatkan graf untuk mengambil informasi dari platform tanya jawab. Sejumlah pendekatan tersebut dilaporkan meningkatkan kinerja GraphRAG \autocite{Shi2026} serta kualitas pengambilan informasi dan ketepatan jawaban \autocite{LiTrustProp2026}.
 
-Berdasarkan telaah literatur, penelitian yang ditinjau belum memanfaatkan penilaian pengguna yang tersedia pada platform sebagai dasar pembobotan graf pengetahuan dalam proses pengambilan konteks GraphRAG. Penelitian sebelumnya menggunakan karakteristik dokumen atau tingkat keyakinan informasi sebagai dasar pembobotan \autocite{Shi2026, Asghari2026}. Umpan balik manusia pada \textcite{LiTrustProp2026} disimulasikan, sehingga tidak berasal dari penilaian pengguna pada platform. Adapun penilaian pengguna pada graf pengetahuan telah direpresentasikan sebagai atribut, tetapi belum digunakan sebagai bobot dalam pengambilan konteks \autocite{Kleybolte2026, Banerjee2024}. Untuk menjawab kesenjangan tersebut, penelitian ini mengusulkan pengembangan mekanisme pembobotan graf pengetahuan berbasis penilaian pengguna yang diintegrasikan ke dalam proses pengambilan konteks GraphRAG. Mekanisme ini bertujuan untuk memprioritaskan informasi yang dinilai lebih andal berdasarkan penilaian pengguna, sehingga konteks yang diberikan kepada LLM diharapkan dapat mengurangi risiko halusinasi.
+Berdasarkan telaah literatur, penelitian yang ditinjau belum memanfaatkan penilaian pengguna yang tersedia pada platform sebagai dasar pembobotan graf pengetahuan dalam proses pengambilan konteks GraphRAG. Penelitian terdahulu menggunakan karakteristik dokumen, indikator keandalan, atau umpan balik manusia yang disimulasikan sebagai dasar pembobotan. Adapun penilaian pengguna yang tersedia pada platform telah direpresentasikan sebagai atribut graf, tetapi belum dimanfaatkan sebagai bobot dalam pengambilan konteks. Kesenjangan tersebut menjadi dasar pengembangan mekanisme pembobotan graf pengetahuan berbasis penilaian pengguna dalam penelitian ini.
 
-Kebaruan penelitian ini terletak pada tiga hal. Pertama, pada mekanisme: penilaian pengguna yang melekat pada platform, yaitu status \emph{accepted answer} dan skor suara, dijadikan bobot keandalan jawaban pada graf pengetahuan dan digunakan langsung dalam pengambilan konteks. Kedua, pada aturan bobot: bobot jawaban dinormalisasi secara logaritmik terhadap persentil ke-99 skor suara, dikalikan dengan bobot sisi antarpertanyaan menjadi bobot jalur, lalu digabungkan dengan kemiripan semantik pada skor akhir kandidat. Ketiga, pada temuan desain: perbandingan lima konfigurasi memisahkan pengaruh pembobotan dari pengaruh struktur graf. Berbeda dengan studi terdekat, pembobotan pada penelitian ini tidak diturunkan dari asal-usul atau kualitas dokumen \autocite{Shi2026}, indikator keandalan terprogram \autocite{Asghari2026}, maupun umpan balik manusia yang disimulasikan \autocite{LiTrustProp2026}. Penilaian pengguna pada graf juga tidak hanya disimpan sebagai atribut \autocite{Kleybolte2026}, dan jawaban yang diterima tidak hanya dipakai sebagai kunci jawaban \autocite{Banerjee2024}. Perbandingan rinci dengan penelitian terdahulu disajikan pada Bab~II.
+Kontribusi penelitian ini terletak pada pengembangan mekanisme pembobotan graf pengetahuan berbasis penilaian pengguna yang diintegrasikan ke dalam proses pengambilan konteks GraphRAG. Penilaian pengguna dimanfaatkan sebagai indikator keandalan sumber pengetahuan untuk membentuk bobot jawaban, bukan sebagai jaminan kebenaran faktual. Bobot tersebut digunakan dalam penelusuran graf dan dikombinasikan dengan kemiripan semantik dalam pemeringkatan kandidat konteks. Dengan demikian, mekanisme pengambilan konteks mempertimbangkan relevansi dan keandalan sumber pengetahuan.
 
-Efektivitas mekanisme yang diusulkan perlu diuji melalui evaluasi yang terstruktur. \textcite{Gu2026} menyatakan bahwa pengukuran keandalan LLM masih menjadi tantangan dan memerlukan metode evaluasi yang jelas. Salah satu ukuran yang digunakan adalah laju halusinasi (\emph{hallucination rate}), yaitu proporsi jawaban yang tidak sesuai fakta atau tidak didukung informasi yang tersedia \autocite{Syeda2026}. Oleh karena itu, penelitian ini mengevaluasi pengaruh pembobotan graf berbasis penilaian pengguna terhadap laju halusinasi pada jawaban LLM.
+Penelitian ini berfokus pada halusinasi faktual, yaitu keluaran LLM yang mengandung klaim faktual yang keliru atau dikarang. Laju halusinasi (\emph{hallucination rate}) digunakan sebagai metrik utama dalam evaluasi penelitian. Pengukuran halusinasi memerlukan kriteria penilaian yang jelas untuk menentukan kebenaran faktual jawaban yang dihasilkan LLM \autocite{Gu2026}. Analisis juga dilakukan untuk mengetahui keterkaitan antara perubahan laju halusinasi dan relevansi konteks.
 
-Evaluasi dilakukan menggunakan data Stack Overflow sebagai studi kasus karena platform ini menyediakan penilaian pengguna terhadap jawaban, berupa skor suara (\emph{upvote}) dan penanda jawaban yang diterima (\emph{accepted answer}) \autocite{Kleybolte2026}. Data Stack Overflow juga memiliki hubungan antara pertanyaan, jawaban, tag, dan pengguna, serta keterkaitan antarpertanyaan yang memungkinkan representasi dalam bentuk graf pengetahuan \autocite{Fatima2026}. Karakteristik tersebut mendukung evaluasi mekanisme pembobotan graf berbasis penilaian pengguna untuk mengurangi halusinasi pada jawaban LLM. Mekanisme yang dikembangkan juga berpotensi diterapkan pada sumber pengetahuan lain yang memiliki penilaian pengguna dan hubungan antarinformasi serupa, sebagaimana dijelaskan pada Subbab~\ref{sec:ruang-lingkup}.
+Evaluasi dilakukan menggunakan data Stack Overflow sebagai studi kasus karena platform ini menyediakan penilaian pengguna terhadap jawaban, berupa skor suara (\emph{vote score}) dan penanda jawaban yang diterima (\emph{accepted answer}) \autocite{Kleybolte2026}. Data Stack Overflow juga memiliki hubungan antara pertanyaan, jawaban, tag, dan pengguna, serta keterkaitan antarpertanyaan yang memungkinkan representasi dalam bentuk graf pengetahuan \autocite{Fatima2026}. Karakteristik tersebut mendukung evaluasi mekanisme pembobotan graf berbasis penilaian pengguna untuk mengurangi halusinasi pada jawaban LLM. Mekanisme yang dikembangkan juga berpotensi diterapkan pada sumber pengetahuan lain yang memiliki penilaian pengguna dan hubungan antarinformasi serupa, sebagaimana dijelaskan pada Subbab~\ref{sec:ruang-lingkup}.
 
 % =========================================================
 \section{Rumusan Masalah}
@@ -35,80 +35,62 @@ Evaluasi dilakukan menggunakan data Stack Overflow sebagai studi kasus karena pl
 
 Berdasarkan latar belakang yang telah diuraikan, kondisi ideal yang diharapkan adalah LLM mampu menghasilkan jawaban yang sesuai dengan fakta melalui mekanisme pengambilan konteks yang mempertimbangkan relevansi dan keandalan sumber pengetahuan.
 
-Akan tetapi, berdasarkan telaah literatur, penelitian yang ditinjau belum memanfaatkan penilaian pengguna yang tersedia pada platform sebagai dasar pembobotan graf pengetahuan dalam proses pengambilan konteks GraphRAG. Penelitian sebelumnya lebih banyak menggunakan karakteristik dokumen atau tingkat keyakinan informasi sebagai dasar pembobotan \autocite{Shi2026, Asghari2026}, sedangkan penilaian pengguna pada graf pengetahuan telah direpresentasikan sebagai atribut, tetapi belum dimanfaatkan sebagai bobot dalam pengambilan konteks \autocite{Kleybolte2026, Banerjee2024}. Kesenjangan tersebut menjadi dasar perumusan masalah utama penelitian ini sebagai berikut.
+Namun, berdasarkan telaah literatur, penelitian yang ditinjau belum memanfaatkan penilaian pengguna yang tersedia pada platform sebagai dasar pembobotan graf pengetahuan dalam proses pengambilan konteks GraphRAG. Kesenjangan tersebut menjadi dasar perumusan masalah utama penelitian ini sebagai berikut.
 
 \begin{quote}
 \textbf{Bagaimana mengembangkan mekanisme pembobotan graf pengetahuan berbasis penilaian pengguna dalam GraphRAG, serta bagaimana pengaruhnya terhadap laju halusinasi pada \emph{Large Language Model}?}
 \end{quote}
 
-Untuk menjawab masalah utama tersebut, penelitian ini merumuskan lima pertanyaan penelitian. Dua pertanyaan pertama berfokus pada pengembangan mekanisme pembobotan dan pengambilan konteks, sedangkan tiga pertanyaan berikutnya berfokus pada evaluasi pengaruh pendekatan yang dikembangkan terhadap laju halusinasi LLM.
+Masalah utama tersebut dijabarkan menjadi empat pertanyaan penelitian (\emph{research questions}, RQ) sebagai berikut.
 
 \begin{enumerate}
-    \item Bagaimana merepresentasikan penilaian pengguna, berupa skor suara dan penanda jawaban yang diterima, sebagai bobot keandalan pada graf pengetahuan?
+    \item Bagaimana mengembangkan GraphRAG dengan pembobotan graf pengetahuan berbasis penilaian pengguna dalam proses pengambilan konteks?
 
-    \item Bagaimana bobot keandalan tersebut diintegrasikan ke dalam proses pengambilan konteks GraphRAG sehingga konteks yang diberikan kepada LLM mempertimbangkan keandalan sumber?
+    \item Bagaimana perbedaan laju halusinasi antara LLM murni, RAG, dan GraphRAG dengan variasi pembobotan berbasis penilaian pengguna?
 
-    \item Seberapa besar perbedaan laju halusinasi antara LLM murni, RAG konvensional, dan GraphRAG berbobot penilaian pengguna?
+    \item Bagaimana pengaruh penambahan skor suara pada pembobotan graf pengetahuan terhadap laju halusinasi LLM dibandingkan dengan pembobotan yang hanya menggunakan penanda jawaban yang diterima?
 
-    \item Seberapa besar kontribusi pembobotan penilaian pengguna terhadap perbedaan laju halusinasi dibandingkan RAG konvensional?
-
-    \item Apakah penambahan sinyal penilaian kedua pada bobot memberikan perbedaan laju halusinasi dibandingkan bobot dengan satu sinyal penilaian?
+    \item Bagaimana perubahan laju halusinasi berkaitan dengan perubahan relevansi konteks pada GraphRAG dengan pembobotan graf pengetahuan berbasis penilaian pengguna?
 \end{enumerate}
-
 % =========================================================
 \section{Tujuan}
 \label{sec:tujuan}
 % =========================================================
 
-Tujuan umum penelitian ini adalah mengembangkan mekanisme pembobotan graf pengetahuan berbasis penilaian pengguna pada GraphRAG, serta mengukur pengaruhnya terhadap halusinasi pada LLM. Adapun tujuan khusus dari penelitian ini adalah sebagai berikut.
-
+Tujuan umum penelitian ini adalah mengembangkan mekanisme pembobotan graf pengetahuan berbasis penilaian pengguna pada GraphRAG serta mengukur pengaruhnya terhadap laju halusinasi pada LLM. Adapun tujuan khusus penelitian ini adalah sebagai berikut.
 
 \begin{enumerate}
-    \item Merepresentasikan penilaian pengguna, berupa skor suara dan penanda jawaban yang diterima, sebagai bobot keandalan pada graf pengetahuan.
-    \item Mengintegrasikan bobot keandalan tersebut ke dalam proses pengambilan konteks GraphRAG, sehingga konteks yang diberikan kepada LLM mempertimbangkan keandalan sumber.
-    \item Mengukur perbedaan laju halusinasi (\emph{hallucination rate}) antara LLM murni, RAG konvensional, dan GraphRAG berbobot penilaian pengguna.
-    \item Mengukur kontribusi pembobotan penilaian pengguna terhadap perbedaan laju halusinasi antara GraphRAG berbobot dan RAG konvensional.
-    \item Mengukur perbedaan laju halusinasi antara bobot dengan satu sinyal penilaian dan bobot dengan dua sinyal penilaian.
-\end{enumerate}
+    \item Mengembangkan GraphRAG dengan merepresentasikan penilaian pengguna sebagai bobot keandalan pada graf pengetahuan dan mengintegrasikan bobot tersebut ke dalam proses pengambilan serta pemeringkatan konteks.
 
-Target utama penelitian ini adalah laju halusinasi (\emph{hallucination rate}). Metrik lain, yaitu \emph{faithfulness}, relevansi, keterlacakan kutipan, dan latensi, berfungsi sebagai metrik pendukung untuk menunjukkan \emph{trade-off} yang menyertai perubahan laju halusinasi.
+    \item Membandingkan laju halusinasi antara LLM murni, RAG, dan GraphRAG dengan variasi pembobotan berbasis penilaian pengguna.
+
+    \item Menganalisis pengaruh penambahan skor suara terhadap laju halusinasi pada GraphRAG dibandingkan dengan pembobotan yang hanya menggunakan penanda jawaban yang diterima.
+
+   \item Menganalisis perubahan laju halusinasi dalam kaitannya dengan perubahan relevansi konteks pada GraphRAG dengan pembobotan graf pengetahuan berbasis penilaian pengguna.
+\end{enumerate}
 
 % =========================================================
 \section{Manfaat Penelitian}
 % =========================================================
 
-Penelitian ini diharapkan memberikan manfaat teoritis dan manfaat praktis sebagai berikut.
+Penelitian ini diharapkan memberikan manfaat teoretis dan praktis sebagai berikut.
 
-\subsection*{Manfaat Teoritis}
+\subsection*{Manfaat Teoretis}
 
 \begin{enumerate}
-    \item Mekanisme pembobotan graf pengetahuan berbasis penilaian pengguna.
+    \item Memberikan kontribusi terhadap pengembangan GraphRAG melalui mekanisme pembobotan graf pengetahuan berbasis penilaian pengguna yang mempertimbangkan keandalan sumber dalam proses pengambilan konteks.
 
-    Penelitian ini mengusulkan mekanisme yang menggunakan penilaian pengguna sebagai bobot keandalan pada graf pengetahuan dan pada proses pengambilan konteks GraphRAG. Mekanisme ini memperkaya literatur pada persimpangan antara \emph{information retrieval}, graf pengetahuan, dan LLM, khususnya terkait pemanfaatan keandalan sumber dalam GraphRAG.
+    \item Memberikan bukti empiris mengenai perubahan laju halusinasi melalui pemanfaatan pembobotan berbasis penilaian pengguna pada RAG dan GraphRAG.
 
-    \item Bukti empiris mengenai kontribusi pembobotan.
-
-    Penelitian ini memberikan bukti empiris mengenai seberapa besar pembobotan penilaian pengguna berkontribusi terhadap laju halusinasi. Bukti ini dapat menjadi dasar bagi penelitian lanjutan yang ingin menguji mekanisme serupa pada sumber pengetahuan lain.
-
-    \item Protokol evaluasi halusinasi yang membandingkan kondisi secara bertahap.
-
-    Protokol yang memisahkan pengaruh \emph{retrieval} dan bobot penilaian pengguna dapat menjadi rujukan metodologis bagi penelitian mitigasi halusinasi LLM yang ingin mengukur kontribusi setiap komponen.
+    \item Memberikan pemahaman mengenai perubahan laju halusinasi dalam kaitannya dengan perubahan relevansi konteks pada pengambilan konteks berbobot.
 \end{enumerate}
 
 \subsection*{Manfaat Praktis}
 
 \begin{enumerate}
-    \item Mekanisme yang dapat diterapkan pada sistem tanya jawab berbasis LLM.
+    \item Menyediakan mekanisme pembobotan yang berpotensi diterapkan pada sistem tanya jawab berbasis LLM dengan memanfaatkan penilaian pengguna yang tersedia pada sumber pengetahuan.
 
-    Mekanisme pembobotan yang dihasilkan dapat diintegrasikan ke dalam sistem tanya jawab berbasis LLM yang menggunakan GraphRAG, sehingga konteks yang diberikan kepada LLM mempertimbangkan keandalan sumber. Manfaat ini diuji pada data Stack Overflow dan satu model generatif, sehingga tidak diklaim berlaku bagi semua LLM atau domain.
-
-    \item Panduan pemanfaatan penilaian pengguna sebagai sinyal keandalan.
-
-    Temuan penelitian ini menunjukkan apakah penilaian pengguna bermanfaat sebagai dasar pembobotan. Temuan ini dapat menjadi pertimbangan bagi pengembang yang ingin memanfaatkan penilaian pengguna pada platform mereka.
-
-    \item Pemanfaatan kembali pengetahuan yang telah dinilai pengguna.
-
-    Penelitian ini menunjukkan cara memanfaatkan pengetahuan yang telah dinilai pengguna sebagai konteks bagi LLM, sehingga pengetahuan tersebut tidak hanya menjadi repositori pasif.
+    \item Memberikan pertimbangan bagi pengembang dalam memilih indikator penilaian pengguna sebagai dasar pembobotan untuk mengurangi halusinasi pada LLM.
 \end{enumerate}
 
 % =========================================================
@@ -116,33 +98,31 @@ Penelitian ini diharapkan memberikan manfaat teoritis dan manfaat praktis sebaga
 \label{sec:ruang-lingkup}
 % =========================================================
 
-Penelitian ini berfokus pada pengembangan dan evaluasi mekanisme pembobotan graf pengetahuan berbasis penilaian pengguna yang diintegrasikan ke dalam proses pengambilan konteks GraphRAG. Mekanisme ini dirancang untuk sumber pengetahuan yang memuat penilaian pengguna.
+Penelitian ini berfokus pada pengembangan dan evaluasi GraphRAG dengan pembobotan graf pengetahuan berbasis penilaian pengguna untuk mengurangi halusinasi pada LLM. Ruang lingkup penelitian mencakup representasi penilaian pengguna sebagai bobot keandalan, integrasi bobot dalam pengambilan dan pemeringkatan konteks, serta evaluasi komparatif kuantitatif pada tiga kondisi eksperimen, yaitu LLM murni, RAG, dan GraphRAG.
 
-Evaluasi dibatasi pada satu studi kasus, yaitu data Stack Overflow pada domain pemrograman, yang berperan sebagai objek pembuktian. Stack Overflow dipilih karena platform ini menyimpan jawaban beserta penilaian pengguna berupa skor suara dan penanda jawaban yang diterima (\emph{accepted answer}) \autocite{Kleybolte2026}, kontennya telah digunakan sebagai konteks bagi LLM pada tugas terkait kode \autocite{Nashid2023}, dan jawaban LLM atas pertanyaan pemrograman dilaporkan sering kali tidak benar \autocite{Kabir2024}. Data yang digunakan adalah dataset SORD \autocite{Fatima2026}, dan evaluasi menggunakan satu model generatif.
+\textbf{Batasan Masalah}
 
-Ruang lingkup penelitian ini mencakup tiga hal: (1) representasi penilaian pengguna sebagai bobot keandalan pada graf pengetahuan yang dibangun dari data Stack Overflow, (2) integrasi bobot tersebut ke dalam proses pengambilan konteks GraphRAG, dan (3) evaluasi komparatif kuantitatif pada tiga kondisi eksperimen (A, B, dan C). Ketiga kondisi tersebut direalisasikan dalam lima konfigurasi, yaitu LLM murni (A), RAG konvensional (B-Vec), RAG konvensional dengan pembobotan penilaian pengguna tanpa graf (B-Acc), GraphRAG dengan bobot satu sinyal penilaian (C-Acc), dan GraphRAG dengan bobot dua sinyal penilaian (C-Acc+Vote). Evaluasi menggunakan \emph{benchmark dataset} yang dikonstruksi dari SORD. Pemisahan kontribusi pembobotan dilakukan melalui perbandingan konfigurasi tersebut. Analisis tambahan yang bersifat eksploratori mencakup perbandingan variasi struktur pengambilan konteks dan analisis pada himpunan pertanyaan yang dijawab oleh seluruh konfigurasi.
-
-\textbf{Batasan masalah:}
 \begin{enumerate}
-    \item Evaluasi dibatasi pada satu studi kasus, yaitu data Stack Overflow pada domain pemrograman. Generalisasi ke sumber pengetahuan dan domain lain tidak diuji dan memerlukan adaptasi pada skema graf dan protokol evaluasi.
+    \item Evaluasi dibatasi pada studi kasus Stack Overflow dalam domain pemrograman menggunakan himpunan data SORD \autocite{Fatima2026}. Generalisasi hasil pada domain lain tidak diuji.
 
-    \item Bobot keandalan dibatasi pada dua sinyal penilaian pengguna, yaitu skor suara dan penanda jawaban yang diterima. Sinyal lain, seperti reputasi pengguna atau usia jawaban, tidak digunakan.
+    \item Pembobotan hanya menggunakan dua indikator penilaian pengguna, yaitu penanda jawaban yang diterima (\emph{accepted answer}) dan skor suara (\emph{vote score}). Indikator lain, seperti reputasi pengguna dan usia jawaban, tidak digunakan.
 
-    \item Graf pengetahuan dibangun dari data pertanyaan, jawaban, dan keterkaitannya yang tersedia dalam dataset SORD \autocite{Fatima2026}, tanpa menyertakan eksekusi atau validasi kode secara dinamis.
+    \item Graf pengetahuan dibangun dari seluruh populasi himpunan data SORD yang mencakup pertanyaan, jawaban, dan keterkaitan antarpertanyaan. Penelitian ini tidak mencakup validasi jawaban melalui eksekusi kode secara dinamis.
 
-    \item Penelitian ini tidak membahas aspek \emph{fine-tuning} LLM. Seluruh eksperimen menggunakan satu model generatif dalam mode \emph{inference} tanpa modifikasi parameter. Perbedaan antarkonfigurasi berkonteks berasal dari mekanisme pengambilan konteks. Perbedaan terhadap LLM murni juga mencakup pengaruh instruksi \emph{grounding}.
+    \item Eksperimen direalisasikan dalam enam konfigurasi dengan variasi mekanisme pengambilan konteks dan pembobotan. Pembangkitan jawaban menggunakan satu model generatif tanpa \emph{fine-tuning}, dengan parameter inferensi yang dikendalikan. Perbedaan terhadap LLM murni juga mencakup penggunaan instruksi \emph{grounding}.
 
-    \item Pengukuran halusinasi dibatasi pada laju halusinasi (\emph{hallucination rate}) dan tidak mencakup dimensi bias, toksisitas, atau kesesuaian gaya bahasa. Penilaian halusinasi dilakukan oleh panel tiga LLM penilai. \emph{Hallucination rate} menjadi metrik utama, sedangkan \emph{faithfulness}, \emph{citation support}, keterlacakan kutipan, relevansi konteks, relevansi jawaban, dan latensi menjadi metrik pendukung.
+    \item Evaluasi menggunakan 384 pasang tanya jawab sebagai sampel uji. Pembangkitan jawaban dilakukan satu kali pada setiap konfigurasi yang melibatkan pembangkitan jawaban.
 
-    \item Penelitian ini tidak mencakup aspek skalabilitas infrastruktur dan penerapan ke lingkungan produksi. Seluruh eksperimen dilakukan dalam lingkungan penelitian yang terkontrol. Graf pengetahuan dibangun dari seluruh populasi SORD, sedangkan evaluasi menggunakan 384 pasang tanya jawab sebagai sampel uji.
+    \item Laju halusinasi faktual digunakan sebagai metrik utama dan diukur menggunakan panel penilai yang terdiri atas tiga LLM. Relevansi konteks, laju kegagalan (\emph{failure rate}), relevansi jawaban, kesetiaan jawaban terhadap konteks (\emph{faithfulness}), dan dukungan kutipan (\emph{citation support}) digunakan sebagai metrik pendukung.
 
-    \item Setiap kondisi dijalankan satu kali dengan parameter bawaan API untuk model generatif, sehingga hasil memuat variasi pengambilan sampel oleh model dan selisih kecil antarkondisi tidak dapat dibedakan dari variasi tersebut.
+    \item Hasil evaluasi dianalisis secara deskriptif melalui perbandingan antarkonfigurasi. Penelitian ini tidak menguji hubungan sebab-akibat antara laju halusinasi dan relevansi konteks.
 
+    \item Penelitian ini tidak mencakup aspek skalabilitas infrastruktur, penerapan pada lingkungan produksi, maupun generalisasi hasil pada model generatif lain.
 \end{enumerate}
 
 \subsection*{Syarat Penerapan pada Kasus Lain}
 
-Hasil penelitian ini diuji hanya pada satu studi kasus. Penerapan pada sumber pengetahuan lain diperkirakan memerlukan tiga syarat, yang ditetapkan oleh peneliti dan tidak diuji pada penelitian ini: (1) sumber memuat penilaian pengguna yang eksplisit terhadap suatu pengetahuan, (2) tersedia keterkaitan antarinformasi yang dapat dimodelkan sebagai graf, dan (3) penilaian pengguna cukup mencerminkan keandalan pengetahuan tersebut.
+Mekanisme yang dikembangkan berpotensi diterapkan pada sumber pengetahuan lain yang memiliki keterkaitan antarinformasi dan penilaian pengguna terhadap suatu pengetahuan. Penilaian tersebut perlu memiliki fungsi yang serupa dengan penanda jawaban yang diterima atau skor suara sebagai indikator keandalan sumber pengetahuan. Penerapan pada domain lain memerlukan penyesuaian dan evaluasi lebih lanjut.
 
 % ========================================================
 \section{Hipotesis}
@@ -153,13 +133,13 @@ Hipotesis penelitian ini disusun berdasarkan dua premis yang diperoleh dari lata
 
 \begin{enumerate}
     \item \textbf{Premis 1: Keterbatasan LLM dan RAG Konvensional.}
-    LLM yang mengandalkan pengetahuan parametrik rentan menghasilkan halusinasi akibat keterbatasan cakupan dan kemutakhiran data pelatihan \autocite{Huang2025, YizhengHuang2026, WangXL2026}. RAG konvensional dapat mengurangi keterbatasan tersebut dengan menyediakan informasi eksternal, tetapi masih berisiko menghasilkan halusinasi apabila konteks yang diambil tidak relevan, tidak akurat, atau menyesatkan \autocite{YizhengHuang2026, Huang2025, WangXL2026}. Relevansi semantik saja belum cukup untuk menjamin keandalan konteks yang diberikan kepada LLM.
+    LLM rentan menghasilkan halusinasi karena pengetahuan yang dimiliki model terbatas pada cakupan dan kemutakhiran data pelatihan \autocite{Huang2025, YizhengHuang2026, WangXL2026}. RAG konvensional dapat mengatasi keterbatasan tersebut dengan menyediakan informasi dari sumber pengetahuan eksternal. Namun, risiko halusinasi tetap ada apabila konteks yang diambil tidak relevan, tidak akurat, atau menyesatkan \autocite{YizhengHuang2026, Huang2025, WangXL2026}. Oleh karena itu, relevansi semantik saja belum cukup untuk menjamin keandalan konteks yang diberikan kepada LLM.
 
     \item \textbf{Premis 2: Potensi Graf Pengetahuan Berbobot Penilaian Pengguna.}
     Graf pengetahuan memungkinkan representasi dan penelusuran hubungan antarinformasi secara eksplisit \autocite{Syeda2026, WangXL2026}. Penelitian sebelumnya menunjukkan bahwa pembobotan kepercayaan pada graf dapat meningkatkan kinerja GraphRAG \autocite{Shi2026}. Adapun penilaian pengguna telah direpresentasikan sebagai atribut graf pada konten buatan pengguna \autocite{Kleybolte2026}. Berdasarkan temuan tersebut, penilaian pengguna berpotensi dimanfaatkan sebagai dasar pembobotan graf untuk memprioritaskan konteks yang lebih andal dan mengurangi halusinasi LLM.
 \end{enumerate}
 
-Berdasarkan kedua premis tersebut, penelitian ini merumuskan satu hipotesis yang diuji menggunakan data Stack Overflow sebagai studi kasus.
+Berdasarkan kedua premis tersebut, penelitian ini merumuskan satu hipotesis yang dievaluasi melalui perbandingan laju halusinasi menggunakan data Stack Overflow sebagai studi kasus.
 
 \begin{enumerate}
     \item[\textbf{H1}] GraphRAG dengan pembobotan graf pengetahuan berbasis penilaian pengguna menghasilkan laju halusinasi (\emph{hallucination rate}) yang lebih rendah dibandingkan LLM murni dan RAG konvensional berbasis \emph{dense retrieval}.
@@ -169,7 +149,7 @@ Berdasarkan kedua premis tersebut, penelitian ini merumuskan satu hipotesis yang
 \section{Metodologi Penelitian}
 % =========================================================
 
-Penelitian ini menggunakan kerangka \emph{Design Science Research Methodology} (DSRM) sebagai pendekatan sistematis untuk merancang, mengembangkan, dan mengevaluasi artefak berbasis teknologi \autocite{Peffers2007}. DSRM dipilih karena penelitian ini bertujuan menghasilkan dan menguji artefak berupa mekanisme pembobotan graf pengetahuan berbasis penilaian pengguna yang diintegrasikan ke dalam proses pengambilan konteks GraphRAG untuk mengurangi halusinasi pada LLM. Penelitian dilaksanakan melalui enam tahapan berikut.
+Penelitian ini menggunakan \emph{Design Science Research Methodology} (DSRM) untuk merancang, mengembangkan, dan mengevaluasi metode yang diusulkan \autocite{Peffers2007}. DSRM dipilih karena penelitian ini bertujuan menghasilkan dan menguji artefak berupa mekanisme pembobotan graf pengetahuan berbasis penilaian pengguna yang diintegrasikan ke dalam proses pengambilan konteks GraphRAG untuk mengurangi halusinasi pada LLM. Penelitian dilaksanakan melalui enam tahapan berikut.
 
 \begin{enumerate}
     \item \textbf{Identifikasi Masalah dan Motivasi.}
@@ -177,22 +157,24 @@ Penelitian ini menggunakan kerangka \emph{Design Science Research Methodology} (
 
     \item \textbf{Pendefinisian Tujuan Solusi.}
 
-    Berdasarkan permasalahan yang diidentifikasi, ditetapkan tujuan dan kebutuhan solusi, baik fungsional maupun nonfungsional. Kebutuhan tersebut mencakup representasi penilaian pengguna sebagai bobot keandalan pada graf pengetahuan, penggunaan bobot dalam proses pengambilan konteks GraphRAG, serta mekanisme evaluasi untuk mengukur pengaruhnya terhadap halusinasi LLM. Luaran tahap ini adalah spesifikasi kebutuhan artefak dan kriteria evaluasi.
+    Berdasarkan permasalahan yang diidentifikasi, ditetapkan tujuan pengembangan metode dan kriteria evaluasi. Metode dirancang untuk merepresentasikan penilaian pengguna sebagai bobot keandalan dalam pengambilan dan pemeringkatan konteks GraphRAG. Laju halusinasi ditetapkan sebagai metrik utama dalam evaluasi metode yang dikembangkan.
 
     \item \textbf{Perancangan dan Pengembangan Artefak.}
-    Artefak terdiri atas dua unsur, yaitu (1) graf pengetahuan berbobot yang dibangun dari dataset SORD \autocite{Fatima2026}, dengan penilaian pengguna sebagai bobot, dan (2) pengambilan konteks berbobot yang menggunakan bobot tersebut dalam proses pengambilan konteks GraphRAG. Pengembangan difokuskan pada mekanisme pembobotan dan pemanfaatannya dalam pengambilan konteks, tanpa mengubah model generatif maupun arsitektur dasar GraphRAG. Lima konfigurasi pembanding, pembangkit jawaban, dan protokol evaluasi dirancang pada tahap ini sebagai lingkungan uji untuk menguji artefak, dan bukan sebagai bagian artefak. Implementasi menggunakan Neo4j sebagai basis data graf, FAISS sebagai indeks vektor, serta satu model generatif yang digunakan secara konsisten pada seluruh kondisi eksperimen. Luaran tahap ini adalah rancangan mekanisme pembobotan, skema graf, dan dokumentasi arsitektur.
-    
-    \item \textbf{Implementasi (Demonstrasi).}
 
-     Implementasi dilakukan menggunakan tumpukan teknologi yang dipilih berdasarkan kesesuaian kebutuhan, yaitu Neo4j untuk basis data graf, FAISS untuk indeks vektor, dan satu model generatif dalam mode \emph{inference}. Sebagai studi kasus, data yang digunakan adalah dataset SORD \autocite{Fatima2026} dari Stack Overflow. Luaran dari tahapan ini adalah implementasi mekanisme pembobotan dalam GraphRAG yang dapat dijalankan dan didokumentasikan.
+    Graf pengetahuan dirancang menggunakan himpunan data SORD \autocite{Fatima2026}. Penanda jawaban yang diterima dan skor suara digunakan untuk membentuk bobot keandalan dalam pengambilan dan pemeringkatan konteks GraphRAG. Mekanisme tersebut diimplementasikan menggunakan Neo4j sebagai basis data graf dan FAISS sebagai indeks vektor.
 
+    \item \textbf{Demonstrasi.}
+
+    Mekanisme yang dikembangkan diterapkan pada studi kasus Stack Overflow untuk mengambil konteks dan menghasilkan jawaban terhadap pertanyaan pemrograman. Tahap ini menunjukkan penerapan pembobotan graf pengetahuan berbasis penilaian pengguna dalam proses pengambilan konteks GraphRAG.
     \item \textbf{Evaluasi.}
 
-    Evaluasi dilakukan secara komparatif pada tiga kondisi eksperimen (A, B, dan C) yang direalisasikan dalam lima konfigurasi, yaitu: (1) kondisi A, LLM murni tanpa konteks \emph{retrieval}; (2) kondisi B dengan \emph{dense retrieval} tanpa pembobotan (B-Vec), yaitu RAG konvensional; (3) kondisi B dengan pembobotan berdasarkan \emph{accepted answer} tanpa struktur graf (B-Acc); (4) kondisi C, GraphRAG dengan pembobotan berdasarkan \emph{accepted answer} (C-Acc); dan (5) kondisi C, GraphRAG dengan pembobotan berdasarkan kombinasi \emph{accepted answer} dan skor suara (C-Acc+Vote).
-    
+    Evaluasi dilakukan secara komparatif pada tiga kondisi eksperimen, yaitu LLM murni, RAG, dan GraphRAG, yang direalisasikan dalam enam konfigurasi: (1) LLM murni tanpa konteks eksternal; (2) RAG konvensional berbasis \emph{dense retrieval} tanpa pembobotan; (3) RAG dengan pembobotan berdasarkan penanda jawaban yang diterima tanpa struktur graf; (4) GraphRAG tanpa pembobotan berbasis penilaian pengguna; (5) GraphRAG dengan pembobotan berdasarkan penanda jawaban yang diterima; dan (6) GraphRAG dengan pembobotan berdasarkan kombinasi penanda jawaban yang diterima dan skor suara.
+
+    Evaluasi menggunakan laju halusinasi sebagai metrik utama untuk membandingkan hasil antarkonfigurasi dan mengevaluasi hipotesis penelitian. Analisis juga dilakukan terhadap pengaruh penambahan skor suara serta perubahan laju halusinasi dalam kaitannya dengan perubahan relevansi konteks.
+
     \item \textbf{Komunikasi Hasil Penelitian.}
 
-    Hasil penelitian disimpulkan berdasarkan evaluasi artefak, evaluasi hipotesis, dan jawaban terhadap pertanyaan penelitian. Temuan yang diperoleh, termasuk keterbatasan dan peluang pengembangan, didokumentasikan dalam laporan tesis dan dokumentasi teknis. Luaran tahap ini adalah laporan tesis.
+    Hasil penelitian disimpulkan berdasarkan pengembangan mekanisme, evaluasi hipotesis, dan jawaban terhadap keempat pertanyaan penelitian. Temuan yang diperoleh, termasuk keterbatasan dan peluang pengembangan, didokumentasikan dalam laporan tesis dan dokumentasi teknis. Luaran tahap ini adalah laporan tesis.
 \end{enumerate}
 
 % =========================================================
@@ -200,30 +182,30 @@ Penelitian ini menggunakan kerangka \emph{Design Science Research Methodology} (
 \label{sec:sistematika}
 % =========================================================
 
-Bagian ini menjelaskan gambaran umum isi dari setiap bab dalam laporan tesis. Adapun sistematika penulisan dalam laporan tesis ini adalah sebagai berikut.
+Laporan tesis ini disusun dengan sistematika penulisan sebagai berikut.
 
 \begin{enumerate}
-    \item \textbf{Bab I - Pendahuluan}\\
-    Bab ini menguraikan latar belakang penelitian, rumusan masalah yang terdiri atas satu pertanyaan utama dan lima pertanyaan penelitian, tujuan penelitian, manfaat teoritis dan praktis, ruang lingkup beserta batasan masalah, hipotesis penelitian, gambaran metodologi \emph{Design Science Research Methodology} (DSRM) enam tahap, dan sistematika penulisan.
+    \item \textbf{Bab I -- Pendahuluan}\\
+    Bab ini membahas latar belakang, rumusan masalah, tujuan, manfaat penelitian, ruang lingkup dan batasan masalah, hipotesis, serta metodologi penelitian.
 
-    \item \textbf{Bab II - Studi Literatur}\\
-    Bab ini menyajikan landasan teori dan penelitian terkait. Topik yang dikaji meliputi: LLM dan halusinasi beserta jenis dan penyebabnya, kelompok pendekatan mitigasi halusinasi, RAG dan keterbatasannya, graf pengetahuan dan GraphRAG, keandalan sumber dan pembobotan pengetahuan, penilaian pengguna pada platform tanya jawab komunitas beserta dataset SORD, serta evaluasi halusinasi LLM. Bab ini ditutup dengan sintesis kesenjangan penelitian dan posisi penelitian ini.
-    
-    \item \textbf{Bab III - Analisis dan Desain}\\
-    Bab ini menguraikan analisis kondisi saat ini beserta keterbatasannya, analisis kebutuhan fungsional dan nonfungsional mekanisme pembobotan graf pengetahuan berbasis penilaian pengguna, serta desain mekanisme tersebut. Desain mencakup graf pengetahuan berbobot, pengambilan konteks berbobot, lima konfigurasi pembanding dalam tiga kondisi (A, B, dan C), dan protokol evaluasi komparatif.
+    \item \textbf{Bab II -- Studi Literatur}\\
+    Bab ini membahas landasan teori dan penelitian terkait LLM, halusinasi, RAG, graf pengetahuan, GraphRAG, pembobotan berbasis keandalan sumber, penilaian pengguna, serta evaluasi halusinasi. Pembahasan diakhiri dengan sintesis kesenjangan penelitian dan posisi penelitian ini.
 
+    \item \textbf{Bab III -- Analisis dan Desain}\\
+    Bab ini membahas analisis permasalahan, perumusan solusi, desain pembobotan graf pengetahuan berbasis penilaian pengguna, mekanisme pengambilan konteks GraphRAG, serta rancangan eksperimen dan evaluasi.
 
-    \item \textbf{Bab IV - Implementasi}\\
-    Bab ini memaparkan proses implementasi mekanisme pembobotan, mencakup lingkungan implementasi, persiapan data, konstruksi graf pengetahuan berbobot, integrasi bobot ke dalam pengambilan konteks, realisasi kondisi eksperimen, penetapan parameter, validasi instrumen evaluasi, serta pemenuhan kebutuhan sistem.
+    \item \textbf{Bab IV -- Implementasi}\\
+    Bab ini membahas persiapan data, konstruksi graf pengetahuan, implementasi mekanisme pembobotan dan pengambilan konteks, realisasi konfigurasi eksperimen, serta validasi instrumen penilaian.
 
-    \item \textbf{Bab V - Evaluasi dan Hasil}\\
-    Bab ini menyajikan hasil evaluasi tiga kondisi dalam lima konfigurasi, mencakup evaluasi hipotesis H1, konsistensi penilaian berulang, metrik pendukung, latensi, analisis pengaruh komponen, analisis kasus, pembahasan temuan terhadap pertanyaan penelitian, dan ancaman terhadap validitas.
-    \item \textbf{Bab VI - Penutup}\\
-    Bab ini menyajikan kesimpulan yang ditarik dari hasil evaluasi terhadap hipotesis dan pertanyaan penelitian, kontribusi, prinsip desain, keterbatasan penelitian, serta saran untuk pengembangan penelitian selanjutnya.
+    \item \textbf{Bab V -- Evaluasi dan Hasil}\\
+    Bab ini membahas hasil perbandingan laju halusinasi antarkonfigurasi, evaluasi hipotesis, analisis pengaruh penambahan skor suara, serta perubahan laju halusinasi dalam kaitannya dengan perubahan relevansi konteks. Pembahasan juga mencakup hasil evaluasi pendukung, analisis kasus, dan ancaman terhadap validitas penelitian.
+
+    \item \textbf{Bab VI -- Penutup}\\
+    Bab ini menyajikan kesimpulan berdasarkan hasil evaluasi hipotesis dan pertanyaan penelitian, implikasi dan potensi penerapan, keterbatasan penelitian, serta saran untuk penelitian selanjutnya.
 
     \item \textbf{Daftar Pustaka}\\
-    Memuat seluruh referensi ilmiah yang dikutip dalam laporan tesis, disusun menggunakan gaya sitasi yang konsisten.
+    Bagian ini memuat seluruh referensi ilmiah yang digunakan dalam penelitian.
 
     \item \textbf{Lampiran}\\
-    Memuat dokumen pendukung, yaitu \emph{prompt judge} dan aturan penurunan label, hasil validasi instrumen \emph{LLM-as-a-Judge}, hasil evaluasi lengkap, konstruksi graf pengetahuan, \emph{query} dan parameter untuk reproduksi, contoh penelusuran \emph{provenance}, verifikasi kebocoran data, serta detail kasus berhasil dan kasus gagal.
+    Bagian ini memuat dokumentasi teknis, instrumen penilaian, hasil evaluasi pendukung, pengukuran latensi, penelusuran asal konteks, verifikasi kebocoran data, serta detail analisis kasus.
 \end{enumerate}
