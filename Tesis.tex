@@ -1,6 +1,6 @@
 % !TeX root = Tesis.tex
 % 
-% Versi 1.2 — penyesuaian berdasarkan contoh template yang dilampirkan
+% Versi 1.1 — penyesuaian format template ITB Mei 2019
 % Perubahan global; berkas isi bab/halaman awal tetap digunakan.
 % Periksa judul bab, abstrak, kata pengantar, dan daftar singkatan/lambang
 % pada berkas masing-masing setelah kompilasi.
@@ -29,7 +29,7 @@
 %
 % Catatan:
 % - Pastikan Anda telah menginstal paket-paket LaTeX yang diperlukan, termasuk
-%   biblatex dan fontspec.
+%   biblatex-chicago dan fontspec.
 % - Gunakan editor LaTeX yang mendukung XeLaTeX, seperti TeXstudio, Overleaf, atau lainnya.
 % - Jika meenggunakan Visual Studio Code sebagai editor, pastikan mengatur "latex-workshop.latex.tools" dan
 %   "latex-workshop.latex.recipes" untuk mendukung XeLaTeX dan Biber dengan cara menambahkan konfigurasi berikut:
@@ -63,8 +63,8 @@
   %         ]
   %     }
   % ]
-% - Untuk referensi lebih lanjut tentang penggunaan BibLaTeX dengan gaya nama-tahun, silakan merujuk ke dokumentasi resmi BibLaTeX.
-%   https://ctan.org/pkg/biblatex
+% - Untuk referensi lebih lanjut tentang penggunaan BibLaTeX dengan gaya Chicago, silakan merujuk ke dokumentasi resmi BibLaTeX.
+%   https://ctan.org/pkg/biblatex-chicago
 % - Untuk referensi lebih lanjut tentang penggunaan XeLaTeX dan fontspec, silakan merujuk ke dokumentasi resmi fontspec.
 %   https://ctan.org/pkg/fontspec
 % - Selamat menyusun dokumen tesis Anda!
@@ -89,7 +89,7 @@
 \usepackage{amsmath} % for math
 \usepackage{amssymb} % for math symbols
 \usepackage[shortlabels]{enumitem} % for customizing lists
-\usepackage[skip=12pt,indent=0pt]{parskip} % for spacing between paragraphs
+\usepackage[skip=12pt]{parskip} % for spacing between paragraphs
 \usepackage{longtable} % for long tables
 \usepackage{xltabular} 
 \usepackage{booktabs} % for better table rules
@@ -99,7 +99,6 @@
 \usepackage{algorithmicx} % for algorithmic environment
 \usepackage{algpseudocode} % for pseudocode
 \usepackage{microtype} % Untuk optimasi typography dan spacing
-\usepackage{floatrow} % for customizing float (figure and table) positions
 \usepackage{array} % for better arrays (eg. in tabular environment)
 \usepackage{threeparttable} % for tables with notes
 \usepackage{tabularx} % for tables with adjustable-width columns
@@ -111,9 +110,7 @@
 % \texttt{} (mis. HAS_ACCEPTED_ANSWER) tidak keluar dari margin.
 \setlength{\emergencystretch}{3em}
 \usepackage[title,titletoc]{appendix} % for appendix management
-\usepackage{csquotes} % for context-sensitive quotation facilities
 \usepackage{etoolbox}
-\usepackage[hidelinks]{hyperref} % for hyperlinks
 \usepackage{makecell}
 \usepackage{pifont}
 \usepackage{float}
@@ -124,35 +121,48 @@
 \setmainfont{Times New Roman} % set main font to Times New Roman
 \onehalfspacing % spasi 1.5
 
-% --- Sitasi dan daftar pustaka: nama-tahun sesuai contoh ITB ---
-\usepackage[backend=biber,style=authoryear,sorting=nyt,
-  maxcitenames=2,mincitenames=1,maxbibnames=999,
-  giveninits=true,uniquelist=false,uniquename=false,
-  dashed=false,language=english]{biblatex}
+% --- Bibliography menggunakan BibLaTeX dengan gaya Chicago ---
+\usepackage[
+    backend=biber,
+    authordate,
+    maxcitenames=2,
+    mincitenames=1,
+    uniquelist=false,
+    language=english,
+    autolang=other
+]{biblatex-chicago}
 \addbibresource{daftar-pustaka.bib}
-\DefineBibliographyStrings{english}{and={dan},andothers={dkk\adddot},
-  editor={penyunting},editors={penyunting},in={dalam},
-  page={hal\adddot},pages={hal\adddot},urlseen={diunduh pada}}
+\usepackage[hidelinks]{hyperref}
+
+% --- Terjemahan istilah daftar pustaka ke Bahasa Indonesia ---
+\DefineBibliographyStrings{english}{
+  and          = {dan},
+  andothers    = {dkk.},
+  editor       = {penyunting},
+  editors      = {penyunting},
+  translator   = {penerjemah},
+  byeditor     = {disunting oleh},
+  bytranslator = {diterjemahkan oleh},
+  in           = {dalam},
+  edition      = {edisi},
+  pages        = {hal.},
+  page         = {hal.},
+  volume       = {vol.},
+  number       = {no.},
+  urlseen      = {diakses pada},
+  url          = {tautan},
+}
+
+% --- Format sitasi nama-tahun (Nama, Tahun) ---
 \DeclareDelimFormat{nameyeardelim}{\addcomma\space}
-\DeclareDelimFormat{multicitedelim}{\addspace dan\space}
-\DeclareDelimFormat{postnotedelim}{\addcolon\space}
-\DeclareDelimFormat{finalnamedelim}{\addspace dan\space}
-\DeclareDelimFormat[bib]{finalnamedelim}{\addcomma\space dan\space}
-\DeclareNameAlias{sortname}{family-given}
-\DeclareFieldFormat[article,inproceedings,incollection,thesis]{title}{#1}
-\DeclareFieldFormat{pages}{#1}
-\DeclareFieldFormat{postnote}{#1}
-\DeclareFieldFormat{volume}{#1}
-\DeclareFieldFormat{number}{#1}
-\DeclareFieldFormat{journaltitle}{\mkbibemph{#1}}
-\renewbibmacro*{in:}{}
-\renewcommand*{\newunitpunct}{\addcomma\space}
-\renewcommand*{\labelnamepunct}{\addcolon\space}
 \setlength{\bibhang}{1.27cm}
-\setlength{\bibitemsep}{0pt}
 \renewcommand*{\bibfont}{\normalfont\normalsize\singlespacing}
+% Pertahankan kompatibilitas \cite dengan sumber bab yang ada.
 \let\oldcite\cite
 \renewcommand{\cite}{\parencite}
+
+% --- hilangkan koma sebelum 'dan' pada daftar pustaka ---
+\renewcommand*{\finalandcomma}{} 
 
 % --- hyperlinks setup ---
 \hypersetup{
@@ -164,14 +174,6 @@
 
 % -- No Header dan No Footer ---
 \pagestyle{plain}
-\makeatletter
-\renewcommand{\cleardoublepage}{%
-  \clearpage
-  \if@twoside\ifodd\c@page\else
-    \hbox{}\thispagestyle{empty}\newpage
-    \if@twocolumn\hbox{}\newpage\fi
-  \fi\fi}
-\makeatother
 
 % --- Nama daftar kode program ---
 \renewcommand{\lstlistlistingname}{DAFTAR KODE PROGRAM}
@@ -265,29 +267,23 @@
 % ============================================================
 % FORMAT JUDUL BAB, SUBBAB, GAMBAR DAN TABEL (ITB MEI 2019)
 % ============================================================
-\setcounter{tocdepth}{3}
+\setcounter{tocdepth}{2}
 \setcounter{secnumdepth}{3}
 \renewcommand{\thechapter}{\Roman{chapter}}
-\renewcommand{\thesection}{\thechapter.\arabic{section}}
-\renewcommand{\thesubsection}{\thesection.\arabic{subsection}}
-\renewcommand{\thesubsubsection}{\thesubsection.\arabic{subsubsection}}
-\renewcommand{\thefigure}{\thechapter.\arabic{figure}}
-\renewcommand{\thetable}{\thechapter.\arabic{table}}
-\renewcommand{\theequation}{\thechapter.\arabic{equation}}
 
 % Nomor dan judul bab sejajar; tulis judul dengan kapitalisasi normal
 % pada argumen \chapter{...} di setiap berkas bab.
-\titleformat{\chapter}[block]
-  {\normalfont\bfseries\centering\fontsize{14}{17}\selectfont\singlespacing}
-  {Bab \thechapter}{1.5em}{}
+\titleformat{\chapter}[hang]
+  {\normalfont\bfseries\centering\singlespacing\fontsize{14}{17}\selectfont}
+  {Bab \thechapter}{1em}{}
 \titleformat{name=\chapter,numberless}[block]
-  {\normalfont\bfseries\centering\fontsize{14}{17}\selectfont\singlespacing}
+  {\normalfont\bfseries\centering\singlespacing\fontsize{14}{17}\selectfont}
   {}{0pt}{}
 
-\titlespacing*{\chapter}{0pt}{0pt}{2\baselineskip}
-\titlespacing*{\section}{0pt}{\baselineskip}{0pt}
-\titlespacing*{\subsection}{0pt}{\baselineskip}{0pt}
-\titlespacing*{\subsubsection}{0pt}{\baselineskip}{0pt}
+\titlespacing*{\chapter}{0pt}{0pt}{12pt}
+\titlespacing*{\section}{0pt}{12pt}{0pt}
+\titlespacing*{\subsection}{0pt}{12pt}{0pt}
+\titlespacing*{\subsubsection}{0pt}{12pt}{0pt}
 
 \titleformat{\section}[hang]
   {\normalfont\normalsize\bfseries}{\thesection}{1em}{}
@@ -297,7 +293,7 @@
   {\normalfont\normalsize\bfseries}{\thesubsubsection}{1em}{}
 \titleformat{\paragraph}[hang]
   {\normalfont\normalsize\bfseries}{\theparagraph}{1em}{}
-\titlespacing*{\paragraph}{0pt}{\baselineskip}{0pt}
+\titlespacing*{\paragraph}{0pt}{12pt}{0pt}
 
 % Caption: tanpa titik dua, spasi tunggal, judul pendek di tengah,
 % judul panjang menggunakan hanging indentation.
@@ -349,7 +345,7 @@
 
 % --- Atur indentasi paragraf ---
 \setlength{\parindent}{0pt}
-\setlength{\parskip}{\baselineskip}
+\setlength{\parskip}{12pt plus 2pt minus 1pt}
 \widowpenalty=10000
 \clubpenalty=10000
 \displaywidowpenalty=10000
@@ -358,13 +354,13 @@
 
 % Daftar isi: 12 pt, normal, tanpa jarak ekstra antar bab.
 \renewcommand{\cftchappresnum}{Bab~}
-\setlength{\cftchapnumwidth}{5em}
-\setlength{\cftsecindent}{5em}
-\setlength{\cftsecnumwidth}{3.5em}
-\setlength{\cftsubsecindent}{8.5em}
-\setlength{\cftsubsecnumwidth}{4.2em}
-\setlength{\cftsubsubsecindent}{12.7em}
-\setlength{\cftsubsubsecnumwidth}{5em}
+\setlength{\cftchapnumwidth}{3.8em}
+\setlength{\cftsecindent}{3.8em}
+\setlength{\cftsecnumwidth}{2.8em}
+\setlength{\cftsubsecindent}{6.6em}
+\setlength{\cftsubsecnumwidth}{3.6em}
+\setlength{\cftsubsubsecindent}{10.2em}
+\setlength{\cftsubsubsecnumwidth}{4.4em}
 \renewcommand{\cftchapfont}{\normalfont}
 \renewcommand{\cftchappagefont}{\normalfont}
 \renewcommand{\cftchapleader}{\cftdotfill{\cftchapdotsep}}
@@ -378,7 +374,7 @@
 \renewcommand{\cftfigaftersnum}{}
 \renewcommand{\cftfigaftersnumb}{}
 \setlength{\cftfigindent}{0pt}
-\setlength{\cftfignumwidth}{3.3cm}
+\setlength{\cftfignumwidth}{3cm}
 \renewcommand{\cftfigfont}{\normalfont}
 \renewcommand{\cftfigpagefont}{\normalfont}
 \setlength{\cftbeforefigskip}{0pt}
@@ -393,7 +389,7 @@
 
 % Indentasi dan lebar kolom nomor tabel
 \setlength{\cfttabindent}{0pt}
-\setlength{\cfttabnumwidth}{3.3cm}
+\setlength{\cfttabnumwidth}{2.6cm}
 
 % Font normal
 \renewcommand{\cfttabfont}{\normalfont}
@@ -422,7 +418,7 @@
 
 \setlength{\cftmyappendixsectionindent}{7em}
 \setlength{\cftmyappendixsectionnumwidth}{3em}
-\renewcommand{\cftmyappendixsectionaftersnum}{}
+\renewcommand{\cftmyappendixsectionaftersnum}{.}
 \setcounter{lapdepth}{2}
 \setlength{\cftbeforemyappendicesskip}{0pt}
 \setlength{\cftbeforemyappendixsectionskip}{0pt}
@@ -513,6 +509,7 @@
 % BAGIAN UTAMA DOKUMEN
 % ============================================================
 \mainmatter
+\normalfont\normalsize
 \onehalfspacing
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{\baselineskip}
@@ -589,3 +586,4 @@
 \endgroup
 \backmatter
 \end{document}
+

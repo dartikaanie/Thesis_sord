@@ -2,40 +2,58 @@
 \phantomsection
 \addcontentsline{toc}{chapter}{ABSTRAK}
 
-\begin{spacing}{1.0}
+\begingroup
+\normalfont
+\singlespacing
+\fontsize{12}{14.4}\selectfont
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0pt}
 
-\begin{center}
-    {\fontsize{14}{14}\selectfont\bfseries ABSTRAK\par}
+{\centering
 
-    \vspace{1\baselineskip}
+{\fontsize{14}{16}\selectfont\bfseries ABSTRAK\par}
 
-    {\fontsize{14}{14}\selectfont\bfseries
-    PENGEMBANGAN GRAPHRAG DENGAN PEMBOBOTAN GRAF PENGETAHUAN BERBASIS PENILAIAN PENGGUNA UNTUK MENGURANGI HALUSINASI PADA LLM\par}
+\vspace{\baselineskip}
 
-    \vspace{1\baselineskip}
+{\fontsize{14}{16}\selectfont\bfseries PENGEMBANGAN GRAPHRAG DENGAN PEMBOBOTAN GRAF PENGETAHUAN BERBASIS PENILAIAN PENGGUNA UNTUK MENGURANGI HALUSINASI PADA LLM\par}
 
-    {\fontsize{12}{12}\selectfont
-    Oleh\\
-    Dartika Anie Marian\\
-    NIM: 23524319\\
-    (Program Studi Magister Informatika)\par}
-\end{center}
+\vspace{\baselineskip}
+
+{\fontsize{12}{14.4}\selectfont Oleh\par}
+
+{\fontsize{14}{16}\selectfont\bfseries Dartika Anie Marian\\
+NIM: 23524319\\
+(Program Studi Magister Informatika)\par}
+
+}
+
+\normalfont
+\fontsize{12}{14.4}\selectfont
 
 \vspace{3\baselineskip}
 
-\begingroup
-\fontsize{12}{12}\selectfont
-\normalfont
+\setlength{\parskip}{\baselineskip}
 
 \noindent
-\emph{Large Language Model} (LLM) rentan menghasilkan halusinasi. \emph{Retrieval-Augmented Generation} (RAG) dan \emph{Graph-based RAG} (GraphRAG) dapat mengurangi permasalahan tersebut, tetapi belum selalu mempertimbangkan indikator keandalan sumber berdasarkan penilaian pengguna. Dengan menggunakan \emph{Design Science Research Methodology} (DSRM), penelitian ini mengembangkan mekanisme pembobotan graf pengetahuan berdasarkan status jawaban diterima (\emph{accepted answer}) dan skor suara yang diintegrasikan dengan kemiripan semantik dalam pemeringkatan konteks GraphRAG. Evaluasi dilakukan pada 384 pertanyaan uji Stack Overflow menggunakan GPT-4o-mini sebagai model pembangkit jawaban dan panel tiga LLM sebagai penilai. Lima konfigurasi dievaluasi, yaitu LLM murni (A), RAG vektor (B-Vec), RAG berbobot tanpa graf (B-Acc), GraphRAG berbobot berdasarkan status jawaban diterima (C-Acc), dan GraphRAG berbobot berdasarkan status jawaban diterima dan skor suara (C-Acc+Vote). GraphRAG tanpa pembobotan (C-0) menghasilkan konteks identik dengan B-Vec sehingga tidak dievaluasi pada tingkat jawaban. Laju halusinasi (\emph{Hallucination Rate}, HR) dengan mengecualikan penolakan menjawab pada kelima konfigurasi masing-masing sebesar 25,8\%; 24,8\%; 19,4\%; 18,8\%; dan 17,0\%. Selisih absolut HR antara B-Vec dan B-Acc sebesar 5,4\%, sedangkan antara B-Acc dan C-Acc sebesar 0,6\%. Perubahan skema pembobotan pada C-Acc+Vote menghasilkan selisih HR sebesar 1,8\% terhadap C-Acc, tetapi arah perbedaannya tidak konsisten antarpenilai. Jika penolakan menjawab diperhitungkan sebagai kegagalan, C-Acc+Vote menghasilkan laju kegagalan terendah di antara konfigurasi berkonteks (31,3\%), tetapi masih lebih tinggi daripada LLM murni (25,8\%). Penurunan HR pada C-Acc dan C-Acc+Vote dibandingkan B-Vec disertai penurunan skor relevansi konteks dari 0,342 menjadi 0,317 dan 0,322, serta penurunan kesetiaan jawaban terhadap konteks. Temuan ini menunjukkan bahwa penurunan laju halusinasi tidak selalu sejalan dengan peningkatan relevansi konteks. Relevansi dan keandalan sumber merupakan aspek berbeda yang perlu dipertimbangkan dalam pengambilan konteks. Hasil evaluasi bersifat deskriptif. Kontribusi penelitian ini berupa mekanisme pembobotan graf pengetahuan berbasis penilaian pengguna dalam pengambilan konteks GraphRAG. Hasil studi kasus menunjukkan potensi pemanfaatan penilaian pengguna, terutama dalam pemeringkatan konteks, untuk mengurangi halusinasi pada domain pengetahuan yang memiliki indikator keandalan sumber.
+\textit{Large Language Model} (LLM) rentan menghasilkan halusinasi faktual. \textit{Retrieval-Augmented Generation} (RAG) dan \textit{Graph-based RAG} (GraphRAG) dapat mengurangi permasalahan tersebut melalui penyediaan konteks eksternal, tetapi belum selalu mempertimbangkan keandalan sumber pengetahuan. Pada basis pengetahuan yang menyediakan mekanisme penilaian pengguna, informasi tersebut berpotensi dimanfaatkan sebagai indikator keandalan sumber. Penelitian ini bertujuan mengembangkan kerangka kerja GraphRAG dengan pembobotan graf pengetahuan berbasis penilaian pengguna serta mengevaluasi pengaruh pembobotan dan penelusuran graf terhadap laju halusinasi, laju kegagalan, dan kualitas konteks. RAG vektor digunakan sebagai pembanding utama pendekatan berkonteks, sedangkan LLM murni digunakan sebagai pembanding tanpa konteks eksternal.
+
+Penelitian menggunakan pendekatan \textit{Design Science Research Methodology} (DSRM) dengan artefak berupa kerangka kerja GraphRAG yang mengintegrasikan penilaian pengguna dalam pengambilan konteks. Graf pengetahuan merepresentasikan entitas pengetahuan beserta hubungan antarentitasnya. Pengambilan konteks mencakup pencarian semantik, penelusuran graf, dan perluasan kandidat konteks. Bobot keandalan kandidat dihitung saat kueri berdasarkan indikator penilaian pengguna dan hubungan pada graf, kemudian dikombinasikan dengan kemiripan semantik untuk memeringkat kandidat konteks. Penilaian pengguna diperlakukan sebagai indikator keandalan sumber, bukan sebagai jaminan kebenaran informasi.
+
+Kerangka kerja diimplementasikan dan dievaluasi menggunakan Stack Overflow sebagai studi kasus, dengan status jawaban diterima (\textit{accepted answer}) dan skor suara sebagai indikator penilaian pengguna. Evaluasi menggunakan pendekatan \textit{LLM-as-a-Judge} dengan panel tiga LLM dan keputusan mayoritas. Sebelum evaluasi utama, instrumen penilaian divalidasi melalui injeksi halusinasi terkontrol, pengujian kesepakatan antarpenilai, konsistensi penilaian berulang, dan analisis sensitivitas terhadap konfigurasi penilai. Validasi menggunakan jawaban faktual dan jawaban dengan halusinasi yang memiliki label acuan berdasarkan verifikasi independen. Evaluasi utama dilakukan terhadap 384 pertanyaan uji menggunakan GPT-4o-mini sebagai model pembangkit jawaban. Lima konfigurasi dievaluasi, yaitu LLM murni (A), RAG vektor (B-Vec), RAG berbobot tanpa graf (B-Acc), GraphRAG berbobot berdasarkan status jawaban diterima (C-Acc), dan GraphRAG berbobot berdasarkan status jawaban diterima serta skor suara (C-Acc+Vote). Perbandingan antarkonfigurasi digunakan untuk mengamati kontribusi pembobotan, penelusuran graf, dan skor suara. GraphRAG tanpa pembobotan (C-0) menghasilkan konteks identik dengan B-Vec sehingga tidak dievaluasi pada tingkat jawaban.
+
+Laju halusinasi (\textit{Hallucination Rate}, HR) dihitung sebagai proporsi jawaban berhalusinasi terhadap jawaban yang mencoba menjawab dan memperoleh penilaian sah. Laju kegagalan (\textit{Failure Rate}, FR) dihitung sebagai proporsi halusinasi dan penolakan menjawab (\textit{abstain}) terhadap seluruh hasil penilaian sah. Kedua metrik digunakan untuk membedakan penurunan halusinasi dari peningkatan penolakan menjawab. Evaluasi juga mencakup relevansi konteks, kesetiaan jawaban terhadap konteks, dan dukungan sitasi.
+
+Hasil evaluasi deskriptif menunjukkan bahwa HR pada konfigurasi A, B-Vec, B-Acc, C-Acc, dan C-Acc+Vote masing-masing sebesar 25,8\%; 24,8\%; 19,4\%; 18,8\%; dan 17,0\%. Pada urutan yang sama, FR masing-masing sebesar 25,8\%; 39,8\%; 32,8\%; 32,6\%; dan 31,3\%, dengan proporsi penolakan menjawab sebesar 0,0\%; 20,1\%; 16,7\%; 16,9\%; dan 17,2\%. Dibandingkan dengan B-Vec, C-Acc+Vote menghasilkan penurunan HR sebesar 7,8 poin persentase dan FR sebesar 8,5 poin persentase. Namun, FR C-Acc+Vote masih lebih tinggi daripada LLM murni yang tidak pernah menolak menjawab selama pengujian. Pembobotan berdasarkan status jawaban diterima menghasilkan penurunan HR sebesar 5,4 poin persentase antara B-Vec dan B-Acc, sedangkan kontribusi tambahan graf sebesar 0,6 poin persentase antara B-Acc dan C-Acc. Penambahan skor suara menghasilkan selisih HR sebesar 1,8 poin persentase, tetapi arah perbedaannya tidak konsisten antarpenilai.
+
+Penurunan HR pada C-Acc dan C-Acc+Vote dibandingkan dengan B-Vec disertai penurunan skor relevansi konteks dari 0,342 menjadi 0,317 dan 0,322, serta penurunan kesetiaan jawaban terhadap konteks. Temuan ini menunjukkan bahwa penurunan halusinasi tidak selalu sejalan dengan peningkatan relevansi konteks. Kontribusi penelitian berupa kerangka kerja GraphRAG dengan mekanisme pembobotan graf pengetahuan yang mengintegrasikan penilaian pengguna dan kemiripan semantik dalam pemeringkatan konteks. Hasil studi kasus menunjukkan potensi pembobotan untuk mengurangi halusinasi, tetapi manfaat tambahan graf masih terbatas. Hasil evaluasi bersifat deskriptif dan terbatas pada studi kasus, model, konfigurasi, serta instrumen penilaian yang digunakan. Penerapan pada domain pengetahuan lain memerlukan evaluasi lebih lanjut.
 
 \par
-\endgroup
+\setlength{\parskip}{0pt}
 
 \vspace{2\baselineskip}
 
 \noindent
 Kata kunci: halusinasi LLM, GraphRAG, penilaian pengguna, graf pengetahuan, pembobotan, relevansi konteks, keandalan sumber.
 
-\end{spacing}
+\par
+\endgroup

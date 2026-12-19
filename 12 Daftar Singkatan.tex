@@ -1,43 +1,155 @@
+% Daftar gabungan sesuai template tesis ITB Mei 2019.
+% Sumber nomor halaman: Tesis(2).pdf, 19 Desember 2026.
+% Nomor adalah folio pemakaian pertama dalam tubuh tesis atau lampiran,
+% bukan nomor urut halaman PDF, halaman awal, atau daftar pustaka.
+% Periksa ulang nomor halaman bila tata letak isi tesis berubah.
+
 \cleardoublepage
-\vspace{2cm}
-\begin{center}
-{\fontsize{14}{16.8}\selectfont\textbf{DAFTAR SINGKATAN}}\\[1em]
-\end{center}
+\begingroup
+\normalfont\normalsize\singlespacing
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0pt}
+\thispagestyle{plain}
+\phantomsection
+\addcontentsline{toc}{chapter}{DAFTAR SINGKATAN DAN LAMBANG}
 \label{chap:singkatan}
-\addcontentsline{toc}{chapter}{DAFTAR SINGKATAN}
-\setcounter{chapter}{0}
-\setcounter{section}{0}
-\vspace{2em}
+\label{chap:simbol}
+\label{chap:singkatan-lambang}
 
-% Kolom "Pemakaian pertama kali" = nomor halaman badan tesis.
-% Periksa ulang setelah build final.
+{\centering
+\fontsize{14}{17}\selectfont\bfseries
+DAFTAR SINGKATAN DAN LAMBANG\par}
 
-\begin{longtable}{@{} l >{\raggedright\arraybackslash}p{7cm} c @{}}
-\multicolumn{1}{l}{\textbf{Singkatan}} & \multicolumn{1}{l}{\textbf{Deskripsi}} & \multicolumn{1}{l}{\parbox[c]{3.5cm}{\raggedright \textbf{Pemakaian pertama kali}}} \\
+\vspace{3\baselineskip}
+\setlength{\LTpre}{0pt}
+\setlength{\LTpost}{0pt}
+\setlength{\LTleft}{0pt}
+\setlength{\LTright}{0pt}
+\renewcommand{\arraystretch}{1.0}
+
+% SINGKATAN. Istilah asing dicetak miring; nama produk dan kode tetap tegak.
+% Nama metode/benchmark yang kepanjangannya tidak dijelaskan dalam tesis
+% ditulis menurut fungsi yang disebutkan dalam naskah, bukan tebakan.
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{2.8cm}@{\hspace{0.25cm}}>{\raggedright\arraybackslash}p{\dimexpr\textwidth-5.9cm\relax}@{\hspace{0.25cm}}>{\centering\arraybackslash}p{2.6cm}@{}}
+SINGKATAN & \multicolumn{1}{c}{Nama} & Pemakaian pertama kali pada halaman \\[0.5\baselineskip]
 \endfirsthead
-\multicolumn{1}{l}{\textbf{Singkatan}} & \multicolumn{1}{l}{\textbf{Deskripsi}} & \multicolumn{1}{l}{\parbox[c]{3.5cm}{\raggedright \textbf{Pemakaian pertama kali}}} \\
+SINGKATAN & \multicolumn{1}{c}{Nama} & Pemakaian pertama kali pada halaman \\[0.5\baselineskip]
 \endhead
 
-AI       & \textit{Artificial Intelligence} & 1 \\
-API      & \textit{Application Programming Interface} & 8 \\
-CSV      & \textit{Comma-Separated Values} & 70 \\
-DSRM     & \textit{Design Science Research Methodology} & 10 \\
-F        & Kebutuhan fungsional (F1--F5) & 25 \\
-FAISS    & \textit{Facebook AI Similarity Search} & 10 \\
-FFN      & \textit{Feed-Forward Network} & 15 \\
-FR       & \textit{Failure Rate} & 63 \\
+AI & \textit{Artificial Intelligence} & 1 \\
+ANN & \textit{Approximate Nearest Neighbor} & 22 \\
+API & \textit{Application Programming Interface} & 63 \\
+B-Acc & RAG vektor berbobot status jawaban diterima & 59 \\
+B-Vec & RAG vektor tanpa bobot penilaian pengguna & 59 \\
+BEIR & Tolok ukur evaluasi pengambilan informasi & 22 \\
+BFS & \textit{Breadth-First Search} & 22 \\
+C-0 & GraphRAG tanpa bobot penilaian pengguna & 59 \\
+C-Acc & GraphRAG berbobot status jawaban diterima & 59 \\
+C-Acc+Vote & GraphRAG berbobot status jawaban diterima dan skor suara & 59 \\
+CC BY-SA & \textit{Creative Commons Attribution-ShareAlike} & 159 \\
+CSV & \textit{Comma-Separated Values} & 78 \\
+DSA & \textit{DeepSeek Sparse Attention} & 67 \\
+DSRM & \textit{Design Science Research Methodology} & 9 \\
+FAISS & \textit{Facebook AI Similarity Search} & 10 \\
+FFN & \textit{Feed-Forward Network} & 14 \\
+FR & \textit{Failure Rate} & 29 \\
+GB & Gigabita & 78 \\
+GPT & \textit{Generative Pre-trained Transformer} & 13 \\
+GQA & \textit{Grouped-Query Attention} & 67 \\
 GraphRAG & \textit{Graph-based Retrieval-Augmented Generation} & 3 \\
-HR       & \textit{Hallucination Rate} & 62 \\
-IQR      & \textit{Interquartile Range} & 152 \\
-JSON     & \textit{JavaScript Object Notation} & 70 \\
-KG       & \textit{Knowledge Graph} & 21 \\
-LLM      & \textit{Large Language Model} & 1 \\
-MLP      & \textit{Multilayer Perceptron} & 16 \\
-NF       & Kebutuhan nonfungsional (NF1--NF6) & 12 \\
-RAG      & \textit{Retrieval-Augmented Generation} & 2 \\
-RLHF     & \textit{Reinforcement Learning from Human Feedback} & 15 \\
-RQ       & \textit{Research Question} (pertanyaan penelitian) & 12 \\
-SO       & \textit{Stack Overflow} & 56 \\
-SORD     & \textit{Stack Overflow Recommendations Dataset} & 8 \\
-
+HA-MOACO & Metode optimisasi koloni semut untuk penelusuran jalur bukti berbasis graf & 24 \\
+HNSW & \textit{Hierarchical Navigable Small World} & 22 \\
+HR & \textit{Hallucination Rate} & 29 \\
+ID & Identitas unik (\textit{identifier}) & 58 \\
+IVF-PQ & \textit{Inverted File Index} dengan \textit{Product Quantization} & 22 \\
+JSON & \textit{JavaScript Object Notation} & 78 \\
+JWT & \textit{JSON Web Token} & 49 \\
+KG & \textit{Knowledge Graph} & 24 \\
+KG-RAG & \textit{Knowledge Graph-based Retrieval-Augmented Generation} & 24 \\
+k-NN & \textit{k-Nearest Neighbors} & 22 \\
+LLM & \textit{Large Language Model} & 1 \\
+MLP & \textit{Multilayer Perceptron} & 14 \\
+MoE & \textit{Mixture of Experts} & 67 \\
+PoLL & \textit{Panel of LLM Evaluators} & 33 \\
+QA & \textit{Question Answering} & 22 \\
+RAG & \textit{Retrieval-Augmented Generation} & 2 \\
+RAM & \textit{Random Access Memory} & 78 \\
+RLHF & \textit{Reinforcement Learning from Human Feedback} & 13 \\
+RQ & \textit{Research Question} & 5 \\
+SHA-256 & \textit{Secure Hash Algorithm} (256 bit) & 159 \\
+SO & Stack Overflow (awalan identitas sumber konteks) & 59 \\
+SORD & \textit{Stack Overflow Recommendations Dataset} & 7 \\
+SPARQL & \textit{SPARQL Protocol and RDF Query Language} & 22 \\
+TAG & \textit{Trust-Aware KG-RAG} & 24 \\
+TAMR+ & \textit{Trust-Aware Multi-Signal Document Retrieval} & 25 \\
 \end{longtable}
+
+\vspace{\baselineskip}
+
+% LAMBANG. Huruf Latin kapital, huruf Latin kecil, fungsi, dan huruf Yunani.
+% Fungsi indikator, notasi alternatif pada Lampiran C, dan penggunaan ulang
+% lambang yang bermakna berbeda diberi keterangan secara eksplisit.
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{2.8cm}@{\hspace{0.25cm}}>{\raggedright\arraybackslash}p{\dimexpr\textwidth-5.9cm\relax}@{\hspace{0.25cm}}>{\centering\arraybackslash}p{2.6cm}@{}}
+LAMBANG & \multicolumn{1}{c}{Nama} & Pemakaian pertama kali pada halaman \\[0.5\baselineskip]
+\endfirsthead
+LAMBANG & \multicolumn{1}{c}{Nama} & Pemakaian pertama kali pada halaman \\[0.5\baselineskip]
+\endhead
+
+$A$ & Simpul jawaban (\textit{Answer}); juga kode LLM murni & 42 \\
+$\mathcal{A}_B$ & Himpunan $K_B$ jawaban awal pencarian vektor & 51 \\
+$\mathrm{AC1}$ & Koefisien kesepakatan antarpenilai Gwet & 31 \\
+$D_e$ & Ketidaksepakatan yang diharapkan secara kebetulan & 32 \\
+$D_o$ & Ketidaksepakatan yang diamati & 32 \\
+$F_1$ & Rata-rata harmonik presisi dan sensitivitas & 24 \\
+$H$ & Jumlah jawaban berhalusinasi & 74 \\
+H1 & Hipotesis penelitian & 9 \\
+$I_{\mathrm{acc}}$ & Indikator status jawaban diterima pada notasi Lampiran C & 159 \\
+$K_B$ & Jumlah kandidat awal dari pencarian vektor & 51 \\
+$K_{\mathrm{scan}}$ & Batas pemindaian jawaban teratas untuk pemilihan simpul awal & 52 \\
+M, S, T & Label relevansi jawaban: menjawab, menjawab sebagian, dan tidak menjawab & 112 \\
+$N$ & Jumlah seluruh keluaran (metrik HR dan FR) & 74 \\
+$N_{\mathrm{abs}}$ & Jumlah keluaran berlabel \texttt{ABSTAIN} & 74 \\
+$N_{\mathrm{anchor}}$ & Jumlah maksimum simpul awal penelusuran & 52 \\
+$N_{\mathrm{exp}}$ & Batas jumlah kueri asal ekspansi semantik & 53 \\
+$N_{\mathrm{trav}}$ & Batas total jalur penelusuran dua \textit{hop} & 52 \\
+$P_{99}$, $P_{99}^{A}$ & Persentil ke-99; $P_{99}^{A}$ adalah persentil ke-99 skor suara seluruh simpul jawaban & 45 \\
+$P_e$ & Proporsi kesepakatan yang diharapkan secara kebetulan & 32 \\
+$P_o$ & Proporsi kesepakatan yang diamati & 32 \\
+$Q$ & Simpul pertanyaan (\textit{Question}) pada graf & 42 \\
+$\mathcal{S}$ & Himpunan pertanyaan yang dijawab seluruh konfigurasi berkonteks & 107 \\
+$U$ & Jumlah keluaran berlabel \texttt{UNRESOLVED} & 74 \\
+$a$ & Jawaban pada graf pengetahuan & 45 \\
+$c$ & Kandidat konteks yang merepresentasikan jawaban & 54 \\
+$\mathbf{e}_q$, $\mathbf{e}_{q'}$ & Vektor \textit{embedding} pertanyaan $q$ dan $q'$ & 47 \\
+$k$ & Jumlah kandidat teratas untuk konteks LLM & 56 \\
+$n$ & Jumlah anggota himpunan atau sampel & 92 \\
+$n_{\mathrm{nb}}$ & Jumlah maksimum pertanyaan tetangga per kueri ekspansi semantik & 53 \\
+\texttt{nprobe} & Jumlah klaster yang diperiksa pada indeks FAISS \texttt{IndexIVFFlat} & 82 \\
+$q$, $q'$ & Pertanyaan asal/kueri dan pertanyaan lain yang terhubung pada graf & 47 \\
+$s_A(a)$ & Skor suara ternormalisasi jawaban $a$ ($[0,1]$) & 45 \\
+$\mathrm{score}_a$ & Skor suara bersih jawaban $a$ & 45 \\
+$v$ & Skor suara pada graf saat ekstraksi (notasi Lampiran C) & 159 \\
+$w_{\mathrm{acc}}$ & Koefisien bobot status jawaban diterima & 46 \\
+$w_{\mathrm{ans}}(a)$ & Bobot keandalan jawaban $a$ & 46 \\
+$w_{\mathrm{exp}}$ & Faktor bobot antarpertanyaan untuk kandidat dari ekspansi semantik & 54 \\
+$w_{\mathrm{path}}(c)$ & Bobot jalur kandidat konteks $c$ & 54 \\
+$w_{qq'}$ & Bobot sisi antarpertanyaan $q$ dan $q'$ & 47 \\
+$w_{qq'}(c)$ & Faktor bobot antarpertanyaan kandidat $c$ & 54 \\
+$w_{\mathrm{vote}}$ & Koefisien bobot skor suara ternormalisasi & 46 \\
+$x$ & Nilai masukan fungsi normalisasi logaritmik & 45 \\
+$\mathbf{1}[\mathrm{acc}_a]$ & Fungsi indikator; bernilai 1 jika jawaban $a$ diterima dan 0 jika tidak & 46 \\
+$\mathrm{normlog}(\cdot)$ & Fungsi normalisasi logaritmik menurut $P_{99}$ & 45 \\
+$\mathrm{score}(c)$ & Skor akhir kandidat konteks & 55 \\
+$\mathrm{sim}(q,c)$ & Kemiripan kosinus kueri $q$ dan kandidat $c$ & 89 \\
+$\mathrm{sim}_{\mathrm{norm}}(q,c)$ & Kemiripan kosinus yang dinormalisasi dengan metode \textit{min-max} per kueri & 55 \\
+$\alpha$ & Koefisien reliabilitas alfa Krippendorff & 32 \\
+$\alpha$ & Koefisien kontribusi bobot jalur pada skor akhir kandidat, $\alpha\in[0,1]$ & 55 \\
+$\kappa$ & Koefisien kesepakatan kappa Cohen & 32 \\
+\end{longtable}
+
+\clearpage
+\endgroup
+
+
+
+10%
